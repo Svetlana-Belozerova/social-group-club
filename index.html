@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Сообщества — DNS Клуб</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <!-- Шапка из dns-club-author -->
+    <header class="header">
+      <div class="header-left">
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Открыть меню" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <a href="#" id="logoHome" aria-label="DNS Клуб">
+          <img class="header-logo" src="/assets/logo.svg" alt="DNS Клуб" width="176" height="26" />
+        </a>
+      </div>
+
+      <div class="header-right">
+        <div class="view-switch" role="group" aria-label="Переключатель экранов">
+          <button type="button" class="active" data-view-target="catalog">Сообщества</button>
+          <button type="button" data-view-target="community">Страница клуба</button>
+        </div>
+
+        <button type="button" class="header-icon desktop-only" id="headerSearchBtn" aria-label="Поиск">
+          <img src="/assets/search.svg" alt="" width="24" height="24" />
+        </button>
+        <button type="button" class="header-link desktop-only">
+          Эфир
+          <img src="/assets/broadcast.svg" alt="" width="24" height="24" />
+        </button>
+        <img class="desktop-only" src="/assets/coin.svg" alt="" width="24" height="24" />
+        <button type="button" class="header-icon desktop-only" id="themeToggleBtn" aria-label="Тема">
+          <img src="/assets/theme.svg" alt="" width="24" height="24" />
+        </button>
+        <button type="button" class="header-icon" aria-label="Уведомления">
+          <img src="/assets/bell.svg" alt="" width="24" height="24" />
+        </button>
+        <div class="header-actions">
+          <button type="button" class="write-btn desktop-only" id="headerWriteBtn">
+            Написать
+            <img src="/assets/header-write.svg" alt="" width="20" height="20" />
+          </button>
+          <img class="header-avatar" src="/assets/header-avatar.png" alt="Профиль" width="36" height="36" />
+        </div>
+      </div>
+    </header>
+
+    <button type="button" class="nav-scrim" id="navScrim" aria-label="Закрыть меню" hidden></button>
+
+    <div class="shell">
+      <!-- Левый сайдбар из dns-club-author -->
+      <nav class="nav" id="sideNav" aria-label="Разделы">
+        <div>
+          <div class="nav-mobile-top">
+            <span>Меню</span>
+            <button type="button" class="close" id="closeNavBtn" aria-label="Закрыть меню">×</button>
+          </div>
+          <div class="view-switch mobile-only" role="group" aria-label="Переключатель экранов">
+            <button type="button" class="active" data-view-target="catalog">Сообщества</button>
+            <button type="button" data-view-target="community">Страница клуба</button>
+          </div>
+          <div class="nav-list" id="navList"></div>
+          <button type="button" class="shop-btn" style="margin-top: 12px;">
+            За покупками в
+            <img src="/assets/dns.svg" alt="DNS" width="40" height="14" />
+          </button>
+        </div>
+
+        <div class="nav-foot">
+          <div class="nav-links">
+            <button type="button">О нашем клубе</button>
+            <button type="button">Контакты</button>
+            <button type="button">Авторам</button>
+            <button type="button">Правила сайта</button>
+            <button type="button">Производителям</button>
+            <button type="button">Обратная связь</button>
+          </div>
+          <div class="socials">
+            <span class="yt">
+              <img src="/assets/yt.svg" alt="" width="16" height="16" />
+              DNS Клуб
+            </span>
+            <img src="/assets/vk.svg" alt="ВКонтакте" width="16" height="16" />
+            <img src="/assets/tg.svg" alt="Telegram" width="16" height="16" />
+          </div>
+          <button type="button" class="collapse desktop-only" id="collapseNavBtn">
+            <img src="/assets/nav-chevron.svg" alt="" width="20" height="20" />
+            Свернуть
+          </button>
+        </div>
+      </nav>
+
+      <!-- Основная колонка (max-width: 924px, как в профиле автора) -->
+      <main class="main">
+        <div class="column">
+          <!-- ==================== ЭКРАН 1: СПИСОК СООБЩЕСТВ ==================== -->
+          <div id="viewCatalog" class="view is-active">
+            <div class="section-head" style="margin-bottom: 16px;">
+              <span class="section-icon">
+                <img src="/assets/comm-users.svg" alt="" width="20" height="20" />
+              </span>
+              <h2>Сообщества DNS Клуба</h2>
+              <button type="button" class="primary-btn" id="openCreateClubBtn">Создать сообщество</button>
+            </div>
+
+            <!-- Панель поиска и фильтров в стиле .panel -->
+            <section class="panel filter-panel">
+              <div class="search-row">
+                <div class="search-box">
+                  <img src="/assets/search.svg" alt="" width="18" height="18" class="search-box-icon" />
+                  <input type="text" id="catalogSearchInput" placeholder="Поиск по названию, описанию или тегу сообщества..." />
+                </div>
+              </div>
+
+              <div class="tabs" id="categoryTabs"></div>
+
+              <div class="tags-row">
+                <div class="tags" id="accessTags">
+                  <button type="button" class="tag active" data-access="all">Все сообщества</button>
+                  <button type="button" class="tag" data-access="joined">Мои подписки</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Сортировка и переключатель вида в одну линию перед карточками -->
+            <div class="catalog-sort-bar">
+              <div class="sort-wrap">
+                <button type="button" class="sort" id="catalogSortBtn">
+                  <span id="catalogSortLabel">По популярности</span>
+                  <img src="/assets/sort-chevron.svg" alt="" width="18" height="18" />
+                </button>
+                <div class="sort-menu sort-menu--left" id="catalogSortMenu" hidden>
+                  <button type="button" class="active" data-sort="popular">По популярности</button>
+                  <button type="button" data-sort="new">Сначала новые</button>
+                </div>
+              </div>
+
+              <div class="layout-switch" id="catalogLayoutSwitch" role="group" aria-label="Вид списка">
+                <button type="button" class="active" data-layout="grid" title="Плитка">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                  <span>Плитка</span>
+                </button>
+                <button type="button" data-layout="list" title="В строчку">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                  <span>Список</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Сетка карточек сообществ (3 в ряд, как .pinned) -->
+            <div class="clubs-grid" id="clubsGrid"></div>
+
+            <div class="empty" id="catalogEmpty" hidden>
+              По выбранным фильтрам сообщества не найдены.
+              <button type="button" class="ghost-pill" id="resetCatalogBtn" style="margin-left: 8px;">Сбросить</button>
+            </div>
+          </div>
+
+          <!-- ==================== ЭКРАН 2: СТРАНИЦА СООБЩЕСТВА ==================== -->
+          <div id="viewCommunity" class="view">
+            <div class="breadcrumbs">
+              <button type="button" class="ghost-pill" id="backToCatalogBtn">← Все сообщества</button>
+              <span class="crumb-sep">/</span>
+              <span id="crumbCategory" class="crumb-muted">Хобби</span>
+              <span class="crumb-sep">/</span>
+              <span id="crumbTitle" class="crumb-curr">Warhammer 40 000</span>
+            </div>
+
+            <!-- Hero-блок консистентный с профилем автора (.hero > .hero-cover + .hero-dim + .hero-card) -->
+            <section class="hero">
+              <img class="hero-cover" id="clubHeroCover" src="/assets/cover.png" alt="" />
+              <div class="hero-dim"></div>
+              <div class="hero-card">
+                <div class="hero-top">
+                  <div class="avatar-wrap">
+                    <div class="avatar-ring" id="clubHeroRing" style="background: var(--ring);">
+                      <div class="club-hero-avatar" id="clubHeroAvatar"></div>
+                    </div>
+                  </div>
+                  <div class="hero-body">
+                    <div class="name-row">
+                      <div class="name-cluster">
+                        <h1 class="author-name" id="clubTitle">Warhammer 40 000</h1>
+                      </div>
+                      <div class="hero-actions desktop-inline">
+                        <button type="button" class="secondary-btn" id="clubAskBtn">Добавить пост</button>
+                        <button type="button" class="primary-btn" id="clubJoinBtn">Подписаться</button>
+                      </div>
+                    </div>
+
+                    <div class="stats">
+                      <span class="stat">
+                        <img src="/assets/users.svg" alt="" width="20" height="20" />
+                        <strong id="clubMembersVal">18 400</strong>&nbsp;участников
+                      </span>
+                      <span class="stat">
+                        <img src="/assets/blog.svg" alt="" width="20" height="20" />
+                        <strong id="clubPostsVal">1 420</strong>&nbsp;публикаций
+                      </span>
+                      <span class="stat">
+                        <img src="/assets/trophy.svg" alt="" width="20" height="20" />
+                        <span id="clubRankVal">Топ-3 раздела</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="bio" id="clubBio"></p>
+              </div>
+            </section>
+
+            <!-- Split-панели (как Награды + Сообщества в профиле автора) -->
+            <section class="split">
+              <div class="panel">
+                <div class="section-head">
+                  <span class="section-icon"><img src="/assets/users.svg" alt="" width="20" height="20" /></span>
+                  <h2>Кураторы и актив</h2>
+                  <button type="button" class="ghost-pill" id="showMembersTabBtn">Все участники</button>
+                </div>
+                <div class="curators-list" id="curatorsList"></div>
+              </div>
+
+              <div class="panel">
+                <div class="section-head">
+                  <span class="section-icon"><img src="/assets/ring.svg" alt="" width="20" height="20" /></span>
+                  <h2>Правила клуба</h2>
+                  <span class="ghost-pill" id="rulesCountPill">3 правила</span>
+                </div>
+                <div class="rules-list" id="rulesList"></div>
+              </div>
+            </section>
+
+            <!-- Закреплённые публикации (3 колонки, как .pinned в профиле автора) -->
+            <section>
+              <div class="section-head">
+                <span class="section-icon"><img src="/assets/blog.svg" alt="" width="20" height="20" /></span>
+                <h2>Закреплённые материалы</h2>
+              </div>
+              <div class="pinned" id="pinnedGrid"></div>
+            </section>
+
+            <!-- Лента публикаций (табы + теги + сортировка + строки .row) -->
+            <section>
+              <div class="feed-head">
+                <div class="tabs" id="clubFeedTabs">
+                  <button type="button" class="tab active" data-club-tab="feed">Лента 240</button>
+                  <button type="button" class="tab" data-club-tab="discussions">Обсуждения 48</button>
+                  <button type="button" class="tab" data-club-tab="events">События 3</button>
+                  <button type="button" class="tab" data-club-tab="members">Участники</button>
+                </div>
+
+                <div class="tags" id="clubTopicTags"></div>
+
+                <div class="sort-wrap">
+                  <button type="button" class="sort" id="clubSortBtn">
+                    <span id="clubSortLabel">По популярности</span>
+                    <img src="/assets/sort-chevron.svg" alt="" width="18" height="18" />
+                  </button>
+                  <div class="sort-menu" id="clubSortMenu" hidden>
+                    <button type="button" class="active" data-club-sort="popular">По популярности</button>
+                    <button type="button" data-club-sort="new">Сначала новые</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="feed" id="clubFeedList" style="margin-top: 16px;"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Модальное окно в стиле dns-club-author -->
+  <div class="backdrop" id="modalBackdrop" hidden>
+    <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">Создать сообщество</h3>
+          <p id="modalSubtitle">Заполните основные поля</p>
+        </div>
+        <button type="button" class="close" id="closeModalBtn" aria-label="Закрыть">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
