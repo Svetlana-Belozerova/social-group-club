@@ -1,13 +1,13 @@
 const NAV_ITEMS = [
-  ['Новости', '/assets/nav-news.svg', false],
-  ['Обзоры', '/assets/nav-review.svg', false],
-  ['Блоги', '/assets/nav-blog.svg', false],
-  ['Поток', '/assets/nav-flow.svg', false],
-  ['Вопрос-ответ', '/assets/nav-qa.svg', false],
-  ['База знаний', '/assets/nav-kb.svg', false],
-  ['Комьюнити', '/assets/nav-community.svg', true],
-  ['Закладки', '/assets/nav-bookmark.svg', false],
-  ['Калькулятор БП', '/assets/nav-calc.svg', false]
+  ['Новости', 'assets/nav-news.svg', false],
+  ['Обзоры', 'assets/nav-review.svg', false],
+  ['Блоги', 'assets/nav-blog.svg', false],
+  ['Поток', 'assets/nav-flow.svg', false],
+  ['Вопрос-ответ', 'assets/nav-qa.svg', false],
+  ['База знаний', 'assets/nav-kb.svg', false],
+  ['Комьюнити', 'assets/nav-community.svg', true],
+  ['Закладки', 'assets/nav-bookmark.svg', false],
+  ['Калькулятор БП', 'assets/nav-calc.svg', false]
 ];
 
 const CATEGORIES = ['Все', 'Игры и настолки', 'Железо и ПК', 'Хобби', 'Научпоп', 'Кулинария'];
@@ -17,9 +17,9 @@ const CLUBS = [
     id: 'chip',
     title: 'Обзоры техники',
     category: 'Железо и ПК',
-    bgSvg: '/assets/c-chip-bg.svg',
-    iconSvg: '/assets/c-chip-icon.svg',
-    coverImg: '/assets/post-intel.png',
+    bgSvg: 'assets/c-chip-bg.svg',
+    iconSvg: 'assets/c-chip-icon.svg',
+    coverImg: 'assets/post-intel.png',
     ringColor: '#51BCB6',
     access: 'open',
     accessLabel: 'Открытое',
@@ -32,9 +32,9 @@ const CLUBS = [
     createdOrder: 6,
     bio: 'Крупнейшее сообщество DNS Клуба о процессорах, видеокартах, ноутбуках и сборках ПК. Публикуем реальные тесты, обзоры новинок и помогаем с подбором комплектующих.',
     curators: [
-      { name: 'Isaac Clarke', role: 'Админ', avatar: '/assets/avatar-overlay.png', ring: '#51BCB6' },
-      { name: 'Максим Ветров', role: 'Модератор', avatar: '/assets/header-avatar.png', ring: '#FC8507' },
-      { name: 'Алина Громова', role: 'Модератор', avatar: '/assets/avatar.png', ring: '#9C72FF' }
+      { name: 'Isaac Clarke', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#51BCB6' },
+      { name: 'Максим Ветров', role: 'Модератор', avatar: 'assets/header-avatar.png', ring: '#FC8507' },
+      { name: 'Алина Громова', role: 'Модератор', avatar: 'assets/avatar.png', ring: '#9C72FF' }
     ],
     rules: [
       { title: '1. Подкрепляйте тесты скриншотами', body: 'При публикации результатов бенчмарков прикладывайте конфигурацию стенда и условия замера.' },
@@ -46,7 +46,7 @@ const CLUBS = [
         id: 'intel',
         title: 'Первыми в линейке Intel Nova Lake-S выйдут игровые процессоры с кешем до 144 МБ — Wccftech',
         excerpt: 'Разбираем утечку характеристик новой десктопной линейки и сравниваем ожидаемый прирост в играх.',
-        image: '/assets/post-intel.png',
+        image: 'assets/post-intel.png',
         author: 'Isaac Clarke',
         tag: 'Новости',
         votes: 48,
@@ -60,7 +60,7 @@ const CLUBS = [
         id: 'inwin',
         title: 'В DNS появились новые ПК-корпуса InWin DLITE, PRISM, COVALENT и W50',
         excerpt: 'Подробный разбор продуваемости, совместимости с длинными видеокартами и качества металла.',
-        image: '/assets/post-inwin.png',
+        image: 'assets/post-inwin.png',
         author: 'Максим Ветров',
         tag: 'Обзоры',
         votes: 24,
@@ -74,7 +74,7 @@ const CLUBS = [
         id: 'asrock',
         title: 'ASRock начала готовить платы LGA 1700 к выходу новых процессоров Intel Raptor Lake NEXT',
         excerpt: 'Какие модели материнских плат получат обновление BIOS и стоит ли ждать апгрейд.',
-        image: '/assets/post-asrock.png',
+        image: 'assets/post-asrock.png',
         author: 'Isaac Clarke',
         tag: 'Новости',
         votes: 31,
@@ -88,7 +88,7 @@ const CLUBS = [
         id: 'portal',
         title: 'У новой PlayStation Portal оказалось 128 ГБ памяти для «будущих функций»',
         excerpt: 'Sony 10 декабря выпустила на японском рынке обновленную версию PlayStation Portal, которая отличается от первой модели наличием встроенного накопителя...',
-        image: '/assets/post-portal.png',
+        image: 'assets/post-portal.png',
         author: 'Егор Соколов',
         tag: 'Вопросы',
         votes: 23,
@@ -102,7 +102,7 @@ const CLUBS = [
         id: 'nex',
         title: 'Консоль NEX Playground опять обошла Xbox по продажам в США на «Черную пятницу» — Circana',
         excerpt: 'Аналитик Мэт Пискателла из Circana предоставил данные о продажах игровых систем за прошлый месяц.',
-        image: '/assets/post-nex.png',
+        image: 'assets/post-nex.png',
         author: 'Алина Громова',
         tag: 'Новости',
         votes: 19,
@@ -122,9 +122,9 @@ const CLUBS = [
     id: 'wh40k',
     title: 'Warhamer 40 000',
     category: 'Игры и настолки',
-    bgSvg: '/assets/c-wh-bg.svg',
-    iconSvg: '/assets/c-wh-icon.svg',
-    coverImg: '/assets/cover.png',
+    bgSvg: 'assets/c-wh-bg.svg',
+    iconSvg: 'assets/c-wh-icon.svg',
+    coverImg: 'assets/cover.png',
     ringColor: '#9C72FF',
     access: 'open',
     accessLabel: 'Открытое',
@@ -137,8 +137,8 @@ const CLUBS = [
     createdOrder: 5,
     bio: 'Лор, покрас миниатюр, обзоры книг Black Library, турнирные ростеры и обсуждение видеоигр по вселенной Warhammer 40 000.',
     curators: [
-      { name: 'Isaac Clarke', role: 'Админ', avatar: '/assets/avatar-overlay.png', ring: '#9C72FF' },
-      { name: 'Сергей Волков', role: 'Модератор', avatar: '/assets/header-avatar.png', ring: '#51BCB6' }
+      { name: 'Isaac Clarke', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#9C72FF' },
+      { name: 'Сергей Волков', role: 'Модератор', avatar: 'assets/header-avatar.png', ring: '#51BCB6' }
     ],
     rules: [
       { title: '1. Спойлеры к новым книгам под тег', body: 'Используйте предупреждение о спойлерах в заголовке в первые 2 недели после релиза.' },
@@ -149,7 +149,7 @@ const CLUBS = [
         id: 'wh1',
         title: 'Гайд по быстрому покрасу отряда космодесанта методом Slapchop за один вечер',
         excerpt: 'Пошаговый разбор грунтов, контрастных красок и финальных высветлений для новичков.',
-        image: '/assets/post-witch.png',
+        image: 'assets/post-witch.png',
         author: 'Сергей Волков',
         tag: 'Гайды',
         votes: 64,
@@ -168,9 +168,9 @@ const CLUBS = [
     id: 'cat',
     title: 'Коточетверг',
     category: 'Хобби',
-    bgSvg: '/assets/c-cat-bg.svg',
-    iconSvg: '/assets/c-cat-icon.svg',
-    coverImg: '/assets/post-witch.png',
+    bgSvg: 'assets/c-cat-bg.svg',
+    iconSvg: 'assets/c-cat-icon.svg',
+    coverImg: 'assets/post-witch.png',
     ringColor: '#FC8507',
     access: 'open',
     accessLabel: 'Открытое',
@@ -183,7 +183,7 @@ const CLUBS = [
     createdOrder: 1,
     bio: 'Тёплое ламповое сообщество DNS Клуба: делимся фотографиями своих питомцев, обсуждаем уход, корма и забавные истории каждый четверг и не только.',
     curators: [
-      { name: 'Дарья Ким', role: 'Админ', avatar: '/assets/avatar.png', ring: '#FC8507' }
+      { name: 'Дарья Ким', role: 'Админ', avatar: 'assets/avatar.png', ring: '#FC8507' }
     ],
     rules: [
       { title: '1. Только свои фото или указание источника', body: 'Публикуйте истории про своих питомцев.' }
@@ -193,7 +193,7 @@ const CLUBS = [
         id: 'c1',
         title: 'Почему коты так любят тёплые верхние крышки системных блоков и как защитить ПК от шерсти',
         excerpt: 'Подборка пылевых фильтров и рабочих лайфхаков от участников сообщества.',
-        image: '/assets/post-inwin.png',
+        image: 'assets/post-inwin.png',
         author: 'Дарья Ким',
         tag: 'Подборки',
         votes: 112,
@@ -210,9 +210,9 @@ const CLUBS = [
     id: 'dice',
     title: 'Игры и настолки',
     category: 'Игры и настолки',
-    bgSvg: '/assets/c-dice-bg.svg',
-    iconSvg: '/assets/c-dice-icon.svg',
-    coverImg: '/assets/post-nex.png',
+    bgSvg: 'assets/c-dice-bg.svg',
+    iconSvg: 'assets/c-dice-icon.svg',
+    coverImg: 'assets/post-nex.png',
     ringColor: '#449AFF',
     access: 'open',
     accessLabel: 'Открытое',
@@ -225,7 +225,7 @@ const CLUBS = [
     createdOrder: 3,
     bio: 'Обзоры видеоигр, настольных игр, поиск пати на вечер и обсуждение инди-релизов.',
     curators: [
-      { name: 'Isaac Clarke', role: 'Админ', avatar: '/assets/avatar-overlay.png', ring: '#449AFF' }
+      { name: 'Isaac Clarke', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#449AFF' }
     ],
     rules: [
       { title: '1. Без спойлеров к сюжетам новинок', body: 'Помечайте сюжетные разборы тегом.' }
@@ -235,7 +235,7 @@ const CLUBS = [
         id: 'd1',
         title: 'Вернусь к обсуждению фильмов/мультфильмов и игровых экранизаций',
         excerpt: 'Сходил сегодня на «Ведьмин лес», легкое приятное фэнтези, хоть и 18+. Делюсь впечатлениями без спойлеров.',
-        image: '/assets/post-witch.png',
+        image: 'assets/post-witch.png',
         author: 'Isaac Clarke',
         tag: 'Обзоры',
         votes: 19,
@@ -252,9 +252,9 @@ const CLUBS = [
     id: 'pot',
     title: 'Рецепты',
     category: 'Кулинария',
-    bgSvg: '/assets/c-pot-bg.svg',
-    iconSvg: '/assets/c-pot-icon.svg',
-    coverImg: '/assets/cover.png',
+    bgSvg: 'assets/c-pot-bg.svg',
+    iconSvg: 'assets/c-pot-icon.svg',
+    coverImg: 'assets/cover.png',
     ringColor: '#3DBE8C',
     access: 'open',
     accessLabel: 'Открытое',
@@ -267,7 +267,7 @@ const CLUBS = [
     createdOrder: 4,
     bio: 'Проверенные рецепты, обзоры кухонной техники (мультиварки, грили, кофемашины) и кулинарные эксперименты.',
     curators: [
-      { name: 'Ольга Белова', role: 'Админ', avatar: '/assets/avatar.png', ring: '#3DBE8C' }
+      { name: 'Ольга Белова', role: 'Админ', avatar: 'assets/avatar.png', ring: '#3DBE8C' }
     ],
     rules: [
       { title: '1. Указывайте граммовки и время готовки', body: 'Так рецепт легко повторить.' }
@@ -279,9 +279,9 @@ const CLUBS = [
     id: 'atom',
     title: 'Научпоп',
     category: 'Научпоп',
-    bgSvg: '/assets/c-atom-bg.svg',
-    iconSvg: '/assets/c-atom-icon.svg',
-    coverImg: '/assets/post-portal.png',
+    bgSvg: 'assets/c-atom-bg.svg',
+    iconSvg: 'assets/c-atom-icon.svg',
+    coverImg: 'assets/post-portal.png',
     ringColor: '#E85D4C',
     access: 'private',
     accessLabel: 'Закрытое',
@@ -294,7 +294,7 @@ const CLUBS = [
     createdOrder: 2,
     bio: 'Космос, физика, биология, нейротехнологии и разборы научных открытий понятным языком.',
     curators: [
-      { name: 'Илья Новиков', role: 'Админ', avatar: '/assets/header-avatar.png', ring: '#E85D4C' }
+      { name: 'Илья Новиков', role: 'Админ', avatar: 'assets/header-avatar.png', ring: '#E85D4C' }
     ],
     rules: [
       { title: '1. Ссылки на первоисточники', body: 'Добавляйте ссылку на статью или исследование.' }
@@ -554,20 +554,20 @@ function renderActionsHtml(p) {
     <div class="actions">
       <div class="vote">
         <button type="button" class="${p.userVote === 1 ? 'on-up' : ''}" data-vote="${p.id}:1" aria-label="Плюс">
-          <img src="/assets/chevron-up.svg" alt="" width="20" height="20" />
+          <img src="assets/chevron-up.svg" alt="" width="20" height="20" />
         </button>
         <span>${formatCompact(p.votes)}</span>
         <button type="button" class="${p.userVote === -1 ? 'on-down' : ''}" data-vote="${p.id}:-1" aria-label="Минус">
-          <img src="/assets/chevron-down.svg" alt="" width="20" height="20" />
+          <img src="assets/chevron-down.svg" alt="" width="20" height="20" />
         </button>
       </div>
       <button type="button" class="react" aria-label="Комментарии">
-        <img src="/assets/chat.svg" alt="" width="20" height="20" />
+        <img src="assets/chat.svg" alt="" width="20" height="20" />
         <span>${formatCompact(p.comments)}</span>
       </button>
       ${p.reactions != null
-        ? `<button type="button" class="react" aria-label="Реакции"><img src="/assets/emoji.png" alt="" width="20" height="20" /><span>${formatCompact(p.reactions)}</span></button>`
-        : `<button type="button" class="react icon-only" aria-label="Реакции"><img src="/assets/smile.svg" alt="" width="20" height="20" /></button>`}
+        ? `<button type="button" class="react" aria-label="Реакции"><img src="assets/emoji.png" alt="" width="20" height="20" /><span>${formatCompact(p.reactions)}</span></button>`
+        : `<button type="button" class="react icon-only" aria-label="Реакции"><img src="assets/smile.svg" alt="" width="20" height="20" /></button>`}
     </div>
   `;
 }
@@ -710,10 +710,10 @@ function openCreateModal(mode) {
         id,
         title,
         category: fd.get('category').toString(),
-        bgSvg: '/assets/c-chip-bg.svg',
-        iconSvg: '/assets/c-chip-icon.svg',
+        bgSvg: 'assets/c-chip-bg.svg',
+        iconSvg: 'assets/c-chip-icon.svg',
         customAvatar: draftAvatarUrl || null,
-        coverImg: draftCoverUrl || '/assets/cover.png',
+        coverImg: draftCoverUrl || 'assets/cover.png',
         ringColor: '#FC8507',
         members: 1,
         membersLabel: '1',
@@ -722,7 +722,7 @@ function openCreateModal(mode) {
         joined: true,
         createdOrder: 99,
         bio: fd.get('bio').toString().trim(),
-        curators: [{ name: 'Вы', role: 'Основатель', avatar: '/assets/header-avatar.png', ring: '#FC8507' }],
+        curators: [{ name: 'Вы', role: 'Основатель', avatar: 'assets/header-avatar.png', ring: '#FC8507' }],
         rules: [{ title: '1. Уважительное общение', body: 'Базовое правило сообщества.' }],
         posts: [],
         events: []
