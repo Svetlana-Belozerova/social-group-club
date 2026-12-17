@@ -281,8 +281,8 @@
 
   <!-- Модальное окно в стиле dns-club-author -->
   <div class="backdrop" id="modalBackdrop" hidden>
-    <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-head">
+    <div class="modal narrow" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head" id="modalDefaultHead">
         <div>
           <h3 id="modalTitle">Создать сообщество</h3>
           <p id="modalSubtitle">Заполните основные поля</p>
@@ -295,6 +295,13 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@2.30.6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/header@2.8.7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/list@1.10.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/quote@2.7.4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/code@2.9.3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@1.4.2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@editorjs/image@2.9.3"></script>
   <script src="app.js"></script>
 </body>
 </html>
