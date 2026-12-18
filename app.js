@@ -926,50 +926,44 @@ function openCreateModal(mode) {
             <div id="editorjsHost" class="editorjs-wrap"></div>
           </div>
         </div>
-
-        <div class="edit-panel" id="editPanel" role="toolbar" aria-label="Панель виджетов редактора">
-          <button type="button" class="edit-panel-btn" id="epUndoBtn" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-          </button>
-          <button type="button" class="edit-panel-btn" id="epRedoBtn" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
-          </button>
-          <span class="edit-panel-divider" aria-hidden="true"></span>
-          <button type="button" class="edit-panel-btn" id="epAddBtn" title="Добавить блок" aria-label="Добавить блок">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          </button>
-          <button type="button" class="edit-panel-btn" id="epPhotoBtn" title="Фото или галерея" aria-label="Фото или галерея">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="12" rx="2.5"/><path d="m6 14 3-3 3 3 2-2 3 2"/><path d="M17 9h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-2"/></svg>
-          </button>
-          <button type="button" class="edit-panel-btn" id="epVideoBtn" title="Видео" aria-label="Видео">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="4"/><polygon points="10 9.5 15.5 12 10 14.5 10 9.5" fill="currentColor" stroke="none"/></svg>
-          </button>
-          <span class="edit-panel-divider" aria-hidden="true"></span>
-          <button type="button" class="edit-panel-btn" id="epH2Btn" title="Заголовок H2" aria-label="Заголовок H2">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7v10M11 7v10M4 12h7"/><path d="M15 9.5a2.3 2.3 0 0 1 4.4.8c0 1.7-2.2 2.7-4.4 4.7H20"/></svg>
-          </button>
-          <button type="button" class="edit-panel-btn" id="epH3Btn" title="Заголовок H3" aria-label="Заголовок H3">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7v10M11 7v10M4 12h7"/><path d="M15 9h4.2l-2.3 3a2.5 2.5 0 1 1-1.9 4.2"/></svg>
-          </button>
-          <button type="button" class="edit-panel-btn" id="epQuoteBtn" title="Цитата" aria-label="Цитата">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 7H6.8A2.8 2.8 0 0 0 4 9.8V13a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-1.5a2 2 0 0 0-2-2H5.5"/><path d="M19.5 7h-2.7A2.8 2.8 0 0 0 14 9.8V13a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-1.5a2 2 0 0 0-2-2h-2.5"/></svg>
-          </button>
-          <input type="file" id="editPanelPhotoInput" accept="image/*" multiple hidden />
-        </div>
       </div>
 
       <div class="editor-footer">
         <div class="editor-footer-inner">
           <div class="editor-footer-left">
-            <span class="editor-autosave" id="editorAutosaveLabel">${savedDraft ? 'Черновик восстановлен' : ''}</span>
+            <div class="edit-panel" id="editPanel" role="toolbar" aria-label="Панель виджетов редактора">
+              <button type="button" class="edit-panel-btn" id="epUndoBtn" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              </button>
+              <button type="button" class="edit-panel-btn" id="epRedoBtn" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+              </button>
+              <span class="edit-panel-divider" aria-hidden="true"></span>
+              <button type="button" class="edit-panel-btn" id="epAddBtn" title="Добавить блок" aria-label="Добавить блок">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button type="button" class="edit-panel-btn" id="epPhotoBtn" title="Фото или галерея" aria-label="Фото или галерея">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="12" rx="2.5"/><path d="m6 14 3-3 3 3 2-2 3 2"/><path d="M17 9h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-2"/></svg>
+              </button>
+              <button type="button" class="edit-panel-btn" id="epVideoBtn" title="Видео" aria-label="Видео">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="4"/><polygon points="10 9.5 15.5 12 10 14.5 10 9.5" fill="currentColor" stroke="none"/></svg>
+              </button>
+              <span class="edit-panel-divider" aria-hidden="true"></span>
+              <button type="button" class="edit-panel-btn" id="epH2Btn" title="Заголовок H2" aria-label="Заголовок H2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7v10M11 7v10M4 12h7"/><path d="M15 9.5a2.3 2.3 0 0 1 4.4.8c0 1.7-2.2 2.7-4.4 4.7H20"/></svg>
+              </button>
+              <button type="button" class="edit-panel-btn" id="epH3Btn" title="Заголовок H3" aria-label="Заголовок H3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7v10M11 7v10M4 12h7"/><path d="M15 9h4.2l-2.3 3a2.5 2.5 0 1 1-1.9 4.2"/></svg>
+              </button>
+              <button type="button" class="edit-panel-btn" id="epQuoteBtn" title="Цитата" aria-label="Цитата">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 7H6.8A2.8 2.8 0 0 0 4 9.8V13a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-1.5a2 2 0 0 0-2-2H5.5"/><path d="M19.5 7h-2.7A2.8 2.8 0 0 0 14 9.8V13a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-1.5a2 2 0 0 0-2-2h-2.5"/></svg>
+              </button>
+              <input type="file" id="editPanelPhotoInput" accept="image/*" multiple hidden />
+            </div>
           </div>
 
           <div class="editor-footer-right">
-            <label class="editor-tool-btn" id="editorCoverBtn" title="Обложка публикации" aria-label="Обложка публикации">
-              <input type="file" accept="image/*" id="postCoverInput" />
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              <span class="editor-dot" id="editorCoverDot" hidden></span>
-            </label>
+            <span class="editor-autosave" id="editorAutosaveLabel">${savedDraft ? 'Сохранено ✓' : ''}</span>
 
             <button type="button" class="editor-tool-btn" id="editorSettingsBtn" title="Настройки публикации" aria-label="Настройки публикации" aria-expanded="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1169,9 +1163,8 @@ function openCreateModal(mode) {
       titleInput.style.height = 'auto';
       draftCoverUrl = '';
       coverImg.src = '';
-      coverInput.value = '';
+      if (coverInput) coverInput.value = '';
       coverPreview.hidden = true;
-      document.getElementById('editorCoverDot').hidden = true;
       if (postEditorInstance?.clear) {
         postEditorInstance.clear();
       } else {
@@ -1235,20 +1228,20 @@ function openCreateModal(mode) {
       }
     });
 
-    coverInput.addEventListener('change', e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      draftCoverUrl = URL.createObjectURL(file);
-      coverImg.src = draftCoverUrl;
-      coverPreview.hidden = false;
-      document.getElementById('editorCoverDot').hidden = false;
-    });
+    if (coverInput) {
+      coverInput.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        draftCoverUrl = URL.createObjectURL(file);
+        coverImg.src = draftCoverUrl;
+        coverPreview.hidden = false;
+      });
+    }
     document.getElementById('editorCoverRemoveBtn').addEventListener('click', () => {
       draftCoverUrl = '';
       coverImg.src = '';
-      coverInput.value = '';
+      if (coverInput) coverInput.value = '';
       coverPreview.hidden = true;
-      document.getElementById('editorCoverDot').hidden = true;
     });
 
     const epUndoBtn = document.getElementById('epUndoBtn');
@@ -1914,7 +1907,7 @@ function openBestiaryAwardCard(awardId, options = {}) {
   el.modalDefaultHead.hidden = true;
 
   const pct = award.progress ? Math.round((award.progress.current / award.progress.total) * 100) : 100;
-  const xpValue = award.rarity === 'legendary' ? '+250 XP' : award.rarity === 'epic' ? '+150 XP' : '+100 XP';
+  const xpValue = award.rarity === 'legendary' ? '+250' : award.rarity === 'epic' ? '+150' : '+100';
   const topBadgeText = isUnlockMode
     ? 'ДОСТИЖЕНИЕ РАЗБЛОКИРОВАНО'
     : (award.earned ? 'НАГРАДА АВТОРА' : 'ДОСТИЖЕНИЕ В ПРОЦЕССЕ');
@@ -2005,7 +1998,7 @@ function openBestiaryAwardCard(awardId, options = {}) {
 
               <div class="pixel-card-footer">
                 <div class="pixel-xp-badge">
-                  ${starSvg(20)}
+                  <img src="assets/diamond.svg" alt="" width="20" height="20" />
                   <span class="xp-shimmer">${award.earned ? xpValue : (award.category || 'НАГРАДА')}</span>
                 </div>
                 <button type="button" class="pixel-action-btn" id="pixelActionBtn">${actionBtnLabel}</button>
