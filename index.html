@@ -7,7 +7,7 @@
   <title>Сообщества — DNS Клуб</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -48,7 +48,9 @@
             Написать
             <img src="assets/header-write.svg" alt="" width="20" height="20" />
           </button>
-          <img class="header-avatar" src="assets/header-avatar.png" alt="Профиль" width="36" height="36" />
+          <button type="button" class="header-avatar-btn" id="headerAvatarBtn" title="Профиль автора" aria-label="Открыть профиль автора">
+            <img class="header-avatar" src="assets/header-avatar.png" alt="Профиль" width="36" height="36" />
+          </button>
         </div>
       </div>
     </header>
@@ -272,6 +274,101 @@
               </div>
 
               <div class="feed" id="clubFeedList" style="margin-top: 16px;"></div>
+            </section>
+          </div>
+
+          <!-- ==================== ЭКРАН 3: ПРОФИЛЬ АВТОРА (из dns-club-author) ==================== -->
+          <div id="viewAuthor" class="view">
+            <div class="author-topbar">
+              <div class="breadcrumbs">
+                <button type="button" class="ghost-pill" id="authorBackBtn">← К сообществам</button>
+                <span class="crumb-sep">/</span>
+                <span class="crumb-curr">Профиль автора</span>
+              </div>
+              <div class="author-mode-switch" role="group" aria-label="Режим профиля">
+                <button type="button" class="active" data-author-mode="visitor">Посетитель</button>
+                <button type="button" data-author-mode="author">Автор</button>
+              </div>
+            </div>
+
+            <section class="hero">
+              <img class="hero-cover" id="authorCoverImg" src="assets/cover.png" alt="" />
+              <div class="hero-dim"></div>
+              <div class="hero-card">
+                <div class="hero-top">
+                  <div class="avatar-wrap" id="authorAvatarWrap" style="--ring: #51BCB6">
+                    <div class="avatar-ring author-ring-el" aria-hidden="true"></div>
+                    <img class="avatar-photo" src="assets/avatar-overlay.png" alt="Isaac Clarke" />
+                  </div>
+                  <div class="hero-body">
+                    <div class="name-row">
+                      <div class="name-cluster">
+                        <h1 class="author-name">Isaac Clarke</h1>
+                        <span id="authorNickBadgeSlot"></span>
+                        <div class="pills">
+                          <span class="points">
+                            <img src="assets/diamond.svg" alt="" width="18" height="18" />
+                            2 345
+                          </span>
+                          <span class="top-pill">Топ-10</span>
+                        </div>
+                      </div>
+                      <div class="hero-actions desktop-inline" id="authorHeroActions"></div>
+                    </div>
+                    <div class="stats">
+                      <span class="stat"><img src="assets/users.svg" alt="" width="20" height="20" />71 подписчик</span>
+                      <span class="stat"><img src="assets/eyes.svg" alt="" width="20" height="20" />1.5k просмотров</span>
+                      <span class="stat"><img src="assets/blog.svg" alt="" width="20" height="20" />1.5k постов</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="bio" id="authorBio"></p>
+              </div>
+            </section>
+
+            <div class="split">
+              <section class="panel">
+                <div class="section-head">
+                  <span class="section-icon"><img src="assets/trophy.svg" alt="" width="20" height="20" /></span>
+                  <h2>Награды</h2>
+                  <button type="button" class="ghost-pill" id="authorAllAwardsBtn">Смотреть все</button>
+                </div>
+                <div class="awards" id="authorAwardsGrid"></div>
+              </section>
+
+              <section class="panel">
+                <div class="section-head">
+                  <span class="section-icon"><img src="assets/comm-users.svg" alt="" width="20" height="20" /></span>
+                  <h2>Сообщества</h2>
+                  <button type="button" class="ghost-pill" id="authorAllClubsBtn">Смотреть все</button>
+                </div>
+                <div class="communities" id="authorCommunitiesList"></div>
+              </section>
+            </div>
+
+            <section>
+              <div class="section-head">
+                <span class="section-icon"><img src="assets/blog.svg" alt="" width="20" height="20" /></span>
+                <h2>Закреплённые статьи</h2>
+              </div>
+              <div class="pinned" id="authorPinnedGrid"></div>
+            </section>
+
+            <section class="feed-head">
+              <div class="tabs" id="authorFeedTabs"></div>
+              <div class="tags" id="authorFeedTags"></div>
+              <div class="sort-wrap">
+                <button type="button" class="sort" id="authorSortBtn">
+                  <span id="authorSortLabel">По популярности</span>
+                  <img src="assets/sort-chevron.svg" alt="" width="18" height="18" />
+                </button>
+                <div class="sort-menu sort-menu--left" id="authorSortMenu" hidden>
+                  <button type="button" class="active" data-author-sort="По популярности">По популярности</button>
+                  <button type="button" data-author-sort="Сначала новые">Сначала новые</button>
+                  <button type="button" data-author-sort="Сначала старые">Сначала старые</button>
+                </div>
+              </div>
+              <div class="feed" id="authorFeedList"></div>
             </section>
           </div>
         </div>

@@ -324,6 +324,8 @@ const el = {
   navList: document.getElementById('navList'),
   viewCatalog: document.getElementById('viewCatalog'),
   viewCommunity: document.getElementById('viewCommunity'),
+  viewAuthor: document.getElementById('viewAuthor'),
+  headerAvatarBtn: document.getElementById('headerAvatarBtn'),
   categoryTabs: document.getElementById('categoryTabs'),
   accessTags: document.getElementById('accessTags'),
   clubsGrid: document.getElementById('clubsGrid'),
@@ -377,6 +379,8 @@ function setView(view, clubId = null) {
 
   el.viewCatalog.classList.toggle('is-active', view === 'catalog');
   el.viewCommunity.classList.toggle('is-active', view === 'community');
+  el.viewAuthor.classList.toggle('is-active', view === 'author');
+  el.headerAvatarBtn.classList.toggle('is-active', view === 'author');
 
   document.querySelectorAll('.view-switch button').forEach(b => {
     b.classList.toggle('active', b.dataset.viewTarget === view);
@@ -384,8 +388,10 @@ function setView(view, clubId = null) {
 
   if (view === 'catalog') {
     renderCatalog();
-  } else {
+  } else if (view === 'community') {
     renderCommunityPage();
+  } else {
+    renderAuthorPage();
   }
   closeMobileMenu();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -644,10 +650,10 @@ function renderClubFeed(club) {
 
 /* ==================== MODALS ==================== */
 const POST_TYPES = [
+  { id: 'short', label: 'Небольшой пост', tag: 'Пост', hint: 'Быстрая заметка, вопрос или мысль' },
   { id: 'review', label: 'Обзор', tag: 'Обзоры', hint: 'Тесты, сравнения и разбор устройств' },
   { id: 'news', label: 'Новость', tag: 'Новости', hint: 'Анонсы, релизы и свежие события' },
-  { id: 'blog', label: 'Блог', tag: 'Блоги', hint: 'Личный опыт, гайд или история' },
-  { id: 'short', label: 'Небольшой пост', tag: 'Пост', hint: 'Быстрая заметка, вопрос или мысль' }
+  { id: 'blog', label: 'Блог', tag: 'Блоги', hint: 'Личный опыт, гайд или история' }
 ];
 
 let postEditorInstance = null;
@@ -858,7 +864,7 @@ function openCreateModal(mode) {
         : 'none');
     let selectedTypeId = savedDraft?.typeId && POST_TYPES.some(t => t.id === savedDraft.typeId)
       ? savedDraft.typeId
-      : 'review';
+      : 'short';
     let commentPolicy = savedDraft?.commentPolicy || 'all';
     let pinOnPublish = Boolean(savedDraft?.pinOnPublish);
     let markNsfw = Boolean(savedDraft?.markNsfw);
@@ -1476,10 +1482,788 @@ function openCreateModal(mode) {
         }
         showToast(`Опубликовано в «${targetClub.title}»`);
       } else {
-        showToast('Публикация отправлена в общую ленту');
+        AUTHOR_POSTS.unshift({
+          ...newPost,
+          pinned: pinOnPublish
+        });
+        showToast('Публикация добавлена в профиль и общую ленту');
+      }
+
+      if (!sessionStorage.getItem('dns_club_first_post_unlocked')) {
+        sessionStorage.setItem('dns_club_first_post_unlocked', '1');
+        const editorAward = AUTHOR_AWARDS.find(a => a.id === 'editor');
+        if (editorAward) {
+          editorAward.earned = true;
+          editorAward.image = 'assets/badge-keyboard.png';
+          editorAward.rarity = 'legendary';
+          editorAward.rarityLabel = 'ЛЕГЕНДАРНАЯ';
+          editorAward.date = 'только что';
+        }
+        setTimeout(() => openBestiaryAwardCard('editor', { unlockedNow: true }), 260);
       }
     });
   }
+}
+
+/* ==================== AUTHOR PROFILE & PIXEL BESTIARY CARDS ==================== */
+const AUTHOR_RING_COLORS = ['#51BCB6', '#FC8507', '#9C72FF', '#449AFF', '#3DBE8C', '#E85D4C', '#F5B400'];
+
+const AUTHOR_AWARDS = [
+  {
+    id: 'keyboard',
+    code: '#001',
+    title: 'Горящая клавиатура',
+    iconImage: 'assets/badge-keyboard.png',
+    image: 'assets/award-keyboard.jpg',
+    pixelCrop: true,
+    description: 'Зажигательные посты и активность: публиковали материалы 30 дней подряд.',
+    date: '12 марта 2024',
+    rarity: 'legendary',
+    rarityLabel: 'ЛЕГЕНДАРНАЯ',
+    category: 'СЕРИЯ',
+    earned: true
+  },
+  {
+    id: 'ten',
+    code: '#002',
+    title: '10 лет на Клубе',
+    iconImage: 'assets/badge-ten.png',
+    image: 'assets/badge-ten.png',
+    pixelCrop: false,
+    description: 'Десять лет с клубом: от первых комментариев до своего раздела.',
+    date: '4 июня 2025',
+    rarity: 'legendary',
+    rarityLabel: 'ЛЕГЕНДАРНАЯ',
+    category: 'ВЕТЕРАН',
+    earned: true
+  },
+  {
+    id: 'twilight',
+    code: '#003',
+    title: 'Сумеречный воин',
+    iconImage: 'assets/badge-twilight.png',
+    image: 'assets/award-twilight.jpg',
+    pixelCrop: true,
+    description: 'Активность в ночное время и участие в тематических ивентах.',
+    date: '31 октября 2024',
+    rarity: 'epic',
+    rarityLabel: 'ЭПИЧЕСКАЯ',
+    category: 'ИВЕНТ',
+    earned: true
+  },
+  {
+    id: 'helper',
+    code: '#004',
+    title: 'Хелпер',
+    iconImage: 'assets/badge-helper.png',
+    image: 'assets/award-helper.jpg',
+    pixelCrop: true,
+    description: 'Помощь и поддержка участников: 50 полезных ответов в комментариях.',
+    date: '18 января 2025',
+    rarity: 'rare',
+    rarityLabel: 'РЕДКАЯ',
+    category: 'ПОМОЩЬ',
+    earned: true
+  },
+  {
+    id: 'editor',
+    code: '#005',
+    title: 'Редактор',
+    iconImage: 'assets/award-editor.jpg',
+    iconCrop: true,
+    image: 'assets/award-editor.jpg',
+    pixelCrop: true,
+    description: 'Мастер слова и правок: опубликуйте серию статей в своём профиле.',
+    date: '22 февраля 2025',
+    rarity: 'epic',
+    rarityLabel: 'ЭПИЧЕСКАЯ',
+    category: 'АВТОРСТВО',
+    earned: true
+  },
+  {
+    id: 'spark',
+    code: '#006',
+    title: 'Искра',
+    image: '',
+    pixelCrop: false,
+    description: 'Оставьте 10 комментариев, которые соберут отклик сообщества.',
+    rarity: 'locked',
+    rarityLabel: 'НЕ ОТКРЫТА',
+    category: 'ДИАЛОГ',
+    earned: false,
+    progress: { current: 7, total: 10 }
+  },
+  {
+    id: 'watch',
+    code: '#007',
+    title: 'Ночной дозор',
+    image: '',
+    pixelCrop: false,
+    description: 'Заходите на клуб семь ночей подряд после 23:00.',
+    rarity: 'locked',
+    rarityLabel: 'НЕ ОТКРЫТА',
+    category: 'РЕЖИМ',
+    earned: false,
+    progress: { current: 3, total: 7 }
+  },
+  {
+    id: 'voice',
+    code: '#008',
+    title: 'Голос зала',
+    image: '',
+    pixelCrop: false,
+    description: 'Соберите 100 реакций на своих публикациях.',
+    rarity: 'locked',
+    rarityLabel: 'НЕ ОТКРЫТА',
+    category: 'ОТКЛИК',
+    earned: false,
+    progress: { current: 46, total: 100 }
+  }
+];
+
+const AUTHOR_POSTS = [
+  {
+    id: 'a-intel',
+    title: 'Первыми в линейке Intel Nova Lake-S выйдут игровые процессоры с кешем до 144 МБ — Wccftech',
+    image: 'assets/post-intel.png',
+    tag: 'Обзоры техники',
+    votes: 18,
+    comments: 107,
+    reactions: 121,
+    userVote: 0,
+    pinned: true
+  },
+  {
+    id: 'a-inwin',
+    title: 'В DNS появились новые ПК-корпуса InWin DLITE, PRISM, COVALENT и W50',
+    image: 'assets/post-inwin.png',
+    tag: 'Обзоры техники',
+    votes: 4,
+    comments: 12,
+    reactions: null,
+    userVote: 0,
+    pinned: true
+  },
+  {
+    id: 'a-asrock',
+    title: 'ASRock начала готовить платы LGA 1700 к выходу новых процессоров Intel Raptor Lake NEXT',
+    image: 'assets/post-asrock.png',
+    tag: 'Обзоры техники',
+    votes: 10,
+    comments: 17,
+    reactions: null,
+    userVote: 0,
+    pinned: true
+  },
+  {
+    id: 'a-witch',
+    title: 'Вернусь к обсуждению фильмов/мультфильмов',
+    excerpt: 'Сходил сегодня на «Ведьмин лес», легкое приятное фэнтези, хоть и 18+. Выбрал я его совершенно спонтанно, просто увидел в прокате, купил билет и поехал...',
+    image: 'assets/post-witch.png',
+    tag: 'Игры и настолки',
+    votes: 9,
+    comments: 17,
+    reactions: null,
+    userVote: 0,
+    pinned: false
+  },
+  {
+    id: 'a-portal',
+    title: 'У новой PlayStation Portal оказалось 128 ГБ памяти для «будущих функций»',
+    excerpt: 'Sony 10 декабря выпустила на японском рынке обновленную версию PlayStation Portal, которая отличается от первой модели наличием встроенного накопителя...',
+    image: 'assets/post-portal.png',
+    tag: 'Игры и настолки',
+    votes: 23,
+    comments: 2,
+    reactions: null,
+    userVote: 0,
+    pinned: false
+  },
+  {
+    id: 'a-nex',
+    title: 'Консоль NEX Playground опять обошла Xbox по продажам в США на «Черную пятницу» — Circana',
+    excerpt: 'Аналитик Мэт Пискателла из Circana предоставил данные о продажах игровых консолей за ноябрь.',
+    image: 'assets/post-nex.png',
+    tag: 'Игры и настолки',
+    votes: 23,
+    comments: 2,
+    reactions: null,
+    userVote: 0,
+    pinned: false
+  }
+];
+
+const AUTHOR_TABS = ['Статьи 34', 'Вопрос-ответ 12', 'Лента 258', 'Комментарии 134'];
+const AUTHOR_TAGS = ['Все', 'Обзоры техники', 'Игры и настолки', 'Warhammer 40 000', 'Коточетверг'];
+
+const authorState = {
+  mode: 'visitor',
+  ring: AUTHOR_RING_COLORS[0],
+  cover: 'assets/cover.png',
+  badgeId: null,
+  tab: 'Лента 258',
+  tag: 'Все',
+  sort: 'По популярности',
+  bio: 'Автор проекта Tehprosto.Ru. Несколько лет работал в отделе рекламаций крупного ритейлера, подробно изучил особенности современной электроники.'
+};
+
+function renderAuthorMiniAvatar(size, ring, src) {
+  const ringWidth = Math.max(2, Math.round(size * 0.028));
+  const white = Math.max(2, Math.round(size * 0.028));
+  const photo = size - ringWidth * 2;
+  return `
+    <span class="author-mini-ring" style="width:${size}px;height:${size}px;border-color:${ring};border-width:${ringWidth}px;">
+      <img class="author-mini-avatar" src="${src}" alt="" width="${photo}" height="${photo}" style="width:${photo}px;height:${photo}px;border-width:${white}px;" />
+    </span>
+  `;
+}
+
+function renderAuthorPage() {
+  const isAuthor = authorState.mode === 'author';
+  document.querySelectorAll('[data-author-mode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.authorMode === authorState.mode);
+  });
+
+  document.getElementById('authorCoverImg').src = authorState.cover;
+  document.getElementById('authorAvatarWrap').style.setProperty('--ring', authorState.ring);
+  document.getElementById('authorBio').textContent = authorState.bio;
+
+  const badge = AUTHOR_AWARDS.find(a => a.earned && a.id === authorState.badgeId);
+  document.getElementById('authorNickBadgeSlot').innerHTML = badge
+    ? `<button type="button" class="nick-badge" data-open-award="${badge.id}" aria-label="${badge.title}">
+         <img class="${badge.iconCrop ? 'is-pixel-crop' : ''}" src="${badge.iconImage || badge.image}" alt="" />
+         <span class="tip">${badge.title}. ${badge.description}</span>
+       </button>`
+    : '';
+
+  document.getElementById('authorHeroActions').innerHTML = isAuthor
+    ? `<button type="button" class="primary-btn" id="authorEditBtn">Редактировать</button>`
+    : `<button type="button" class="icon-btn" id="authorAskBtn" aria-label="Спросить"><img src="assets/ask.svg" alt="" width="20" height="20" /></button>
+       <button type="button" class="primary-btn" id="authorFollowBtn">Подписаться</button>`;
+
+  const visibleAwards = isAuthor ? AUTHOR_AWARDS.slice(0, 5) : AUTHOR_AWARDS.filter(a => a.earned);
+  document.getElementById('authorAwardsGrid').innerHTML = visibleAwards.map(a => a.earned
+    ? `<button type="button" class="award" data-open-award="${a.id}">
+         <span class="award-icon-box"><img class="${a.iconCrop ? 'is-pixel-crop' : ''}" src="${a.iconImage || a.image}" alt="" width="68" height="68" /></span>
+         <span>${a.title}</span>
+       </button>`
+    : `<button type="button" class="award is-locked-mini" data-open-award="${a.id}">
+         <span class="award-locked-box">🏆</span>
+         <span>${a.title}</span>
+       </button>`
+  ).join('');
+
+  document.getElementById('authorCommunitiesList').innerHTML = CLUBS.slice(0, 6).map(club => `
+    <button type="button" class="community" data-open-club="${club.id}">
+      <span class="comm-avatar">
+        <img class="bg" src="${club.bgSvg}" alt="" width="34" height="34" />
+        <img class="fg" src="${club.iconSvg}" alt="" />
+      </span>
+      <span>${club.title}</span>
+    </button>
+  `).join('');
+
+  const pinned = AUTHOR_POSTS.filter(p => p.pinned);
+  document.getElementById('authorPinnedGrid').innerHTML = pinned.length
+    ? pinned.map(p => `
+      <article class="card">
+        <div class="card-photo">
+          <img src="${p.image}" alt="" />
+          ${isAuthor ? `<button type="button" class="pin-btn on" data-author-pin="${p.id}" title="Открепить">📌</button>` : ''}
+        </div>
+        <div class="card-body">
+          <h3>${p.title}</h3>
+          ${renderAuthorActionsHtml(p)}
+        </div>
+      </article>
+    `).join('')
+    : '<div class="empty">Закреплённых статей пока нет.</div>';
+
+  document.getElementById('authorFeedTabs').innerHTML = AUTHOR_TABS.map(t => `
+    <button type="button" class="tab${authorState.tab === t ? ' active' : ''}" data-author-tab="${t}">${t}</button>
+  `).join('');
+
+  document.getElementById('authorFeedTags').innerHTML = AUTHOR_TAGS.map(t => `
+    <button type="button" class="tag${authorState.tag === t ? ' active' : ''}" data-author-tag="${t}">${t}</button>
+  `).join('');
+
+  renderAuthorFeed();
+}
+
+function renderAuthorActionsHtml(p) {
+  return `
+    <div class="actions">
+      <div class="vote">
+        <button type="button" class="${p.userVote === 1 ? 'on-up' : ''}" data-author-vote="${p.id}:1" aria-label="Плюс">
+          <img src="assets/chevron-up.svg" alt="" width="20" height="20" />
+        </button>
+        <span>${formatCompact(p.votes)}</span>
+        <button type="button" class="${p.userVote === -1 ? 'on-down' : ''}" data-author-vote="${p.id}:-1" aria-label="Минус">
+          <img src="assets/chevron-down.svg" alt="" width="20" height="20" />
+        </button>
+      </div>
+      <button type="button" class="react" aria-label="Комментарии">
+        <img src="assets/chat.svg" alt="" width="20" height="20" />
+        <span>${formatCompact(p.comments)}</span>
+      </button>
+      ${p.reactions != null
+        ? `<button type="button" class="react" aria-label="Реакции"><img src="assets/emoji.png" alt="" width="20" height="20" /><span>${formatCompact(p.reactions)}</span></button>`
+        : `<button type="button" class="react icon-only" aria-label="Реакции"><img src="assets/smile.svg" alt="" width="20" height="20" /></button>`}
+    </div>
+  `;
+}
+
+function renderAuthorFeed() {
+  const isAuthor = authorState.mode === 'author';
+  let list = AUTHOR_POSTS.filter(p => !p.pinned);
+  if (authorState.tag !== 'Все') {
+    list = list.filter(p => p.tag === authorState.tag);
+  }
+  if (authorState.sort === 'Сначала старые') {
+    list = [...list].reverse();
+  } else if (authorState.sort === 'По популярности') {
+    list = [...list].sort((a, b) => b.votes - a.votes);
+  }
+
+  document.getElementById('authorFeedList').innerHTML = list.length
+    ? list.map(p => `
+      <article class="row">
+        <div class="row-photo">
+          <img src="${p.image}" alt="" />
+          ${isAuthor ? `<button type="button" class="pin-btn" data-author-pin="${p.id}" title="Закрепить">📌</button>` : ''}
+        </div>
+        <div class="row-body">
+          <h3>${p.title}</h3>
+          ${p.excerpt ? `<p>${p.excerpt}</p>` : ''}
+          ${renderAuthorActionsHtml(p)}
+        </div>
+      </article>
+    `).join('')
+    : '<div class="empty">По выбранному тегу публикаций пока нет.</div>';
+}
+
+function launchPixelConfetti() {
+  let canvas = document.getElementById('pixelConfettiCanvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'pixelConfettiCanvas';
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:65;';
+    document.body.appendChild(canvas);
+  }
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const colors = ['#fde047', '#38bdf8', '#a855f7', '#34d399', '#fb7185', '#ffffff'];
+  const ox = window.innerWidth / 2;
+  const oy = window.innerHeight / 2;
+  let particles = Array.from({ length: 70 }, () => {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 4 + Math.random() * 9;
+    const isPixel = Math.random() > 0.4;
+    return {
+      x: ox + (Math.random() - 0.5) * 50,
+      y: oy + (Math.random() - 0.5) * 40,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 3.2,
+      size: isPixel ? 6 + Math.floor(Math.random() * 5) : 5 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      vRot: (Math.random() - 0.5) * 14,
+      g: 0.2 + Math.random() * 0.08,
+      life: 1,
+      decay: 0.01 + Math.random() * 0.01,
+      isPixel
+    };
+  });
+
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.life > 0);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.g;
+      p.vx *= 0.985;
+      p.rot += p.vRot;
+      p.life -= p.decay;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.isPixel ? p.size : p.size * 0.6);
+      ctx.restore();
+    }
+    if (particles.length > 0) requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(step);
+}
+
+function openBestiaryAwardCard(awardId, options = {}) {
+  closeModal();
+  const isUnlockMode = Boolean(options.unlockedNow);
+  const list = (authorState.mode === 'author' || isUnlockMode) ? AUTHOR_AWARDS : AUTHOR_AWARDS.filter(a => a.earned);
+  const idx = Math.max(0, list.findIndex(a => a.id === awardId));
+  const award = list[idx] || AUTHOR_AWARDS[0];
+  const prevAward = list[(idx - 1 + list.length) % list.length];
+  const nextAward = list[(idx + 1) % list.length];
+
+  el.modalBackdrop.hidden = false;
+  el.modalDialog.className = 'modal pixel-card-modal';
+  el.modalDefaultHead.hidden = true;
+
+  const pct = award.progress ? Math.round((award.progress.current / award.progress.total) * 100) : 100;
+  const xpValue = award.rarity === 'legendary' ? '+250 XP' : award.rarity === 'epic' ? '+150 XP' : '+100 XP';
+  const topBadgeText = isUnlockMode
+    ? 'ДОСТИЖЕНИЕ РАЗБЛОКИРОВАНО'
+    : (award.earned ? 'НАГРАДА АВТОРА' : 'ДОСТИЖЕНИЕ В ПРОЦЕССЕ');
+  const actionBtnLabel = isUnlockMode ? 'ПОЕХАЛИ!' : 'ПОДЕЛИТЬСЯ';
+
+  const starSvg = (w) => `
+    <svg width="${w}" height="${w}" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="pStarG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff9cc"/>
+          <stop offset="42%" stop-color="#ffd24c"/>
+          <stop offset="100%" stop-color="#c9770e"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 4l8.3 16.8L59 23.5 45.5 36.6l3.2 18.6L32 46.4 15.3 55.2l3.2-18.6L5 23.5l18.7-2.7z" fill="url(#pStarG)" stroke="#8a4b08" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M32 4l8.3 16.8L32 32z" fill="#ffffff" opacity="0.45"/>
+    </svg>`;
+
+  const chromeStarSvg = (w) => `
+    <svg width="${w}" height="${w}" viewBox="0 0 48 48">
+      <defs>
+        <linearGradient id="chrG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="40%" stop-color="#cbd5e1"/>
+          <stop offset="75%" stop-color="#64748b"/>
+          <stop offset="100%" stop-color="#e2e8f0"/>
+        </linearGradient>
+      </defs>
+      <path d="M24 3l5.2 13.8L43 22l-13.8 5.2L24 41l-5.2-13.8L5 22l13.8-5.2z" fill="url(#chrG)" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>`;
+
+  const chromeMoonSvg = (w) => `
+    <svg width="${w}" height="${w}" viewBox="0 0 48 48">
+      <path d="M31 7a16 16 0 1 0 10 28 13 13 0 0 1-10-28z" fill="url(#chrG)" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>`;
+
+  el.modalBody.innerHTML = `
+    <div class="pixel-bestiary-stage">
+      <button type="button" class="pixel-nav-btn" id="pixelPrevCardBtn" title="Предыдущая карточка" aria-label="Предыдущая карточка">&lt;</button>
+
+      <div class="card-3d-stage" id="card3dStage">
+        ${isUnlockMode ? `
+          <div class="top-badge-wrap">
+            <div class="top-badge">${topBadgeText}</div>
+          </div>
+        ` : ''}
+
+        <div class="chrome-charm charm-tl" aria-hidden="true">${chromeMoonSvg(36)}</div>
+        <div class="chrome-charm charm-tr" aria-hidden="true">${chromeStarSvg(34)}</div>
+        <div class="chrome-charm charm-bl" aria-hidden="true">${chromeStarSvg(32)}</div>
+        <div class="chrome-charm charm-br" aria-hidden="true">${chromeMoonSvg(32)}</div>
+
+        <div class="pixel-card" id="pixelBestiaryCard" data-rarity="${award.rarity}">
+          <div class="pixel-card-inner">
+            <div class="pixel-holo-foil" id="cardHoloFoil"></div>
+            <div class="pixel-card-glare" id="cardGlare"></div>
+
+            <div class="pixel-art-scene">
+              <div class="pixel-hero-glow"></div>
+              ${award.earned && award.image
+                ? `<img class="pixel-art-img${award.pixelCrop ? ' is-scene-crop' : ''}" src="${award.image}" alt="${award.title}" />`
+                : `<span class="pixel-locked-glyph">?</span>`}
+            </div>
+
+            <div class="pixel-title-banner">
+              <h3 class="pixel-banner-title">${award.title}</h3>
+            </div>
+
+            <div class="pixel-lore-box">
+              <div class="pixel-lore-corners" aria-hidden="true"></div>
+
+              <div class="pixel-sub-pill">
+                <span>${award.rarityLabel}</span>
+                <span>·</span>
+                <span>${award.code}</span>
+              </div>
+
+              <p class="pixel-card-desc">${award.description}</p>
+
+              ${!award.earned && award.progress ? `
+                <div class="pixel-card-progress">
+                  <div class="pixel-progress-track">
+                    <div class="pixel-progress-fill" style="width:${pct}%"></div>
+                  </div>
+                  <span class="pixel-progress-text">Прогресс: ${award.progress.current} из ${award.progress.total}</span>
+                </div>
+              ` : ''}
+
+              <div class="pixel-card-footer">
+                <div class="pixel-xp-badge">
+                  ${starSvg(20)}
+                  <span class="xp-shimmer">${award.earned ? xpValue : (award.category || 'НАГРАДА')}</span>
+                </div>
+                <button type="button" class="pixel-action-btn" id="pixelActionBtn">${actionBtnLabel}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="pixel-nav-btn" id="pixelNextCardBtn" title="Следующая карточка" aria-label="Следующая карточка">&gt;</button>
+    </div>
+  `;
+
+  if (award.earned) launchPixelConfetti();
+
+  const cardStage = document.getElementById('card3dStage');
+  const cardGlare = document.getElementById('cardGlare');
+  const cardHolo = document.getElementById('cardHoloFoil');
+  let dragStartX = null;
+  let dragDeltaX = 0;
+
+  const onTiltMove = e => {
+    if (!cardStage || el.modalBackdrop.hidden || dragStartX !== null) return;
+    cardStage.classList.add('is-tilting');
+    const rect = cardStage.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+    const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+    const maxTilt = 11;
+    const rotY = Math.max(-maxTilt, Math.min(maxTilt, dx * maxTilt));
+    const rotX = Math.max(-maxTilt, Math.min(maxTilt, -dy * maxTilt));
+    cardStage.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(1.01)`;
+    const px = (50 + dx * 40).toFixed(1);
+    const py = (50 + dy * 40).toFixed(1);
+    cardGlare.style.setProperty('--gx', `${px}%`);
+    cardGlare.style.setProperty('--gy', `${py}%`);
+    if (cardHolo) {
+      cardHolo.style.animation = 'none';
+      cardHolo.style.setProperty('--hx', `${px}%`);
+      cardHolo.style.setProperty('--hy', `${py}%`);
+    }
+  };
+  const onTiltLeave = () => {
+    cardStage.classList.remove('is-tilting');
+    cardStage.style.transform = '';
+    if (cardHolo) cardHolo.style.animation = '';
+  };
+  const cleanupCardListeners = () => {
+    el.modalBackdrop.removeEventListener('mousemove', onTiltMove);
+    el.modalBackdrop.removeEventListener('mouseleave', onTiltLeave);
+    window.removeEventListener('keydown', onCardKey);
+  };
+
+  const goPrev = () => { cleanupCardListeners(); openBestiaryAwardCard(prevAward.id); };
+  const goNext = () => { cleanupCardListeners(); openBestiaryAwardCard(nextAward.id); };
+
+  const onCardKey = e => {
+    if (el.modalBackdrop.hidden) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goNext(); }
+  };
+  window.addEventListener('keydown', onCardKey);
+
+  cardStage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragStartX = e.clientX;
+    dragDeltaX = 0;
+    cardStage.classList.add('is-tilting', 'is-dragging');
+    try { cardStage.setPointerCapture(e.pointerId); } catch {}
+  });
+
+  cardStage.addEventListener('pointermove', e => {
+    if (dragStartX === null) return;
+    dragDeltaX = e.clientX - dragStartX;
+    const tiltY = Math.max(-18, Math.min(18, dragDeltaX * 0.1));
+    const rotZ = Math.max(-6, Math.min(6, dragDeltaX * 0.03));
+    cardStage.style.transform = `perspective(1200px) translateX(${(dragDeltaX * 0.45).toFixed(1)}px) rotateY(${tiltY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg)`;
+  });
+
+  const endSwipe = () => {
+    if (dragStartX === null) return;
+    const dx = dragDeltaX;
+    dragStartX = null;
+    dragDeltaX = 0;
+    cardStage.classList.remove('is-dragging');
+    if (dx <= -55) {
+      goNext();
+    } else if (dx >= 55) {
+      goPrev();
+    } else {
+      cardStage.classList.remove('is-tilting');
+      cardStage.style.transform = '';
+    }
+  };
+  cardStage.addEventListener('pointerup', endSwipe);
+  cardStage.addEventListener('pointercancel', endSwipe);
+
+  el.modalBackdrop.addEventListener('mousemove', onTiltMove);
+  el.modalBackdrop.addEventListener('mouseleave', onTiltLeave);
+
+  document.getElementById('pixelActionBtn').addEventListener('click', () => {
+    if (isUnlockMode) {
+      cleanupCardListeners();
+      closeModal();
+      return;
+    }
+    const shareText = `Награда DNS Клуба: ${award.title} — ${award.description}`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(`${shareText} (${location.href})`).catch(() => {});
+    }
+    showToast(`Ссылка на награду «${award.title}» скопирована`);
+  });
+  document.getElementById('pixelPrevCardBtn').addEventListener('click', goPrev);
+  document.getElementById('pixelNextCardBtn').addEventListener('click', goNext);
+}
+
+function openAllAwardsModal() {
+  closeModal();
+  const isAuthor = authorState.mode === 'author';
+  const list = isAuthor ? AUTHOR_AWARDS : AUTHOR_AWARDS.filter(a => a.earned);
+  el.modalBackdrop.hidden = false;
+  el.modalDialog.className = 'modal';
+  el.modalDefaultHead.hidden = false;
+  el.modalTitle.textContent = isAuthor ? 'Мои награды' : 'Награды Isaac Clarke';
+  el.modalSubtitle.textContent = isAuthor
+    ? 'Нажмите на любую награду, чтобы открыть её пиксельную карточку из бестиария.'
+    : 'Все награды, которые автор уже получил.';
+
+  el.modalBody.innerHTML = `
+    <div class="award-grid">
+      ${list.map(a => a.earned
+        ? `<button type="button" class="award-tile" data-open-award="${a.id}">
+             <span class="award-icon-box"><img class="${a.iconCrop ? 'is-pixel-crop' : ''}" src="${a.iconImage || a.image}" alt="" width="68" height="68" /></span>
+             <strong>${a.title}</strong>
+           </button>`
+        : `<button type="button" class="award-tile locked" data-open-award="${a.id}">
+             <div class="locked-art" aria-hidden="true"><span>🏆</span></div>
+             <strong>${a.title}</strong>
+             <span class="progress-label">${a.description}</span>
+             ${a.progress ? `
+               <div class="progress" aria-hidden="true">
+                 <i style="width:${(a.progress.current / a.progress.total) * 100}%"></i>
+               </div>
+               <span class="progress-label">${a.progress.current} из ${a.progress.total}</span>
+             ` : ''}
+           </button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+function openAuthorEditModal() {
+  closeModal();
+  el.modalBackdrop.hidden = false;
+  el.modalDialog.className = 'modal';
+  el.modalDefaultHead.hidden = false;
+  el.modalTitle.textContent = 'Редактирование профиля';
+  el.modalSubtitle.textContent = 'Цвет обводки, фон и значок у ника. Рядом — превью в комментариях и у статьи.';
+
+  let draftRing = authorState.ring;
+  let draftCover = authorState.cover;
+  let draftBadge = authorState.badgeId;
+  const earned = AUTHOR_AWARDS.filter(a => a.earned);
+
+  function renderEditBody() {
+    const selBadge = earned.find(a => a.id === draftBadge) || null;
+    el.modalBody.innerHTML = `
+      <div class="edit-grid">
+        <div class="preview-col">
+          <p class="preview-label">В комментариях</p>
+          <div class="preview-card comment">
+            ${renderAuthorMiniAvatar(44, draftRing, 'assets/avatar-overlay.png')}
+            <div>
+              <div class="who">
+                Isaac Clarke
+                ${selBadge ? `<img src="${selBadge.image}" alt="" />` : ''}
+              </div>
+              <p>Отличный разбор по Nova Lake — кеш правда выглядит вкусно.</p>
+            </div>
+          </div>
+          <p class="preview-label">У статьи</p>
+          <div class="preview-card byline">
+            ${renderAuthorMiniAvatar(36, draftRing, 'assets/avatar-overlay.png')}
+            <div>
+              <div class="who">
+                Isaac Clarke
+                ${selBadge ? `<img src="${selBadge.image}" alt="" />` : ''}
+              </div>
+              <span>автор · только что</span>
+            </div>
+          </div>
+          <div class="preview-card" style="padding:0;overflow:hidden;height:92px;position:relative;">
+            <img src="${draftCover}" alt="" style="width:100%;height:100%;object-fit:cover;" />
+            <span style="position:absolute;left:12px;bottom:10px;color:#fff;font-size:13px;font-weight:700;">Фон профиля</span>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <h4>Цвет обводки</h4>
+            <div class="colors">
+              ${AUTHOR_RING_COLORS.map(c => `
+                <button type="button" class="swatch${c === draftRing ? ' on' : ''}" style="background:${c}" data-pick-ring="${c}" aria-label="${c}"></button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <h4>Фон</h4>
+            <div class="file-row">
+              <label class="file-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
+                Загрузить изображение
+                <input type="file" accept="image/*" id="authorCoverFileInput" hidden />
+              </label>
+              <button type="button" class="text-btn" id="authorResetCoverBtn">Вернуть исходный</button>
+            </div>
+          </div>
+          <div class="field">
+            <h4>Значок у ника</h4>
+            <div class="picker">
+              <button type="button" class="picker-item none${draftBadge == null ? ' on' : ''}" data-pick-badge="">Без значка</button>
+              ${earned.map(a => `
+                <button type="button" class="picker-item${draftBadge === a.id ? ' on' : ''}" data-pick-badge="${a.id}">
+                  <img class="${a.iconCrop ? 'is-pixel-crop' : ''}" src="${a.iconImage || a.image}" alt="" />
+                  <span>${a.title}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <button type="button" class="primary-btn" id="authorSaveEditBtn">Сохранить</button>
+        </div>
+      </div>
+    `;
+
+    el.modalBody.querySelectorAll('[data-pick-ring]').forEach(btn => {
+      btn.addEventListener('click', () => { draftRing = btn.dataset.pickRing; renderEditBody(); });
+    });
+    el.modalBody.querySelectorAll('[data-pick-badge]').forEach(btn => {
+      btn.addEventListener('click', () => { draftBadge = btn.dataset.pickBadge || null; renderEditBody(); });
+    });
+    document.getElementById('authorCoverFileInput').addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      draftCover = URL.createObjectURL(f);
+      renderEditBody();
+    });
+    document.getElementById('authorResetCoverBtn').addEventListener('click', () => {
+      draftCover = 'assets/cover.png';
+      renderEditBody();
+    });
+    document.getElementById('authorSaveEditBtn').addEventListener('click', () => {
+      authorState.ring = draftRing;
+      authorState.cover = draftCover;
+      authorState.badgeId = draftBadge;
+      closeModal();
+      renderAuthorPage();
+      showToast('Профиль обновлён');
+    });
+  }
+
+  renderEditBody();
 }
 
 /* ==================== EVENTS ==================== */
@@ -1662,6 +2446,89 @@ document.getElementById('showMembersTabBtn').addEventListener('click', () => {
   document.querySelectorAll('[data-club-tab]').forEach(b => b.classList.toggle('active', b.dataset.clubTab === 'members'));
   renderClubFeed(getActiveClub());
   document.getElementById('clubFeedTabs').scrollIntoView({ behavior: 'smooth' });
+});
+
+document.getElementById('headerAvatarBtn').addEventListener('click', () => setView('author'));
+document.getElementById('authorBackBtn').addEventListener('click', () => setView('catalog'));
+document.getElementById('authorAllAwardsBtn').addEventListener('click', openAllAwardsModal);
+document.getElementById('authorAllClubsBtn').addEventListener('click', () => setView('catalog'));
+document.getElementById('authorSortBtn').addEventListener('click', () => {
+  const m = document.getElementById('authorSortMenu');
+  m.hidden = !m.hidden;
+});
+document.getElementById('viewAuthor').addEventListener('click', e => {
+  const modeBtn = e.target.closest('[data-author-mode]');
+  if (modeBtn) {
+    authorState.mode = modeBtn.dataset.authorMode;
+    renderAuthorPage();
+    return;
+  }
+  const tabBtn = e.target.closest('[data-author-tab]');
+  if (tabBtn) {
+    authorState.tab = tabBtn.dataset.authorTab;
+    renderAuthorPage();
+    return;
+  }
+  const tagBtn = e.target.closest('[data-author-tag]');
+  if (tagBtn) {
+    authorState.tag = tagBtn.dataset.authorTag;
+    renderAuthorPage();
+    return;
+  }
+  const sortBtn = e.target.closest('[data-author-sort]');
+  if (sortBtn) {
+    authorState.sort = sortBtn.dataset.authorSort;
+    document.getElementById('authorSortLabel').textContent = authorState.sort;
+    document.getElementById('authorSortMenu').hidden = true;
+    document.querySelectorAll('[data-author-sort]').forEach(b => b.classList.toggle('active', b === sortBtn));
+    renderAuthorFeed();
+    return;
+  }
+  const pinBtn = e.target.closest('[data-author-pin]');
+  if (pinBtn) {
+    const post = AUTHOR_POSTS.find(p => p.id === pinBtn.dataset.authorPin);
+    if (post) {
+      post.pinned = !post.pinned;
+      renderAuthorPage();
+      showToast(post.pinned ? 'Статья закреплена' : 'Статья откреплена');
+    }
+    return;
+  }
+  const voteBtn = e.target.closest('[data-author-vote]');
+  if (voteBtn) {
+    const [pid, dirStr] = voteBtn.dataset.authorVote.split(':');
+    const dir = Number(dirStr);
+    const post = AUTHOR_POSTS.find(p => p.id === pid);
+    if (post) {
+      post.votes += post.userVote === dir ? -dir : dir - post.userVote;
+      post.userVote = post.userVote === dir ? 0 : dir;
+      renderAuthorPage();
+    }
+    return;
+  }
+  if (e.target.closest('#authorEditBtn')) {
+    openAuthorEditModal();
+    return;
+  }
+  if (e.target.closest('#authorFollowBtn')) {
+    showToast('Вы подписались на Isaac Clarke');
+    return;
+  }
+  if (e.target.closest('#authorAskBtn')) {
+    openCreateModal('post');
+  }
+});
+
+document.addEventListener('click', e => {
+  const awardBtn = e.target.closest('[data-open-award]');
+  if (awardBtn) {
+    openBestiaryAwardCard(awardBtn.dataset.openAward);
+    return;
+  }
+  const clubLinkBtn = e.target.closest('[data-open-club]');
+  if (clubLinkBtn) {
+    setView('community', clubLinkBtn.dataset.openClub);
+  }
 });
 
 document.getElementById('openCreateClubBtn').addEventListener('click', () => openCreateModal('club'));
