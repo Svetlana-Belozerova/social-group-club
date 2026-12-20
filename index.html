@@ -7,7 +7,7 @@
   <title>Сообщества — DNS Клуб</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -40,9 +40,13 @@
         <button type="button" class="header-icon desktop-only" id="themeToggleBtn" aria-label="Тема">
           <img src="assets/theme.svg" alt="" width="24" height="24" />
         </button>
-        <button type="button" class="header-icon" aria-label="Уведомления">
-          <img src="assets/bell.svg" alt="" width="24" height="24" />
-        </button>
+        <div class="notif-anchor" id="notifAnchor">
+          <button type="button" class="header-icon notif-bell-btn" id="notifBellBtn" aria-label="Уведомления" aria-haspopup="dialog" aria-expanded="false" aria-controls="notifPopover">
+            <img src="assets/bell.svg" alt="" width="24" height="24" />
+            <span class="notif-bell-badge" id="notifBellBadge" hidden></span>
+          </button>
+          <div class="notif-popover" id="notifPopover" role="dialog" aria-label="Уведомления" hidden></div>
+        </div>
         <div class="header-actions">
           <button type="button" class="write-btn desktop-only" id="headerWriteBtn">
             Написать
@@ -105,12 +109,16 @@
         <div class="column">
           <!-- ==================== ЭКРАН 1: СПИСОК СООБЩЕСТВ ==================== -->
           <div id="viewCatalog" class="view is-active">
-            <div class="section-head" style="margin-bottom: 16px;">
+            <div class="section-head catalog-head" style="margin-bottom: 16px;">
               <span class="section-icon">
                 <img src="assets/comm-users.svg" alt="" width="20" height="20" />
               </span>
               <h2>Сообщества DNS Клуба</h2>
-              <button type="button" class="primary-btn" id="openCreateClubBtn">Создать сообщество</button>
+              <div class="tags catalog-access-tags" id="accessTags">
+                <button type="button" class="tag active" data-access="all">Все сообщества</button>
+                <button type="button" class="tag" data-access="joined">Мои подписки</button>
+              </div>
+              <button type="button" class="primary-btn catalog-create-btn" id="openCreateClubBtn">Создать сообщество</button>
             </div>
 
             <!-- Панель поиска и фильтров в стиле .panel -->
@@ -123,16 +131,9 @@
               </div>
 
               <div class="tabs" id="categoryTabs"></div>
-
-              <div class="tags-row">
-                <div class="tags" id="accessTags">
-                  <button type="button" class="tag active" data-access="all">Все сообщества</button>
-                  <button type="button" class="tag" data-access="joined">Мои подписки</button>
-                </div>
-              </div>
             </section>
 
-            <!-- Сортировка и переключатель вида в одну линию перед карточками -->
+            <!-- Сортировка перед карточками -->
             <div class="catalog-sort-bar">
               <div class="sort-wrap">
                 <button type="button" class="sort" id="catalogSortBtn">
@@ -144,21 +145,29 @@
                   <button type="button" data-sort="new">Сначала новые</button>
                 </div>
               </div>
-
-              <div class="layout-switch" id="catalogLayoutSwitch" role="group" aria-label="Вид списка">
-                <button type="button" class="active" data-layout="grid" title="Плитка">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                  <span>Плитка</span>
-                </button>
-                <button type="button" data-layout="list" title="В строчку">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-                  <span>Список</span>
-                </button>
-              </div>
             </div>
 
-            <!-- Сетка карточек сообществ (3 в ряд, как .pinned) -->
-            <div class="clubs-grid" id="clubsGrid"></div>
+            <!-- Популярные сообщества (крупные плитки) -->
+            <section class="catalog-section" id="popularClubsSection">
+              <div class="section-head">
+                <span class="section-icon">
+                  <img src="assets/trophy.svg" alt="" width="20" height="20" />
+                </span>
+                <h2>Популярные сообщества</h2>
+              </div>
+              <div class="clubs-grid" id="clubsPopularGrid"></div>
+            </section>
+
+            <!-- Остальные сообщества (компактная сетка 3 в ряд) -->
+            <section class="catalog-section" id="otherClubsSection">
+              <div class="section-head">
+                <span class="section-icon">
+                  <img src="assets/comm-users.svg" alt="" width="20" height="20" />
+                </span>
+                <h2>Другие сообщества</h2>
+              </div>
+              <div class="clubs-grid is-list" id="clubsListGrid"></div>
+            </section>
 
             <div class="empty" id="catalogEmpty" hidden>
               По выбранным фильтрам сообщества не найдены.
@@ -327,10 +336,10 @@
             </section>
 
             <div class="split">
-              <section class="panel">
+              <section class="awards-section">
                 <div class="section-head">
                   <span class="section-icon"><img src="assets/trophy.svg" alt="" width="20" height="20" /></span>
-                  <h2>Награды</h2>
+                  <h2>Награды <span class="section-count" id="authorAwardsCount"></span></h2>
                   <button type="button" class="ghost-pill" id="authorAllAwardsBtn">Смотреть все</button>
                 </div>
                 <div class="awards" id="authorAwardsGrid"></div>
@@ -371,6 +380,9 @@
               <div class="feed" id="authorFeedList"></div>
             </section>
           </div>
+
+          <!-- ==================== ЭКРАН 4: ЦЕНТР УВЕДОМЛЕНИЙ ==================== -->
+          <div id="viewNotifications" class="view"></div>
         </div>
       </main>
     </div>
@@ -399,6 +411,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@editorjs/code@2.9.3"></script>
   <script src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@1.4.2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@editorjs/image@2.9.3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="card-sfx.js"></script>
+  <script src="card-fx.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
