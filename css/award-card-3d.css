@@ -1,0 +1,752 @@
+/* ==================== COLLECTIBLE AWARD CARD (FIGMA 74:1090) ==================== */
+.modal.pixel-card-modal {
+  position: relative;
+  z-index: 10;
+  width: auto;
+  max-width: calc(100vw - 24px);
+  background: transparent;
+  box-shadow: none;
+  padding: 16px 16px 12px;
+  overflow: visible;
+}
+.pixel-bestiary-stage {
+  display: flex;
+  align-items: center;
+  gap: clamp(32px, 6vw, 72px);
+}
+.card-stage-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+.pixel-nav-btn {
+  flex: none;
+  z-index: 5;
+  margin-bottom: 72px;
+}
+
+.card-3d-stage {
+  position: relative;
+  width: 408px;
+  max-width: calc(100vw - 120px);
+  perspective: 1300px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.card-3d-stage.is-dragging {
+  cursor: grabbing;
+}
+.card-motion-rig {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.pixel-card {
+  position: relative;
+  width: 100%;
+  height: 608px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: var(--card-frame-bg, linear-gradient(148deg, #9c72ff 2.67%, #d9e1ff 51.34%, #449aff 98.17%));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    var(--shadow-x, 0px) var(--shadow-y, 24px) 58px rgba(3, 4, 10, 0.85),
+    0 0 46px rgba(var(--card-glow-rgb, 156, 114, 255), 0.32);
+  transform-style: preserve-3d;
+}
+
+.pixel-card-front {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transform: translateZ(1px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pixel-card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 38px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(2px);
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(var(--card-glow-rgb, 156, 114, 255), 0.08) 0deg 10deg, transparent 10deg 20deg),
+    radial-gradient(circle at 50% 50%, #1b2030 0%, #0c0e17 78%);
+  border: 1.5px solid rgba(var(--card-glow-rgb, 156, 114, 255), 0.55);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 24px 56px rgba(3, 4, 10, 0.85);
+  padding: 14px;
+  display: grid;
+  place-items: stretch;
+  overflow: hidden;
+}
+.pixel-card-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.3;
+  background: repeating-linear-gradient(
+    126deg,
+    rgba(255, 110, 199, 0.16) 0%,
+    rgba(255, 209, 102, 0.14) 18%,
+    rgba(123, 241, 168, 0.14) 36%,
+    rgba(56, 189, 248, 0.18) 54%,
+    rgba(167, 139, 250, 0.16) 72%,
+    rgba(255, 110, 199, 0.16) 100%
+  );
+}
+.pixel-back-filigree {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 30px;
+  border: 1px solid rgba(var(--card-glow-rgb, 156, 114, 255), 0.35);
+  box-shadow: inset 0 0 24px rgba(var(--card-glow-rgb, 156, 114, 255), 0.08);
+  display: grid;
+  place-items: center;
+}
+.pixel-back-corner {
+  position: absolute;
+  color: var(--card-accent, #c4b5fd);
+  opacity: 0.78;
+  filter: drop-shadow(0 0 6px rgba(var(--card-glow-rgb, 156, 114, 255), 0.55));
+}
+.pixel-back-corner.tl { top: 18px; left: 18px; }
+.pixel-back-corner.tr { top: 18px; right: 18px; }
+.pixel-back-corner.bl { bottom: 18px; left: 18px; }
+.pixel-back-corner.br { bottom: 18px; right: 18px; }
+.pixel-back-emblem {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(var(--card-glow-rgb, 156, 114, 255), 0.45);
+  background: radial-gradient(circle, rgba(var(--card-glow-rgb, 156, 114, 255), 0.18) 0%, transparent 72%);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 34px rgba(var(--card-glow-rgb, 156, 114, 255), 0.28),
+    inset 0 0 18px rgba(var(--card-glow-rgb, 156, 114, 255), 0.14);
+}
+.pixel-back-moon {
+  filter: drop-shadow(0 0 12px rgba(var(--card-glow-rgb, 156, 114, 255), 0.72));
+}
+
+.pixel-card-inner {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 36px;
+  border: 2px solid rgba(255, 255, 255, 0.64);
+  background: linear-gradient(152.15deg, #050506 4.4%, #32353e 96.16%);
+  overflow: hidden;
+  color: #ffffff;
+}
+
+/* Нижнее свечение (Figma Ellipse 1) */
+.card-bottom-glow {
+  position: absolute;
+  left: -16px;
+  top: 436px;
+  width: 428px;
+  height: 336px;
+  pointer-events: none;
+  z-index: 1;
+}
+.card-bottom-glow-inner {
+  position: absolute;
+  inset: -34.55% -27.13%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-bottom-glow-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  filter: var(--card-svg-filter, none);
+}
+
+/* Слой иллюстрации */
+.card-art-layer {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+.card-art-layer.is-full-bleed {
+  left: -2px;
+  top: -28px;
+  width: 403px;
+  height: 626px;
+  mix-blend-mode: lighten;
+}
+.card-art-layer.is-full-bleed img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.card-art-layer.is-standard {
+  left: 0;
+  right: 0;
+  top: 34px;
+  height: 334px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  mix-blend-mode: lighten;
+}
+.card-art-layer.is-standard img {
+  width: 320px;
+  height: 320px;
+  object-fit: contain;
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 48%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 48%, #000 58%, transparent 100%);
+}
+.card-art-layer.is-locked {
+  left: 0;
+  right: 0;
+  top: 48px;
+  height: 310px;
+  display: grid;
+  place-items: center;
+}
+.award-art-full {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+.award-art-full.is-locked-art {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 280px;
+  height: 280px;
+  object-fit: contain;
+  opacity: 0.22;
+  filter: grayscale(0.85) blur(1px);
+}
+.pixel-locked-glyph {
+  position: relative;
+  z-index: 3;
+  font-size: 46px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+}
+
+/* Нижний контентный блок поверх арта */
+.card-content-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 249px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: center;
+  z-index: 4;
+}
+.card-head-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.card-title {
+  margin: 0;
+  width: 100%;
+  font-family: "Dela Gothic One", "PT Sans", sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.18;
+  color: #ffffff;
+  word-break: break-word;
+}
+.card-holders-line {
+  width: 100%;
+  font-family: "PT Sans", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: normal;
+  color: var(--card-holders-color, rgba(195, 169, 255, 0.69));
+}
+.pixel-card-desc {
+  margin: 0;
+  width: 100%;
+  font-family: "PT Sans", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.28;
+  color: rgba(255, 255, 255, 0.8);
+  word-break: break-word;
+}
+
+/* Лоток с чипами наград (карма + бонусы) */
+.card-chips-tray {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 24px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.card-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: var(--card-chip-bg, rgba(156, 114, 255, 0.2));
+  color: #ffffff;
+  font-family: "PT Sans", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: normal;
+  white-space: nowrap;
+}
+.card-chip-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.card-chip-icon img {
+  display: block;
+}
+.card-chip-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 20px;
+  display: block;
+}
+.card-tray-progress {
+  width: 100%;
+  margin-top: 2px;
+}
+.pixel-progress-track {
+  height: 7px;
+  background: rgba(8, 13, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  padding: 1px;
+}
+.pixel-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--card-accent, #c4b5fd) 0%, #ffffff 100%);
+}
+.pixel-progress-text {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Верхняя лента с логотипом, редкостью и датой */
+.card-top-ribbon {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 406px;
+  height: 58px;
+  pointer-events: none;
+  z-index: 5;
+}
+.card-top-ribbon img {
+  display: block;
+  filter: var(--card-svg-filter, none);
+}
+.card-top-logo {
+  position: absolute;
+  left: 31px;
+  top: 20px;
+  width: 113px;
+  height: 17px;
+  pointer-events: none;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+.card-top-logo img {
+  display: block;
+}
+.card-top-meta {
+  position: absolute;
+  right: 23px;
+  top: 9px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: "PT Sans", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: normal;
+  color: #32353e;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Кроп миниатюр для полноразмерного арта «Сумеречного воина» */
+.award img[src*="twilight-art"],
+.collection-card-scene img[src*="twilight-art"],
+.nick-badge img[src*="twilight-art"],
+.picker-item img[src*="twilight-art"] {
+  object-position: 50% 24%;
+}
+
+/* Реалистичный световой блик, голографическая фольга, глиттер и вспышка раскрытия */
+.card-reveal-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at 50% 42%,
+    #ffffff 0%,
+    var(--card-flash, #f3ecff) 38%,
+    rgba(var(--card-glow-rgb, 156, 114, 255), 0.45) 75%,
+    transparent 100%
+  );
+}
+
+.card-holo-foil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  border-radius: inherit;
+  background-image:
+    repeating-linear-gradient(
+      calc(var(--holo-ang, 122deg) + 60deg),
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.16) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      var(--holo-ang, 122deg),
+      #ff6ec7 0%,
+      #ffd166 16%,
+      #7bf1a8 32%,
+      #38bdf8 50%,
+      #a78bfa 68%,
+      #f472b6 84%,
+      #ff6ec7 100%
+    );
+  background-size: 160% 160%, 260% 260%;
+  background-position: var(--holo-x2, 50%) var(--holo-y2, 50%), var(--holo-x, 50%) var(--holo-y, 50%);
+  mix-blend-mode: color-dodge;
+  opacity: var(--holo-op, 0.35);
+  filter: brightness(1.05) contrast(1.22) saturate(1.38) hue-rotate(var(--holo-hue, 0deg));
+  -webkit-mask-image: radial-gradient(
+    ellipse 72% 62% at var(--sx, 50%) var(--sy, 40%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.62) 44%,
+    rgba(0, 0, 0, 0.16) 76%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 72% 62% at var(--sx, 50%) var(--sy, 40%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.62) 44%,
+    rgba(0, 0, 0, 0.16) 76%,
+    transparent 100%
+  );
+}
+
+.card-holo-glitter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle at 25% 30%, rgba(255, 255, 255, 0.92) 0px, rgba(255, 255, 255, 0.35) 1px, transparent 2.2px),
+    radial-gradient(circle at 72% 68%, rgba(210, 240, 255, 0.85) 0px, rgba(255, 210, 245, 0.35) 1.1px, transparent 2.4px);
+  background-size: 18px 18px, 26px 26px;
+  background-position: var(--holo-x, 50%) var(--holo-y, 50%), var(--holo-x2, 50%) var(--holo-y2, 50%);
+  mix-blend-mode: screen;
+  opacity: var(--holo-glitter-op, 0.25);
+  -webkit-mask-image: radial-gradient(
+    circle at var(--sx, 50%) var(--sy, 40%),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.38) 38%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    circle at var(--sx, 50%) var(--sy, 40%),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.38) 38%,
+    transparent 72%
+  );
+}
+
+.card-specular-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  opacity: var(--s-op, 0.24);
+  background:
+    linear-gradient(
+      var(--s-ang, 114deg),
+      transparent 28%,
+      rgba(255, 255, 255, 0.14) 44%,
+      rgba(255, 255, 255, 0.32) 50%,
+      rgba(255, 255, 255, 0.12) 56%,
+      transparent 72%
+    ),
+    radial-gradient(
+      circle at var(--sx, 50%) var(--sy, 35%),
+      rgba(var(--card-beam-rgb, 148, 108, 255), 0.26) 0%,
+      rgba(255, 255, 255, 0.08) 32%,
+      transparent 64%
+    );
+}
+
+.card-rim-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    var(--holo-ang, 122deg),
+    rgba(255, 255, 255, 0.72) 0%,
+    #ff6ec7 18%,
+    #ffd166 34%,
+    #7bf1a8 50%,
+    #38bdf8 68%,
+    var(--card-rim, #ddd6fe) 84%,
+    rgba(255, 255, 255, 0.65) 100%
+  );
+  background-position: var(--rim-x, 50%) var(--sy, 50%);
+  background-size: 220% 220%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.78;
+}
+
+/* Заблокированная карточка в просмотрщике — матовая серая, без акцентов */
+.pixel-card[data-rarity="locked"] {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    var(--shadow-x, 0px) var(--shadow-y, 24px) 48px rgba(3, 4, 10, 0.72);
+}
+.pixel-card[data-rarity="locked"] .pixel-card-inner {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(155deg, #2a2e36 0%, #3a3f4a 100%);
+}
+.pixel-card[data-rarity="locked"] .card-bottom-glow {
+  opacity: 0.14;
+}
+.pixel-card[data-rarity="locked"] .card-holo-foil,
+.pixel-card[data-rarity="locked"] .card-holo-glitter,
+.pixel-card[data-rarity="locked"] .card-rim-highlight {
+  opacity: 0 !important;
+}
+.pixel-card[data-rarity="locked"] .card-specular-sheen {
+  opacity: 0.1;
+  filter: grayscale(1);
+}
+.pixel-card[data-rarity="locked"] .card-title {
+  color: #cfd4dc;
+}
+.pixel-card[data-rarity="locked"] .pixel-card-desc {
+  color: rgba(207, 212, 220, 0.68);
+}
+.pixel-card[data-rarity="locked"] .card-reward-chip {
+  color: #cbd2dc;
+  background: rgba(255, 255, 255, 0.07);
+}
+.pixel-card[data-rarity="locked"] .card-chip-icon img,
+.pixel-card[data-rarity="locked"] .card-chip-dot {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.pixel-card[data-rarity="locked"] .pixel-progress-fill {
+  background: #9ca3af;
+}
+.pixel-card[data-rarity="locked"] .pixel-locked-glyph {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+  color: #9ca3af;
+  font-size: 34px;
+  text-shadow: none;
+}
+.pixel-card[data-rarity="locked"] .award-art-full.is-locked-art {
+  opacity: 0.14;
+  filter: grayscale(1) blur(1.2px);
+}
+.pixel-card[data-rarity="locked"] .pixel-card-back::after {
+  opacity: 0;
+}
+
+.top-badge-wrap {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(36px);
+  z-index: 12;
+  width: max-content;
+  max-width: 92%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.top-badge {
+  padding: 7px 16px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #111827 0%, #1e1b4b 50%, #111827 100%);
+  border: 1.5px solid var(--card-accent, #c4b5fd);
+  box-shadow: 0 0 18px rgba(var(--card-glow-rgb, 156, 114, 255), 0.52), 0 6px 14px rgba(0, 0, 0, 0.5);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* Кнопки действий под карточкой */
+.card-below-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  z-index: 12;
+}
+.card-below-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 0;
+  background: rgba(15, 18, 30, 0.68);
+  backdrop-filter: blur(10px);
+  color: #f1f5f9;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.card-below-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(var(--card-glow-rgb, 156, 114, 255), 0.25);
+}
+.card-below-btn:active { transform: translateY(1px); }
+.card-below-btn.is-primary {
+  background: linear-gradient(135deg, var(--card-accent, #fc8507) 0%, #fbbf24 100%);
+  color: #0b0e18;
+}
+.card-below-btn.is-accent {
+  background: rgba(var(--card-glow-rgb, 156, 114, 255), 0.18);
+  color: var(--card-accent, #c4b5fd);
+}
+
+@media (max-height: 700px) and (min-width: 681px) {
+  .modal.pixel-card-modal { padding: 8px 16px; }
+  .card-stage-column { gap: 20px; }
+  .card-3d-stage { width: 356px; }
+  .pixel-card { height: 530px; border-radius: 33px; }
+  .pixel-card-back { border-radius: 33px; }
+  .pixel-back-filigree { border-radius: 25px; }
+  .pixel-card-inner { border-radius: 31px; }
+  .card-art-layer.is-full-bleed { left: -2px; top: -24px; width: 352px; height: 546px; }
+  .card-art-layer.is-standard { top: 28px; height: 286px; }
+  .card-art-layer.is-standard img { width: 276px; height: 276px; }
+  .card-art-layer.is-locked { top: 38px; height: 266px; }
+  .card-bottom-glow { left: -14px; top: 378px; width: 374px; height: 294px; }
+  .card-content-overlay { min-height: 220px; padding: 16px; gap: 9px; }
+  .card-title { font-size: 21px; }
+  .pixel-card-desc { font-size: 14px; }
+  .card-chips-tray { padding: 9px; gap: 6px; border-radius: 20px; }
+  .card-reward-chip { font-size: 12.5px; padding: 3px 10px; }
+  .card-top-ribbon { transform: translateX(-50%) scale(0.875); transform-origin: top center; }
+  .card-top-logo { left: 26px; top: 15px; transform: scale(0.875); transform-origin: left center; }
+  .card-top-meta { right: 18px; top: 7px; gap: 12px; font-size: 12px; }
+}
+
+@media (max-width: 680px) {
+  .awards-section { padding-top: 4px; }
+  .awards {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 20px 16px 10px 4px;
+    margin: -8px -4px 0;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .awards::-webkit-scrollbar { display: none; }
+  .award-deck-card { width: 104px; height: 152px; border-radius: 14px; }
+  .award-deck-card + .award-deck-card { margin-left: -26px; }
+  .award-deck-art.is-standard { height: 86px; }
+  .award-deck-art.is-standard img { width: 80px; height: 80px; }
+  .communities, .award-grid, .edit-grid { grid-template-columns: 1fr; }
+  .pixel-bestiary-stage { gap: 12px; }
+  .card-stage-column { gap: 24px; }
+  .card-3d-stage { width: 320px; max-width: calc(100vw - 108px); }
+  .pixel-nav-btn,
+  .award-sound-btn { width: 38px; height: 38px; border-radius: 10px; }
+  .pixel-card { height: 500px; border-radius: 30px; }
+  .pixel-card-back { border-radius: 30px; }
+  .pixel-back-filigree { border-radius: 22px; }
+  .pixel-card-inner { border-radius: 28px; }
+  .card-art-layer.is-full-bleed { left: -2px; top: -22px; width: 316px; height: 514px; }
+  .card-art-layer.is-standard { top: 28px; height: 260px; }
+  .card-art-layer.is-standard img { width: 248px; height: 248px; }
+  .card-art-layer.is-locked { top: 34px; height: 242px; }
+  .card-bottom-glow { left: -12px; top: 356px; width: 336px; height: 264px; }
+  .card-content-overlay { min-height: 212px; padding: 14px; gap: 8px; }
+  .card-title { font-size: 19px; }
+  .card-holders-line { font-size: 12.5px; }
+  .pixel-card-desc { font-size: 13.5px; }
+  .card-chips-tray { padding: 8px; gap: 6px; border-radius: 18px; }
+  .card-reward-chip { font-size: 12px; padding: 3px 9px; }
+  .card-top-ribbon { transform: translateX(-50%) scale(0.785); transform-origin: top center; }
+  .card-top-logo { left: 22px; top: 13px; transform: scale(0.785); transform-origin: left center; }
+  .card-top-meta { right: 16px; top: 6px; gap: 9px; font-size: 11px; }
+}

@@ -1,0 +1,506 @@
+/* ==================== AUTHOR STATUS & SECTOR MODALS (DNS CLUB) ==================== */
+.modal.sector-rating-modal {
+  width: min(560px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px 24px 0;
+}
+.modal.sector-rating-modal .modal-head {
+  flex: none;
+  margin-bottom: 12px;
+}
+.modal.sector-rating-modal #modalBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.dns-modal-tabs {
+  flex: none;
+  margin-bottom: 12px;
+}
+.dns-sector-reward-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--extra-low);
+  margin-bottom: 12px;
+}
+.dns-reward-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.dns-reward-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.dns-reward-left > div strong {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text);
+}
+.dns-reward-left > div span {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+.dns-reward-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dns-modal-summary {
+  flex: none;
+  background: var(--extra-low);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dns-summary-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dns-summary-title {
+  margin: 6px 0 2px;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--text);
+}
+.dns-summary-sub {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.dns-summary-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dns-summary-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.dns-summary-progress-head strong { color: var(--text); }
+.dns-progress-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--low);
+  overflow: hidden;
+}
+.dns-progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+}
+.dns-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.dns-summary-stats .stat {
+  font-size: 13.5px;
+}
+
+/* Author Status Hero Card (DNS Club light style) */
+.dns-status-hero {
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 96% 4%, rgba(252, 133, 7, 0.1) 0%, transparent 48%),
+    var(--extra-low);
+  border: 0;
+}
+.dns-status-hero::before {
+  display: none;
+}
+.dns-status-hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  position: relative;
+  z-index: 1;
+}
+.dns-status-crest {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--brand-low);
+  color: var(--brand);
+  border: 0;
+  box-shadow: none;
+}
+.dns-status-heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dns-status-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dns-status-lvl-pill {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 0;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 20px;
+  display: inline-flex;
+  align-items: center;
+}
+.dns-status-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dns-status-steps i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #32353e24;
+  display: block;
+}
+.dns-status-steps i.is-lit {
+  background: var(--brand);
+  box-shadow: none;
+}
+.dns-status-title {
+  margin: 1px 0 0;
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.dns-status-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 17.5px;
+  color: var(--text-secondary);
+}
+.dns-status-karma {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: var(--brand-low);
+  border: 0;
+  box-shadow: none;
+}
+.dns-status-karma img {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.dns-status-karma strong {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--brand);
+  line-height: 1;
+}
+.dns-status-karma span {
+  font-size: 11.5px;
+  color: var(--brand);
+  opacity: 0.85;
+  font-weight: 700;
+}
+.dns-status-progress {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dns-status-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.dns-status-progress-head b {
+  color: var(--text);
+  font-weight: 700;
+}
+.dns-status-progress-head strong {
+  color: var(--brand);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dns-status-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--low);
+  padding: 0;
+  overflow: hidden;
+}
+.dns-status-track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #fc8507 0%, #ffa73b 100%);
+  box-shadow: none;
+}
+.dns-status-track i::after {
+  display: none;
+}
+.dns-status-stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.dns-status-stat {
+  background: var(--surface);
+  border: 0;
+  border-radius: 14px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.dns-status-stat-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.dns-status-stat-ico.is-orange {
+  background: var(--brand-low);
+  color: var(--brand);
+}
+.dns-status-stat-ico.is-teal {
+  background: rgba(81, 188, 182, 0.16);
+  color: #1f8f88;
+}
+.dns-status-stat-ico.is-violet {
+  background: rgba(156, 114, 255, 0.16);
+  color: #7c4dff;
+}
+.dns-status-stat-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.dns-status-stat-txt strong {
+  font-size: 14.5px;
+  line-height: 17px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.dns-status-stat-txt span {
+  font-size: 11.5px;
+  line-height: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 520px) {
+  .dns-status-hero-top { flex-wrap: wrap; }
+  .dns-status-karma { margin-left: auto; }
+  .dns-status-stats { grid-template-columns: 1fr; }
+}
+.dns-modal-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px 24px 0;
+  margin-right: -6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(50, 53, 62, 0.22) transparent;
+}
+.dns-modal-scroll::-webkit-scrollbar { width: 6px; }
+.dns-modal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(50, 53, 62, 0.2);
+  border-radius: 99px;
+}
+
+.dns-list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--extra-low);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.dns-list-row.is-active {
+  background: var(--surface);
+  border-color: var(--brand);
+}
+.dns-list-row.is-muted { opacity: 0.62; }
+.dns-row-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--low);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.dns-list-row.is-active .dns-row-num {
+  background: var(--brand-low);
+  color: var(--brand);
+}
+.dns-sector-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex: none;
+}
+.dns-row-main { flex: 1; min-width: 0; }
+.dns-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text);
+}
+.dns-row-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.dns-row-accent { color: var(--brand); font-weight: 700; }
+
+.dns-board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dns-board-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--extra-low);
+  border: 1px solid transparent;
+}
+.dns-board-row.is-me {
+  background: var(--brand-low);
+  border-color: var(--brand);
+}
+.dns-board-rank {
+  width: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-align: center;
+  flex: none;
+}
+.dns-board-rank.is-up { color: #1f8a61; }
+.dns-board-rank.is-down { color: #c94030; }
+.dns-board-row.is-me .dns-board-rank { color: var(--brand); }
+.dns-board-user {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dns-board-user strong {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text);
+}
+.dns-board-user span {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+.dns-board-xp {
+  flex: none;
+  font-size: 13px;
+}
+.dns-zone-note {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  padding: 5px 10px;
+  margin: 2px 0;
+  border-radius: 8px;
+}
+.dns-zone-note.is-up {
+  background: rgba(61, 190, 140, 0.12);
+  color: #1f8a61;
+}
+.dns-zone-note.is-down {
+  background: rgba(232, 93, 76, 0.12);
+  color: #c94030;
+}
+
+@media (max-width: 680px) {
+  .card-art-layer.is-medallion {
+    top: 34px;
+    height: 230px;
+  }
+  .nb-icon.is-card-hero {
+    width: 152px;
+    height: 152px;
+    padding: 9px;
+  }
+}

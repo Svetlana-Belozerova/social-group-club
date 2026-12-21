@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="22" viewBox="0 0 24 22" fill="none">
+  <!-- Жёлтое лицо в стиле DNS Клуба -->
+  <circle cx="13" cy="11" r="9.7" fill="#FCD23C"/>
+  <!-- Брови -->
+  <path d="M8.8 6.4C9.5 5.45 10.95 5.25 11.95 5.9" stroke="#232630" stroke-width="1.05" stroke-linecap="round"/>
+  <path d="M14.35 5.85C15.35 5.2 16.85 5.45 17.5 6.4" stroke="#232630" stroke-width="1.05" stroke-linecap="round"/>
+  <!-- Глаза -->
+  <circle cx="10.55" cy="9.15" r="2.2" fill="#FFFFFF"/>
+  <circle cx="15.75" cy="9.15" r="2.2" fill="#FFFFFF"/>
+  <circle cx="10.9" cy="9.25" r="1.2" fill="#232630"/>
+  <circle cx="16.1" cy="9.25" r="1.2" fill="#232630"/>
+  <!-- Открытая улыбка с зубами и языком -->
+  <clipPath id="mouthClip">
+    <path d="M8.6 12.15C10.9 12.8 15.1 12.8 17.6 12.15C17.95 14.95 15.95 17.2 13.1 17.2C10.25 17.2 8.25 14.95 8.6 12.15Z"/>
+  </clipPath>
+  <path d="M8.6 12.15C10.9 12.8 15.1 12.8 17.6 12.15C17.95 14.95 15.95 17.2 13.1 17.2C10.25 17.2 8.25 14.95 8.6 12.15Z" fill="#232630"/>
+  <g clip-path="url(#mouthClip)">
+    <rect x="8.2" y="11.6" width="9.8" height="2.25" rx="0.5" fill="#FFFFFF"/>
+    <ellipse cx="13.2" cy="16.55" rx="3.1" ry="1.9" fill="#EB473D"/>
+  </g>
+  <!-- Белая рука с большим пальцем вверх слева снизу -->
+  <g>
+    <path d="M4.2 12.2C4.2 10.75 4.8 9.6 5.65 9.6C6.4 9.6 6.85 10.35 6.85 11.45L6.75 13.05H8.55C9.45 13.05 9.95 13.65 9.75 14.45L9.15 17.6C8.95 18.65 8.15 19.35 7.05 19.35H2.85C2 19.35 1.4 18.7 1.4 17.8V14.3C1.4 13.45 1.95 12.95 2.85 12.95H4.1L4.2 12.2Z" fill="#FFFFFF" stroke="#B7BEC9" stroke-width="0.7" stroke-linejoin="round"/>
+    <path d="M3.7 13.15V19.15" stroke="#D2D7E0" stroke-width="0.65"/>
+    <path d="M6.4 14.45H9.15M6.25 16.05H8.9M6.1 17.65H8.5" stroke="#DCE0E7" stroke-width="0.55" stroke-linecap="round"/>
+  </g>
+</svg>
