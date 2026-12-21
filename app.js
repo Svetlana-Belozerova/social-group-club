@@ -51,7 +51,7 @@ const CLUBS = [
         author: 'Isaac Clarke',
         tag: 'Новости',
         votes: 48,
-        comments: 107,
+        comments: 120,
         reactions: 121,
         userVote: 0,
         pinned: true,
@@ -572,7 +572,9 @@ const state = {
   search: '',
   clubTab: 'feed',
   clubTag: 'Все',
-  clubSort: 'popular'
+  clubSort: 'popular',
+  activeArticleId: 'a-intel',
+  articlePrevView: 'author'
 };
 
 const el = {
@@ -583,7 +585,11 @@ const el = {
   viewCatalog: document.getElementById('viewCatalog'),
   viewCommunity: document.getElementById('viewCommunity'),
   viewAuthor: document.getElementById('viewAuthor'),
+  viewAuthorAnalytics: document.getElementById('viewAuthorAnalytics'),
   viewNotifications: document.getElementById('viewNotifications'),
+  viewArticle: document.getElementById('viewArticle'),
+  articleContentSlot: document.getElementById('articleContentSlot'),
+  articleCommentsRoot: document.getElementById('articleCommentsRoot'),
   notifAnchor: document.getElementById('notifAnchor'),
   notifBellBtn: document.getElementById('notifBellBtn'),
   notifBellBadge: document.getElementById('notifBellBadge'),
@@ -651,10 +657,23 @@ function setView(view, clubId = null) {
   el.viewCatalog.classList.toggle('is-active', view === 'catalog');
   el.viewCommunity.classList.toggle('is-active', view === 'community');
   el.viewAuthor.classList.toggle('is-active', view === 'author');
+  if (el.viewAuthorAnalytics) {
+    el.viewAuthorAnalytics.classList.toggle('is-active', view === 'author-analytics');
+  }
   if (el.viewNotifications) {
     el.viewNotifications.classList.toggle('is-active', view === 'notifications');
   }
-  el.headerAvatarBtn.classList.toggle('is-active', view === 'author');
+  if (el.viewArticle) {
+    el.viewArticle.classList.toggle('is-active', view === 'article');
+  }
+  el.headerAvatarBtn.classList.toggle(
+    'is-active',
+    view === 'author' || view === 'author-analytics' || (view === 'article' && state.articlePrevView === 'author')
+  );
+
+  if (typeof commentsWidgetHandle !== 'undefined' && commentsWidgetHandle) {
+    commentsWidgetHandle.setActive(view === 'article');
+  }
 
   document.querySelectorAll('.view-switch button').forEach(b => {
     b.classList.toggle('active', b.dataset.viewTarget === view);
@@ -664,8 +683,12 @@ function setView(view, clubId = null) {
     renderCatalog();
   } else if (view === 'community') {
     renderCommunityPage();
+  } else if (view === 'author-analytics') {
+    if (typeof renderAuthorAnalyticsPage === 'function') renderAuthorAnalyticsPage();
   } else if (view === 'notifications') {
     if (typeof renderNotificationsPage === 'function') renderNotificationsPage();
+  } else if (view === 'article') {
+    if (typeof renderArticlePage === 'function') renderArticlePage();
   } else {
     renderAuthorPage();
   }
@@ -673,10 +696,41 @@ function setView(view, clubId = null) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+const WIDGET_OVERLAY_SELECTOR = '.dns-confirm-modal-overlay, .dns-photo-lightbox, .dns-sheet__veil';
+let isPageScrollLocked = false;
+
+function hasActiveOverlay() {
+  const modalOpen = Boolean(el.modalBackdrop && !el.modalBackdrop.hidden);
+  const mobileMenuOpen = Boolean(
+    (el.navScrim && !el.navScrim.hidden) ||
+    (el.sideNav && el.sideNav.classList.contains('open'))
+  );
+  const widgetOverlayOpen = Boolean(document.querySelector(WIDGET_OVERLAY_SELECTOR));
+  return modalOpen || mobileMenuOpen || widgetOverlayOpen;
+}
+
+function syncOverlayScrollLock() {
+  const shouldLock = hasActiveOverlay();
+  if (shouldLock === isPageScrollLocked) return;
+  isPageScrollLocked = shouldLock;
+
+  if (shouldLock) {
+    const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+    document.documentElement.style.setProperty('--scrollbar-comp', `${scrollbarWidth}px`);
+    document.documentElement.classList.add('is-scroll-locked');
+    document.body.classList.add('is-scroll-locked');
+  } else {
+    document.documentElement.classList.remove('is-scroll-locked');
+    document.body.classList.remove('is-scroll-locked');
+    document.documentElement.style.removeProperty('--scrollbar-comp');
+  }
+}
+
 function closeMobileMenu() {
   el.appRoot.classList.remove('menu-open');
   el.sideNav.classList.remove('open');
   el.navScrim.hidden = true;
+  syncOverlayScrollLock();
 }
 
 /* ==================== CATALOG ==================== */
@@ -970,6 +1024,7 @@ function closeModal() {
   el.modalDialog.className = 'modal narrow';
   el.modalDefaultHead.hidden = false;
   el.modalBody.innerHTML = '';
+  syncOverlayScrollLock();
 }
 
 function renderClubMiniAvatarHtml(club) {
@@ -1054,6 +1109,7 @@ function extractPostSummary(blocks) {
 function openCreateModal(mode) {
   closeModal();
   el.modalBackdrop.hidden = false;
+  syncOverlayScrollLock();
   if (mode === 'club') {
     el.modalDialog.className = 'modal narrow';
     el.modalDefaultHead.hidden = false;
@@ -1990,37 +2046,82 @@ function openAuthorStatusModal() {
   const leftKarma = next ? Math.max(0, next.minKarma - authorProgression.karma) : 0;
 
   el.modalBackdrop.hidden = false;
+  syncOverlayScrollLock();
   el.modalDialog.className = 'modal sector-rating-modal';
   el.modalDefaultHead.hidden = false;
   el.modalTitle.textContent = 'Статус автора';
   el.modalSubtitle.textContent = 'Постоянный ранг за публикации, ответы в «Вопрос-ответ» и награды.';
 
+  const stepsDotsHtml = AUTHOR_STATUSES.map(st =>
+    `<i class="${st.level <= current.level ? 'is-lit' : ''}"></i>`
+  ).join('');
+  const pubLabel = pluralRu(authorProgression.publications, 'публикация', 'публикации', 'публикаций');
+  const qaLabel = pluralRu(authorProgression.qaSolutions, 'решение Q&amp;A', 'решения Q&amp;A', 'решений Q&amp;A');
+  const crestSvg = `
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dnsStatusShieldGrad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffd27d"/>
+          <stop offset="55%" stop-color="#ffa133"/>
+          <stop offset="100%" stop-color="#fc8507"/>
+        </linearGradient>
+      </defs>
+      <path d="M12 2.2L4.5 5.4v5.7c0 5.1 3.2 9.4 7.5 10.9 4.3-1.5 7.5-5.8 7.5-10.9V5.4L12 2.2Z" fill="url(#dnsStatusShieldGrad)" fill-opacity="0.22" stroke="url(#dnsStatusShieldGrad)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M12 7.2l1.35 2.74 3.02.44-2.18 2.13.52 3.01L12 14.1l-2.71 1.42.52-3.01-2.18-2.13 3.02-.44L12 7.2Z" fill="url(#dnsStatusShieldGrad)"/>
+    </svg>
+  `;
+  const pubIconSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
+  const qaIconSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="m9 10 2 2 4-4"/></svg>';
+  const streakIconSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+
   el.modalBody.innerHTML = `
-    <div class="dns-modal-summary">
-      <div class="dns-summary-top">
-        <div>
-          <span class="ghost-pill">Уровень ${current.level} из ${AUTHOR_STATUSES.length}</span>
-          <h4 class="dns-summary-title">${current.title}</h4>
-          <p class="dns-summary-sub">${current.perk}</p>
+    <div class="dns-status-hero">
+      <div class="dns-status-hero-top">
+        <div class="dns-status-heading">
+          <div class="dns-status-eyebrow">
+            <span class="dns-status-lvl-pill">Уровень ${current.level} из ${AUTHOR_STATUSES.length}</span>
+            <span class="dns-status-steps" aria-hidden="true">${stepsDotsHtml}</span>
+          </div>
+          <h4 class="dns-status-title">${current.title}</h4>
+          <p class="dns-status-sub">${current.perk}</p>
         </div>
-        <span class="points">
+        <div class="dns-status-karma">
           <img src="assets/diamond.svg" alt="" width="18" height="18" />
-          ${formatSpacedNumber(authorProgression.karma)}
-        </span>
+          <strong>${formatSpacedNumber(authorProgression.karma)}</strong>
+          <span>кармы</span>
+        </div>
       </div>
 
-      <div class="dns-summary-progress">
-        <div class="dns-summary-progress-head">
-          <span>${next ? `До статуса «${next.title}»` : 'Максимальный статус достигнут'}</span>
+      <div class="dns-status-progress">
+        <div class="dns-status-progress-head">
+          <span>${next ? `До статуса <b>«${next.title}»</b>` : 'Максимальный статус достигнут'}</span>
           <strong>${next ? `ещё ${formatSpacedNumber(leftKarma)}` : '100%'}</strong>
         </div>
-        <div class="dns-progress-track"><i style="width:${pct}%"></i></div>
+        <div class="dns-status-track"><i style="width:${Math.max(pct, next ? 6 : 100)}%"></i></div>
       </div>
 
-      <div class="dns-summary-stats">
-        <span class="stat"><img src="assets/blog.svg" alt="" width="18" height="18" /><strong>${authorProgression.publications}</strong>&nbsp;публикаций</span>
-        <span class="stat"><img src="assets/nav-qa.svg" alt="" width="18" height="18" /><strong>${authorProgression.qaSolutions}</strong>&nbsp;решений Q&amp;A</span>
-        <span class="stat"><img src="assets/trophy.svg" alt="" width="18" height="18" /><strong>${authorProgression.streakDays} дн.</strong>&nbsp;подряд</span>
+      <div class="dns-status-stats">
+        <div class="dns-status-stat">
+          <span class="dns-status-stat-ico is-orange">${pubIconSvg}</span>
+          <div class="dns-status-stat-txt">
+            <strong>${authorProgression.publications}</strong>
+            <span>${pubLabel}</span>
+          </div>
+        </div>
+        <div class="dns-status-stat">
+          <span class="dns-status-stat-ico is-teal">${qaIconSvg}</span>
+          <div class="dns-status-stat-txt">
+            <strong>${authorProgression.qaSolutions}</strong>
+            <span>${qaLabel}</span>
+          </div>
+        </div>
+        <div class="dns-status-stat">
+          <span class="dns-status-stat-ico is-violet">${streakIconSvg}</span>
+          <div class="dns-status-stat-txt">
+            <strong>${authorProgression.streakDays} дн.</strong>
+            <span>подряд в Клубе</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2056,6 +2157,7 @@ function openSectorLeaderboardModal() {
   const { rows, myRank } = getSortedSectorLeaderboard();
 
   el.modalBackdrop.hidden = false;
+  syncOverlayScrollLock();
   el.modalDialog.className = 'modal sector-rating-modal';
   el.modalDefaultHead.hidden = false;
   el.modalTitle.textContent = sector.fullName;
@@ -2793,7 +2895,7 @@ const AUTHOR_POSTS = [
     image: 'assets/post-intel.png',
     tag: 'Обзоры техники',
     votes: 18,
-    comments: 107,
+    comments: 120,
     reactions: 121,
     userVote: 0,
     pinned: true
@@ -2929,8 +3031,10 @@ function renderAuthorPage() {
        </button>`
     : '';
 
+  const analyticsIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>`;
   document.getElementById('authorHeroActions').innerHTML = isAuthor
-    ? `<button type="button" class="primary-btn" id="authorEditBtn">Редактировать</button>`
+    ? `<button type="button" class="icon-btn" id="authorAnalyticsBtn" title="Аналитика" aria-label="Аналитика">${analyticsIconSvg}</button>
+       <button type="button" class="primary-btn" id="authorEditBtn">Редактировать</button>`
     : `<button type="button" class="icon-btn" id="authorAskBtn" aria-label="Спросить"><img src="assets/ask.svg" alt="" width="20" height="20" /></button>
        <button type="button" class="primary-btn" id="authorFollowBtn">Подписаться</button>`;
 
@@ -2972,18 +3076,21 @@ function renderAuthorPage() {
 
   const pinned = AUTHOR_POSTS.filter(p => p.pinned);
   document.getElementById('authorPinnedGrid').innerHTML = pinned.length
-    ? pinned.map(p => `
-      <article class="card">
+    ? pinned.map((p, idx) => {
+      const canOpen = idx === 0 || p.id === 'a-intel';
+      return `
+      <article class="card${canOpen ? ' is-clickable' : ''}"${canOpen ? ` data-open-article="${p.id}"` : ''}>
         <div class="card-photo">
           <img src="${p.image}" alt="" />
           ${isAuthor ? `<button type="button" class="pin-btn on" data-author-pin="${p.id}" title="Открепить" aria-label="Открепить">${PIN_ICON_SVG}</button>` : ''}
         </div>
         <div class="card-body">
           <h3>${p.title}</h3>
-          ${renderAuthorActionsHtml(p)}
+          ${renderAuthorActionsHtml(p, { clickableComments: canOpen })}
         </div>
       </article>
-    `).join('')
+    `;
+    }).join('')
     : '<div class="empty">Закреплённых статей пока нет.</div>';
 
   document.getElementById('authorFeedTabs').innerHTML = AUTHOR_TABS.map(t => `
@@ -2999,7 +3106,8 @@ function renderAuthorPage() {
 
 const PIN_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
 
-function renderAuthorActionsHtml(p) {
+function renderAuthorActionsHtml(p, options = {}) {
+  const commentAttr = options.clickableComments ? ` data-open-article-comments="${p.id}"` : '';
   return `
     <div class="actions">
       <div class="vote">
@@ -3011,7 +3119,7 @@ function renderAuthorActionsHtml(p) {
           <img src="assets/chevron-down.svg" alt="" width="20" height="20" />
         </button>
       </div>
-      <button type="button" class="react" aria-label="Комментарии">
+      <button type="button" class="react"${commentAttr} aria-label="Комментарии">
         <img src="assets/chat.svg" alt="" width="20" height="20" />
         <span>${formatCompact(p.comments)}</span>
       </button>
@@ -3083,6 +3191,7 @@ function openBestiaryAwardCard(awardId, options = {}) {
   const nextAward = list[(idx + 1) % list.length];
 
   el.modalBackdrop.hidden = false;
+  syncOverlayScrollLock();
   el.modalBackdrop.classList.add('is-award-showcase');
   el.modalDialog.className = 'modal pixel-card-modal';
   el.modalDefaultHead.hidden = true;
@@ -3402,6 +3511,7 @@ function openAllAwardsModal() {
   const isAuthor = authorState.mode === 'author';
   const earnedCount = AUTHOR_AWARDS.filter(a => a.earned).length;
   el.modalBackdrop.hidden = false;
+  syncOverlayScrollLock();
   el.modalDialog.className = 'modal awards-collection-modal';
   el.modalDefaultHead.hidden = false;
   el.modalTitle.textContent = isAuthor ? 'Мои награды' : 'Коллекция наград Isaac Clarke';
@@ -3492,9 +3602,490 @@ function openAllAwardsModal() {
   renderCollection();
 }
 
+/* ==================== AUTHOR ANALYTICS PAGE ==================== */
+const authorAnalyticsState = {
+  period: '30d',
+  metric: 'views',
+  sortBy: 'views'
+};
+
+const AUTHOR_ANALYTICS_DATA = {
+  '7d': {
+    label: '7 дней',
+    kpis: {
+      views: { value: 4820, delta: '+18%', up: true },
+      likes: { value: 312, delta: '+12%', up: true },
+      comments: { value: 64, delta: '+9%', up: true },
+      subs: { value: 9, delta: '+28%', up: true, subNote: 'Всего: 71' }
+    },
+    funnel: { impressions: 32400, views: 4820, reads: 3180 },
+    reactions: { up: 294, down: 18, shares: 41, bookmarks: 58 },
+    audience: { subsPct: 38, newPct: 62 },
+    karmaEarned: 185,
+    labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+    series: {
+      views: [490, 620, 740, 810, 690, 760, 710],
+      likes: [34, 42, 48, 56, 44, 46, 42],
+      comments: [6, 9, 11, 13, 8, 9, 8]
+    },
+    er: '7.8%',
+    readTime: '3 мин 40 сек',
+    postMult: 1,
+    sources: [
+      { name: 'Обзоры техники', pct: 46, color: '#fc8507' },
+      { name: 'Игры и настолки', pct: 24, color: '#449aff' },
+      { name: 'Warhammer 40 000', pct: 18, color: '#9c72ff' },
+      { name: 'Коточетверг', pct: 12, color: '#3dbe8c' }
+    ]
+  },
+  '30d': {
+    label: '30 дней',
+    kpis: {
+      views: { value: 18450, delta: '+24%', up: true },
+      likes: { value: 1248, delta: '+19%', up: true },
+      comments: { value: 286, delta: '+15%', up: true },
+      subs: { value: 27, delta: '+35%', up: true, subNote: 'Всего: 71' }
+    },
+    funnel: { impressions: 118500, views: 18450, reads: 12690 },
+    reactions: { up: 1168, down: 80, shares: 164, bookmarks: 214 },
+    audience: { subsPct: 34, newPct: 66 },
+    karmaEarned: 640,
+    labels: ['1–5', '6–10', '11–15', '16–20', '21–25', '26–30'],
+    series: {
+      views: [2410, 2980, 3420, 3190, 3640, 2810],
+      likes: [162, 204, 238, 211, 249, 184],
+      comments: [36, 45, 58, 49, 56, 42]
+    },
+    er: '8.3%',
+    readTime: '4 мин 05 сек',
+    postMult: 2.6,
+    sources: [
+      { name: 'Обзоры техники', pct: 49, color: '#fc8507' },
+      { name: 'Игры и настолки', pct: 22, color: '#449aff' },
+      { name: 'Warhammer 40 000', pct: 17, color: '#9c72ff' },
+      { name: 'Коточетверг', pct: 12, color: '#3dbe8c' }
+    ]
+  },
+  '90d': {
+    label: '90 дней',
+    kpis: {
+      views: { value: 52900, delta: '+31%', up: true },
+      likes: { value: 3680, delta: '+22%', up: true },
+      comments: { value: 842, delta: '-4%', up: false },
+      subs: { value: 54, delta: '+41%', up: true, subNote: 'Всего: 71' }
+    },
+    funnel: { impressions: 342000, views: 52900, reads: 37560 },
+    reactions: { up: 3412, down: 268, shares: 472, bookmarks: 589 },
+    audience: { subsPct: 29, newPct: 71 },
+    karmaEarned: 1490,
+    labels: ['Окт 1', 'Окт 2', 'Ноя 1', 'Ноя 2', 'Дек 1', 'Дек 2'],
+    series: {
+      views: [7200, 8150, 9300, 8950, 10200, 9100],
+      likes: [490, 560, 645, 610, 725, 650],
+      comments: [122, 134, 152, 146, 158, 130]
+    },
+    er: '8.5%',
+    readTime: '4 мин 18 сек',
+    postMult: 5.4,
+    sources: [
+      { name: 'Обзоры техники', pct: 52, color: '#fc8507' },
+      { name: 'Игры и настолки', pct: 20, color: '#449aff' },
+      { name: 'Warhammer 40 000', pct: 16, color: '#9c72ff' },
+      { name: 'Коточетверг', pct: 12, color: '#3dbe8c' }
+    ]
+  },
+  all: {
+    label: 'Всё время',
+    kpis: {
+      views: { value: 148200, delta: '+112%', up: true },
+      likes: { value: 9840, delta: '+88%', up: true },
+      comments: { value: 2340, delta: '+64%', up: true },
+      subs: { value: 71, delta: '+100%', up: true, subNote: 'За всё время' }
+    },
+    funnel: { impressions: 964000, views: 148200, reads: 103740 },
+    reactions: { up: 9120, down: 720, shares: 1290, bookmarks: 1460 },
+    audience: { subsPct: 26, newPct: 74 },
+    karmaEarned: 2345,
+    labels: ['Кв 1', 'Кв 2', 'Кв 3', 'Кв 4'],
+    series: {
+      views: [26400, 34800, 41200, 45800],
+      likes: [1790, 2320, 2710, 3020],
+      comments: [430, 550, 640, 720]
+    },
+    er: '8.2%',
+    readTime: '4 мин 12 сек',
+    postMult: 11.2,
+    sources: [
+      { name: 'Обзоры техники', pct: 51, color: '#fc8507' },
+      { name: 'Игры и настолки', pct: 21, color: '#449aff' },
+      { name: 'Warhammer 40 000', pct: 17, color: '#9c72ff' },
+      { name: 'Коточетверг', pct: 11, color: '#3dbe8c' }
+    ]
+  }
+};
+
+function formatNumberSpaced(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+function renderAuthorAnalyticsPage() {
+  const container = el.viewAuthorAnalytics;
+  if (!container) return;
+
+  const data = AUTHOR_ANALYTICS_DATA[authorAnalyticsState.period] || AUTHOR_ANALYTICS_DATA['30d'];
+  const metric = authorAnalyticsState.metric || 'views';
+  const sortBy = authorAnalyticsState.sortBy || 'views';
+  const metricLabels = {
+    views: 'Просмотры',
+    likes: 'Лайки',
+    comments: 'Комментарии'
+  };
+  const metricColors = {
+    views: 'linear-gradient(180deg, #ffab3b 0%, #fc8507 100%)',
+    likes: 'linear-gradient(180deg, #fb7185 0%, #f43f5e 100%)',
+    comments: 'linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%)'
+  };
+
+  const series = data.series[metric] || data.series.views;
+  const maxVal = Math.max(...series, 1);
+
+  const ctrPct = ((data.funnel.views / Math.max(data.funnel.impressions, 1)) * 100).toFixed(1);
+  const readRatioPct = Math.round((data.funnel.reads / Math.max(data.funnel.views, 1)) * 100);
+  const totalReactions = data.reactions.up + data.reactions.down;
+  const posPct = Math.round((data.reactions.up / Math.max(totalReactions, 1)) * 100);
+  const negPct = 100 - posPct;
+
+  const backIconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
+
+  const sortKeys = {
+    views: '_views',
+    likes: '_likes',
+    comments: '_comments',
+    bookmarks: '_bookmarks',
+    readRatio: '_readRatio'
+  };
+  const postsList = [...AUTHOR_POSTS]
+    .map((p, i) => {
+      const likes = Math.round((p.votes + (p.reactions || 10)) * data.postMult);
+      const comments = Math.round(p.comments * data.postMult);
+      const views = Math.round((likes * 11.5 + comments * 18) * (p.pinned ? 1.35 : 1));
+      const bookmarks = Math.round((likes * 0.18 + (p.pinned ? 12 : 4)) * (data.postMult * 0.65 + 0.35));
+      const readRatio = Math.min(89, Math.max(54, 64 + (p.pinned ? 12 : 0) + ((i * 7) % 13)));
+      const upRatio = Math.min(97, Math.max(82, 89 + ((i * 5) % 8)));
+      return {
+        ...p,
+        _views: views,
+        _likes: likes,
+        _comments: comments,
+        _bookmarks: bookmarks,
+        _readRatio: readRatio,
+        _upRatio: upRatio
+      };
+    })
+    .sort((a, b) => (b[sortKeys[sortBy] || '_views'] || 0) - (a[sortKeys[sortBy] || '_views'] || 0));
+
+  const nearAwards = AUTHOR_AWARDS
+    .filter(a => !a.earned && !a.secret && a.progress && a.progress.total > 0)
+    .map(a => ({ ...a, _pct: Math.round((a.progress.current / a.progress.total) * 100) }))
+    .sort((a, b) => b._pct - a._pct)
+    .slice(0, 3);
+
+  const periods = [
+    ['7d', '7 дней'],
+    ['30d', '30 дней'],
+    ['90d', '90 дней'],
+    ['all', 'Всё время']
+  ];
+
+  const sortOptions = [
+    ['views', 'Просмотры'],
+    ['likes', 'Лайки'],
+    ['comments', 'Комментарии'],
+    ['bookmarks', 'Закладки'],
+    ['readRatio', 'Дочитывания']
+  ];
+
+  container.innerHTML = `
+    <div class="an-topbar">
+      <div class="an-title-group">
+        <button type="button" class="icon-btn an-back-btn" id="anBackToAuthorBtn" title="Назад к профилю" aria-label="Назад к профилю">
+          ${backIconSvg}
+        </button>
+        <h1 class="an-title">Аналитика</h1>
+      </div>
+
+      <div class="an-periods" role="group" aria-label="Период статистики">
+        ${periods.map(([id, label]) => `
+          <button type="button" class="an-period-btn${authorAnalyticsState.period === id ? ' active' : ''}" data-an-period="${id}">${label}</button>
+        `).join('')}
+      </div>
+    </div>
+
+    <section class="an-kpi-grid" aria-label="Ключевые показатели">
+      <article class="an-kpi-card">
+        <div class="an-kpi-head">
+          <span>Просмотры</span>
+          <span class="an-delta ${data.kpis.views.up ? 'is-up' : 'is-down'}">${data.kpis.views.delta}</span>
+        </div>
+        <strong class="an-kpi-val">${formatNumberSpaced(data.kpis.views.value)}</strong>
+        <span class="an-kpi-sub">Уникальных читателей: ${formatNumberSpaced(data.kpis.views.value * 0.74)}</span>
+      </article>
+
+      <article class="an-kpi-card">
+        <div class="an-kpi-head">
+          <span>Лайки и реакции</span>
+          <span class="an-delta ${data.kpis.likes.up ? 'is-up' : 'is-down'}">${data.kpis.likes.delta}</span>
+        </div>
+        <strong class="an-kpi-val">${formatNumberSpaced(data.kpis.likes.value)}</strong>
+        <span class="an-kpi-sub">Позитивных оценок: ${posPct}%</span>
+      </article>
+
+      <article class="an-kpi-card">
+        <div class="an-kpi-head">
+          <span>Комментарии</span>
+          <span class="an-delta ${data.kpis.comments.up ? 'is-up' : 'is-down'}">${data.kpis.comments.delta}</span>
+        </div>
+        <strong class="an-kpi-val">${formatNumberSpaced(data.kpis.comments.value)}</strong>
+        <span class="an-kpi-sub">В закладках: ${formatNumberSpaced(data.reactions.bookmarks)}</span>
+      </article>
+
+      <article class="an-kpi-card">
+        <div class="an-kpi-head">
+          <span>Подписчики</span>
+          <span class="an-delta ${data.kpis.subs.up ? 'is-up' : 'is-down'}">${data.kpis.subs.delta}</span>
+        </div>
+        <strong class="an-kpi-val">+${formatNumberSpaced(data.kpis.subs.value)}</strong>
+        <span class="an-kpi-sub">${data.kpis.subs.subNote}</span>
+      </article>
+    </section>
+
+    <section class="panel an-funnel-panel" aria-label="Воронка охвата">
+      <div class="an-panel-head">
+        <div>
+          <h2>Воронка охвата</h2>
+          <p>Как читатели доходят от показа в ленте до дочитывания статьи</p>
+        </div>
+      </div>
+      <div class="an-funnel">
+        <div class="an-funnel-step">
+          <div class="an-funnel-label">Показы в ленте</div>
+          <strong class="an-funnel-val">${formatNumberSpaced(data.funnel.impressions)}</strong>
+          <div class="an-funnel-bar"><span style="width:100%;background:#94a3b8;"></span></div>
+          <span class="an-funnel-note">100% охвата</span>
+        </div>
+        <div class="an-funnel-arrow" aria-hidden="true">→</div>
+        <div class="an-funnel-step">
+          <div class="an-funnel-label">Просмотры</div>
+          <strong class="an-funnel-val">${formatNumberSpaced(data.funnel.views)}</strong>
+          <div class="an-funnel-bar"><span style="width:${Math.min(100, Math.max(18, Number(ctrPct) * 2.5))}%;background:#fc8507;"></span></div>
+          <span class="an-funnel-note is-accent">CTR ${ctrPct}%</span>
+        </div>
+        <div class="an-funnel-arrow" aria-hidden="true">→</div>
+        <div class="an-funnel-step">
+          <div class="an-funnel-label">Дочитывания</div>
+          <strong class="an-funnel-val">${formatNumberSpaced(data.funnel.reads)}</strong>
+          <div class="an-funnel-bar"><span style="width:${readRatioPct}%;background:#3dbe8c;"></span></div>
+          <span class="an-funnel-note is-good">${readRatioPct}% дочитали</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel an-chart-panel">
+      <div class="an-panel-head">
+        <div>
+          <h2>Динамика охвата</h2>
+          <p>Распределение показателя «${metricLabels[metric]}» за ${data.label.toLowerCase()}</p>
+        </div>
+        <div class="an-metric-switch" role="tablist" aria-label="Метрика графика">
+          ${Object.entries(metricLabels).map(([id, label]) => `
+            <button type="button" role="tab" aria-selected="${metric === id}" class="an-metric-btn${metric === id ? ' active' : ''}" data-an-metric="${id}">${label}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="an-chart" role="img" aria-label="График: ${metricLabels[metric]}">
+        <div class="an-bars" style="grid-template-columns: repeat(${series.length}, minmax(0, 1fr));">
+          ${series.map((val, i) => {
+            const hPct = Math.max(10, Math.round((val / maxVal) * 100));
+            return `
+              <div class="an-bar-col">
+                <div class="an-bar-track">
+                  <div class="an-bar-fill" style="height:${hPct}%;background:${metricColors[metric]};" title="${data.labels[i]}: ${formatNumberSpaced(val)}">
+                    <span class="an-bar-val">${formatCompact(val)}</span>
+                  </div>
+                </div>
+                <span class="an-bar-label">${data.labels[i]}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </section>
+
+    <section class="panel an-table-panel">
+      <div class="an-panel-head">
+        <div>
+          <h2>Публикации</h2>
+          <p>Сравнение материалов за ${data.label.toLowerCase()}</p>
+        </div>
+        <div class="an-sort-pills" role="group" aria-label="Сортировка публикаций">
+          ${sortOptions.map(([id, label]) => `
+            <button type="button" class="an-sort-pill${sortBy === id ? ' active' : ''}" data-an-sort="${id}">${label}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="an-table-wrap">
+        <table class="an-table">
+          <thead>
+            <tr>
+              <th>Материал</th>
+              <th>Просмотры</th>
+              <th>Дочитыв.</th>
+              <th>Лайки</th>
+              <th>Коммент.</th>
+              <th>Закладки</th>
+              <th>Рейтинг</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${postsList.map(p => `
+              <tr>
+                <td>
+                  <div class="an-table-post">
+                    <img src="${p.image}" alt="" />
+                    <div>
+                      <strong>${escapeHtml(p.title)}</strong>
+                      <span>${escapeHtml(p.tag)}</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="an-num${sortBy === 'views' ? ' is-sorted' : ''}">${formatCompact(p._views)}</td>
+                <td class="an-num${sortBy === 'readRatio' ? ' is-sorted' : ''}">${p._readRatio}%</td>
+                <td class="an-num${sortBy === 'likes' ? ' is-sorted' : ''}">${formatCompact(p._likes)}</td>
+                <td class="an-num${sortBy === 'comments' ? ' is-sorted' : ''}">${formatCompact(p._comments)}</td>
+                <td class="an-num${sortBy === 'bookmarks' ? ' is-sorted' : ''}">${formatCompact(p._bookmarks)}</td>
+                <td class="an-num"><span class="an-ratio-pill">${p._upRatio}%</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="split">
+      <section class="panel an-list-panel">
+        <div class="section-head">
+          <h2>Реакции и вовлечённость</h2>
+        </div>
+        <div class="an-mini-stats">
+          <div class="an-mini-stat">
+            <span>ER</span>
+            <strong>${data.er}</strong>
+          </div>
+          <div class="an-mini-stat">
+            <span>Время чтения</span>
+            <strong>${data.readTime}</strong>
+          </div>
+          <div class="an-mini-stat">
+            <span>Репосты</span>
+            <strong>${formatNumberSpaced(data.reactions.shares)}</strong>
+          </div>
+        </div>
+        <div class="an-ratio-block">
+          <div class="an-source-top">
+            <span>Апвоуты: <strong>${formatNumberSpaced(data.reactions.up)}</strong> (${posPct}%)</span>
+            <span>Даунвоуты: <strong>${formatNumberSpaced(data.reactions.down)}</strong> (${negPct}%)</span>
+          </div>
+          <div class="an-split-bar">
+            <span class="is-pos" style="width:${posPct}%;"></span>
+            <span class="is-neg" style="width:${negPct}%;"></span>
+          </div>
+        </div>
+        <div class="an-awards-progress">
+          <div class="an-awards-head">
+            <h3>Ближайшие награды</h3>
+            <span class="an-karma-pill">
+              <img src="assets/diamond.svg" alt="" width="14" height="14" />
+              +${formatNumberSpaced(data.karmaEarned)} за период
+            </span>
+          </div>
+          ${nearAwards.length ? nearAwards.map(a => `
+            <button type="button" class="an-award-row" data-open-award="${a.id}">
+              ${NICK_BADGE_ICONS[a.id] ? renderNickBadgeIcon(a.id, 'is-xs') : ''}
+              <div class="an-award-meta">
+                <div class="an-source-top">
+                  <strong>${escapeHtml(a.title)}</strong>
+                  <span>${a.progress.current} / ${a.progress.total}</span>
+                </div>
+                <div class="an-source-bar">
+                  <span style="width:${a._pct}%;background:#9c72ff;"></span>
+                </div>
+              </div>
+            </button>
+          `).join('') : `<span class="an-kpi-sub">Все награды с прогрессом уже получены!</span>`}
+        </div>
+      </section>
+
+      <section class="panel an-list-panel">
+        <div class="section-head">
+          <h2>Аудитория</h2>
+        </div>
+        <div class="an-ratio-block">
+          <div class="an-source-top">
+            <span>Новые читатели: <strong>${data.audience.newPct}%</strong></span>
+            <span>Подписчики: <strong>${data.audience.subsPct}%</strong></span>
+          </div>
+          <div class="an-split-bar">
+            <span class="is-new" style="width:${data.audience.newPct}%;"></span>
+            <span class="is-subs" style="width:${data.audience.subsPct}%;"></span>
+          </div>
+        </div>
+        <div class="an-sources">
+          <h3>Откуда приходят читатели</h3>
+          ${data.sources.map(s => `
+            <div class="an-source-row">
+              <div class="an-source-top">
+                <span>${s.name}</span>
+                <strong>${s.pct}%</strong>
+              </div>
+              <div class="an-source-bar">
+                <span style="width:${s.pct}%;background:${s.color};"></span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    </div>
+  `;
+
+  document.getElementById('anBackToAuthorBtn').addEventListener('click', () => {
+    setView('author');
+  });
+  container.querySelectorAll('[data-an-period]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      authorAnalyticsState.period = btn.dataset.anPeriod;
+      renderAuthorAnalyticsPage();
+    });
+  });
+  container.querySelectorAll('[data-an-metric]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      authorAnalyticsState.metric = btn.dataset.anMetric;
+      renderAuthorAnalyticsPage();
+    });
+  });
+  container.querySelectorAll('[data-an-sort]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      authorAnalyticsState.sortBy = btn.dataset.anSort;
+      renderAuthorAnalyticsPage();
+    });
+  });
+}
+
 function openAuthorEditModal() {
   closeModal();
   el.modalBackdrop.hidden = false;
+  syncOverlayScrollLock();
   el.modalDialog.className = 'modal profile-edit-modal';
   el.modalDefaultHead.hidden = true;
 
@@ -4117,6 +4708,20 @@ document.getElementById('viewAuthor').addEventListener('click', e => {
     }
     return;
   }
+  const commentOpenBtn = e.target.closest('[data-open-article-comments]');
+  if (commentOpenBtn) {
+    openArticle(commentOpenBtn.dataset.openArticleComments, { scrollToComments: true });
+    return;
+  }
+  const articleCard = e.target.closest('[data-open-article]');
+  if (articleCard && !e.target.closest('.pin-btn, .vote, .react')) {
+    openArticle(articleCard.dataset.openArticle);
+    return;
+  }
+  if (e.target.closest('#authorAnalyticsBtn')) {
+    setView('author-analytics');
+    return;
+  }
   if (e.target.closest('#authorEditBtn')) {
     openAuthorEditModal();
     return;
@@ -4147,10 +4752,15 @@ document.getElementById('headerWriteBtn').addEventListener('click', () => openCr
 document.getElementById('clubAskBtn').addEventListener('click', () => openCreateModal('post'));
 document.getElementById('closeModalBtn').addEventListener('click', closeModal);
 el.modalBackdrop.addEventListener('click', e => { if (e.target === el.modalBackdrop) closeModal(); });
+el.modalBackdrop.addEventListener('touchmove', e => {
+  if (e.target === el.modalBackdrop) e.preventDefault();
+}, { passive: false });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (!el.modalBackdrop.hidden) {
       closeModal();
+    } else if (el.sideNav && el.sideNav.classList.contains('open')) {
+      closeMobileMenu();
     } else if (typeof notifState !== 'undefined' && notifState.menuOpen) {
       notifState.menuOpen = false;
       renderNotifPopover();
@@ -4172,9 +4782,28 @@ document.getElementById('menuBtn').addEventListener('click', () => {
   el.appRoot.classList.toggle('menu-open', open);
   el.sideNav.classList.toggle('open', open);
   el.navScrim.hidden = !open;
+  syncOverlayScrollLock();
 });
 document.getElementById('closeNavBtn').addEventListener('click', closeMobileMenu);
 el.navScrim.addEventListener('click', closeMobileMenu);
+
+const desktopNavMq = window.matchMedia('(min-width: 821px)');
+const handleDesktopNavChange = e => {
+  if (e.matches && el.sideNav && el.sideNav.classList.contains('open')) {
+    closeMobileMenu();
+  }
+};
+if (typeof desktopNavMq.addEventListener === 'function') {
+  desktopNavMq.addEventListener('change', handleDesktopNavChange);
+} else if (typeof desktopNavMq.addListener === 'function') {
+  desktopNavMq.addListener(handleDesktopNavChange);
+}
+
+const widgetOverlayObserver = new MutationObserver(() => {
+  syncOverlayScrollLock();
+});
+widgetOverlayObserver.observe(document.body, { childList: true });
+syncOverlayScrollLock();
 
 /* ==================== NOTIFICATIONS CENTER ==================== */
 const NOTIFICATIONS_SEED = [
@@ -4241,13 +4870,10 @@ const NOTIFICATIONS_SEED = [
     group: 'today',
     time: '1 ч назад',
     read: false,
-    actors: [{ name: 'Сергей Волков' }],
-    hideInlineAvatars: true,
+    actors: [{ name: 'Сергей Волков', avatar: 'assets/avatar-overlay.png' }],
     actionVerb: 'подписался на ваш блог',
     title: 'Сергей Волков подписался на ваш блог',
     desc: 'Куратор «Warhamer 40 000» · 42 публикации',
-    thumb: 'assets/avatar-overlay.png',
-    isAvatarVisual: true,
     followedBack: false,
     action: { type: 'club', clubId: 'wh40k' }
   },
@@ -4442,10 +5068,14 @@ const DEMO_INCOMING_COMMENTS = [
     clubId: 'chip'
   }
 ];
+const MAX_NOTIFICATIONS = 15;
 let demoLikerCursor = 0;
 let demoLikeArticleCursor = 0;
 let demoCommentCursor = 0;
 let incomingNotifTimer = null;
+let incomingSentCount = 0;
+let incomingInFlight = 0;
+let notifLimitReached = false;
 let nextIncomingKind = 'likes';
 let notifBadgeFlipTimer = null;
 let notifIdSeq = 1;
@@ -4608,42 +5238,57 @@ function copyTextSafe(text, toastMsg) {
   }
 }
 
-function renderMiniAvatarsHtml(item) {
-  if (!item.actors || !item.actors.length || item.hideInlineAvatars) return '';
-  const shown = item.actors.slice(0, 3);
-  return `<span class="notif-avatar-stack" aria-hidden="true">${shown.map(actor => {
-    if (actor.avatar) {
-      return `<img class="notif-mini-ava" src="${escapeHtml(actor.avatar)}" alt="" width="20" height="20" />`;
-    }
-    const initials = actor.initials || actor.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    return `<span class="notif-mini-ava is-initials">${escapeHtml(initials)}</span>`;
-  }).join('')}</span>`;
+function renderActorCircleHtml(actor, extraClass = '') {
+  const cls = `notif-actor-ava${extraClass ? ` ${extraClass}` : ''}`;
+  if (actor.avatar) {
+    return `<img class="${cls}" src="${escapeHtml(actor.avatar)}" alt="" />`;
+  }
+  const initials = actor.initials || actor.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  return `<span class="${cls} is-initials">${escapeHtml(initials)}</span>`;
+}
+
+function renderActorsVisualHtml(item) {
+  if (item.actors.length >= 2) {
+    return `${renderActorCircleHtml(item.actors[1], 'is-pair-back')}${renderActorCircleHtml(item.actors[0], 'is-pair-front')}`;
+  }
+  if (item.othersCount > 0) {
+    const moreText = `+${Math.min(99, item.othersCount)}`;
+    return `<span class="notif-actor-ava is-initials is-pair-back">${moreText}</span>${renderActorCircleHtml(item.actors[0], 'is-pair-front')}`;
+  }
+  return renderActorCircleHtml(item.actors[0], 'is-single');
 }
 
 function formatSocialHeadlineHtml(item) {
   if (!item.actors || !item.actors.length) {
     return escapeHtml(item.title);
   }
-  const stack = renderMiniAvatarsHtml(item);
   const first = `<strong>${escapeHtml(item.actors[0].name)}</strong>`;
   const verb = escapeHtml(item.actionVerb || '');
   if (item.othersCount > 0) {
     const word = pluralRu(item.othersCount, 'человек', 'человека', 'человек');
-    return `${stack}<span class="notif-social-text">${first} и ещё ${item.othersCount}\u00A0${word} ${verb}</span>`;
+    return `${first} и ещё ${item.othersCount}\u00A0${word} ${verb}`;
   }
   if (item.actors.length === 2) {
     const second = `<strong>${escapeHtml(item.actors[1].name)}</strong>`;
-    return `${stack}<span class="notif-social-text">${first} и ${second} ${verb}</span>`;
+    return `${first} и ${second} ${verb}`;
   }
-  return `${stack}<span class="notif-social-text">${first} ${verb}</span>`;
+  return `${first} ${verb}`;
 }
 
 function renderNotifCardHtml(item, { compact = true } = {}) {
-  const iconSvg = NOTIF_ICONS[item.kind] || NOTIF_ICONS.bellEmpty;
-  const visualInnerHtml = item.thumb
-    ? `<img class="notif-visual-img${item.thumbPortrait ? ' is-portrait' : ''}" src="${escapeHtml(item.thumb)}" alt="" width="44" height="44" />`
-    : iconSvg;
   const isSocial = Boolean(item.actors && item.actors.length);
+  const isMultiActors = isSocial && (item.actors.length >= 2 || item.othersCount > 0);
+  const iconSvg = NOTIF_ICONS[item.kind] || NOTIF_ICONS.bellEmpty;
+
+  let visualClass = 'notif-visual';
+  let visualInnerHtml = iconSvg;
+  if (isSocial) {
+    visualClass += ` is-actors${isMultiActors ? ' is-pair' : ''}`;
+    visualInnerHtml = renderActorsVisualHtml(item);
+  } else if (item.thumb) {
+    visualClass += ` is-thumb${item.isAvatarVisual ? ' is-avatar' : ''}`;
+    visualInnerHtml = `<img class="notif-visual-img${item.thumbPortrait ? ' is-portrait' : ''}" src="${escapeHtml(item.thumb)}" alt="" width="44" height="44" />`;
+  }
 
   const priceHtml = item.price
     ? `<div class="notif-price-row">
@@ -4685,7 +5330,7 @@ function renderNotifCardHtml(item, { compact = true } = {}) {
 
   return `
     <div class="notif-item${item.read ? '' : ' is-unread'}${item.justArrived ? ' is-just-arrived' : ''}${compact ? '' : ' is-page'}" role="button" tabindex="0" data-notif-open="${escapeHtml(item.id)}">
-      <div class="notif-visual${item.thumb ? ' is-thumb' : ''}${item.isAvatarVisual ? ' is-avatar' : ''}">
+      <div class="${visualClass}">
         ${visualInnerHtml}
         ${item.read ? '' : '<span class="notif-unread-dot" aria-hidden="true"></span>'}
       </div>
@@ -5048,11 +5693,15 @@ function restoreDemoNotifications() {
   notifState.pageConfirmClear = false;
   notifState.menuOpen = false;
   notifState.pageMenuOpen = false;
+  incomingSentCount = 0;
+  notifLimitReached = false;
+  restartIncomingNotifTimer();
   syncNotifUI();
   showToast('Демо-уведомления восстановлены');
 }
 
 function openShopOrderModal(item) {
+  closeModal();
   const act = item.action || {};
   el.modalBackdrop.classList.remove('is-fullscreen-backdrop', 'is-award-showcase');
   el.modalDialog.className = 'modal narrow';
@@ -5089,6 +5738,7 @@ function openShopOrderModal(item) {
     </div>
   `;
   el.modalBackdrop.hidden = false;
+  syncOverlayScrollLock();
   const copyBtn = document.getElementById('copyOrderCodeModalBtn');
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
@@ -5289,12 +5939,27 @@ function playIncomingNotifFX(kind, onImpact) {
 }
 
 function trimNotifHistory() {
-  if (notifState.items.length <= 20) return;
-  for (let i = notifState.items.length - 1; i >= 0 && notifState.items.length > 20; i -= 1) {
+  if (notifState.items.length <= MAX_NOTIFICATIONS) return;
+  for (let i = notifState.items.length - 1; i >= 0 && notifState.items.length > MAX_NOTIFICATIONS; i -= 1) {
     if (notifState.items[i].read) {
       notifState.items.splice(i, 1);
     }
   }
+  if (notifState.items.length > MAX_NOTIFICATIONS) {
+    notifState.items.length = MAX_NOTIFICATIONS;
+  }
+}
+
+function stopIncomingNotifTimer() {
+  clearInterval(incomingNotifTimer);
+  incomingNotifTimer = null;
+}
+
+function canReceiveMoreNotifications() {
+  if (notifLimitReached) return false;
+  if (incomingSentCount + incomingInFlight >= MAX_NOTIFICATIONS) return false;
+  if (getNotifUnreadCount('all') + incomingInFlight >= MAX_NOTIFICATIONS) return false;
+  return true;
 }
 
 function clearJustArrivedFlag(item) {
@@ -5379,17 +6044,39 @@ function applyIncomingComment() {
   syncNotifUI({ flipFrom: prevUnread });
 }
 
-function triggerIncomingNotification(kind = 'likes') {
+function triggerIncomingNotification(kind = 'likes', { isManual = false } = {}) {
+  if (!canReceiveMoreNotifications()) {
+    notifLimitReached = true;
+    stopIncomingNotifTimer();
+    if (isManual) showToast(`Достигнут лимит: ${MAX_NOTIFICATIONS} уведомлений`);
+    return;
+  }
+  incomingInFlight += 1;
   playIncomingNotifFX(kind, () => {
+    incomingInFlight = Math.max(0, incomingInFlight - 1);
+    incomingSentCount += 1;
     if (kind === 'likes') applyIncomingLike();
     else applyIncomingComment();
+    if (incomingSentCount >= MAX_NOTIFICATIONS || getNotifUnreadCount('all') >= MAX_NOTIFICATIONS) {
+      notifLimitReached = true;
+      stopIncomingNotifTimer();
+    }
   });
 }
 
 function restartIncomingNotifTimer() {
-  clearInterval(incomingNotifTimer);
+  stopIncomingNotifTimer();
+  if (!canReceiveMoreNotifications()) {
+    notifLimitReached = true;
+    return;
+  }
   incomingNotifTimer = setInterval(() => {
     if (document.hidden) return;
+    if (!canReceiveMoreNotifications()) {
+      notifLimitReached = true;
+      stopIncomingNotifTimer();
+      return;
+    }
     const kind = nextIncomingKind;
     nextIncomingKind = kind === 'likes' ? 'comments' : 'likes';
     triggerIncomingNotification(kind);
@@ -5401,8 +6088,8 @@ function simulateIncomingLike() {
   notifState.pageMenuOpen = false;
   if (notifState.open) renderNotifPopover();
   if (state.view === 'notifications') renderNotificationsPage();
+  triggerIncomingNotification('likes', { isManual: true });
   restartIncomingNotifTimer();
-  triggerIncomingNotification('likes');
 }
 
 function simulateIncomingComment() {
@@ -5410,8 +6097,8 @@ function simulateIncomingComment() {
   notifState.pageMenuOpen = false;
   if (notifState.open) renderNotifPopover();
   if (state.view === 'notifications') renderNotificationsPage();
+  triggerIncomingNotification('comments', { isManual: true });
   restartIncomingNotifTimer();
-  triggerIncomingNotification('comments');
 }
 
 function handleNotifContainerClick(e, isPage = false) {
@@ -5644,6 +6331,333 @@ document.addEventListener('click', e => {
     closeNotifPopover();
   }
 });
+
+/* ==================== ARTICLE VIEW & COMMENTS INTEGRATION ==================== */
+let commentsWidgetHandle = null;
+let articleActionsHandle = null;
+
+const ARTICLE_CONTENTS = {
+  'a-intel': {
+    clubId: 'chip',
+    date: '19 декабря 2026',
+    readTime: '4 мин чтения',
+    views: '14.2k',
+    caption: 'Концептуальный рендер десктопных процессоров Intel Nova Lake-S с увеличенным кешем bLLC.',
+    lead: 'По данным инсайдеров Wccftech, Intel планирует выпустить игровые процессоры линейки Nova Lake-S с расширенным кешем bLLC объёмом до 144 МБ раньше остальных конфигураций — в качестве прямого ответа на линейку AMD Ryzen X3D.',
+    tags: ['#Intel', '#Nova Lake-S', '#Процессоры', '#Кеш bLLC', '#Железо'],
+    specs: [
+      { label: 'Объём bLLC', value: 'до 144 МБ', note: 'игровые SKU' },
+      { label: 'Архитектура', value: 'Coyote Cove', note: '+ E-ядра Arctic Wolf' },
+      { label: 'Платформа', value: 'LGA 1954', note: 'поддержка DDR5-8000+' }
+    ],
+    bodyHtml: `
+      <p>Речь идёт о стартовых игровых модификациях, в которых дополнительный уровень последнего кеша (big Last Level Cache) должен резко снизить задержки обращения к памяти в процессорозависимых играх и симуляторах. В утечке утверждается, что первые инженерные образцы уже проходят внутреннюю валидацию у партнёров по материнским платам.</p>
+      <h2>Что известно о конфигурациях ядер</h2>
+      <p>Ожидается, что флагманские игровые модели получат гибридную компоновку с упором на высокочастотные производительные ядра, при этом наиболее востребованным у геймеров может стать средний SKU с одним вычислительным тайлом и увеличенным кешем — без лишнего энергопотребления и перегрева под воздухом.</p>
+      <blockquote class="article-quote">Какого-то заметного прироста стоит ждать только от процессоров Razor Lake и P-ядер Griffin Cove.</blockquote>
+      <p>При этом ряд аналитиков настроены скептически: часть энтузиастов считает, что реальный скачок однопоточной производительности принесёт лишь следующее поколение после Nova Lake-S. Пока же открытым остаётся вопрос цены, доступности новых плат LGA 1954 и того, сможет ли Intel удержать теплопакет в разумных рамках.</p>
+      <h2>Чего ждать игрокам и сборщикам</h2>
+      <p>Если утечка подтвердится, в конце следующего цикла нас ждёт серьёзная конкуренция в сегменте игровых ПК. Пользователям на текущих платформах вряд ли стоит спешить с апгрейдом до первых независимых тестов в играх с высоким FPS и рабочих задачах — именно они покажут, насколько эффективно работает bLLC вне синтетических бенчмарков.</p>
+    `
+  }
+};
+
+function findLinkedClubPost(authorPost) {
+  if (!authorPost) return null;
+  for (const club of CLUBS) {
+    const match = club.posts.find(
+      cp => cp.title === authorPost.title || (authorPost.id === 'a-intel' && cp.id === 'intel')
+    );
+    if (match) return { club, post: match };
+  }
+  return null;
+}
+
+function getArticlePost(postId = state.activeArticleId) {
+  return AUTHOR_POSTS.find(p => p.id === postId) || AUTHOR_POSTS[0];
+}
+
+function renderArticleActionsMarkup(post) {
+  return `
+    <div class="actions">
+      <div class="vote">
+        <button type="button" class="${post.userVote === 1 ? 'on-up' : ''}" data-article-vote="1" aria-label="Плюс">
+          <img src="assets/chevron-up.svg" alt="" width="20" height="20" />
+        </button>
+        <span data-article-vote-count>${formatCompact(post.votes)}</span>
+        <button type="button" class="${post.userVote === -1 ? 'on-down' : ''}" data-article-vote="-1" aria-label="Минус">
+          <img src="assets/chevron-down.svg" alt="" width="20" height="20" />
+        </button>
+      </div>
+      <button type="button" class="react" data-scroll-comments="1" aria-label="Перейти к комментариям">
+        <img src="assets/chat.svg" alt="" width="20" height="20" />
+        <span data-article-comment-count>${formatCompact(post.comments)}</span>
+      </button>
+      ${post.reactions != null
+        ? `<button type="button" class="react${post.userReacted ? ' on-up' : ''}" data-article-react="1" aria-label="Реакции"><img src="assets/emoji.png" alt="" width="20" height="20" /><span data-article-react-count>${formatCompact(post.reactions)}</span></button>`
+        : `<button type="button" class="react icon-only" data-article-react="1" aria-label="Реакции"><img src="assets/smile.svg" alt="" width="20" height="20" /></button>`}
+    </div>
+  `;
+}
+
+function ensurePostEmojis(post) {
+  if (Array.isArray(post.emojis)) return post.emojis;
+  if (post.id === 'a-intel') {
+    post.emojis = [
+      { id: 'ae_shock', emoji: '😮', count: 54, active: false },
+      { id: 'ae_laugh', emoji: '😄', count: 32, active: false },
+      { id: 'ae_cool', emoji: '😎', count: 21, active: false },
+      { id: 'ae_goose', emoji: '🪿', count: 14, active: false }
+    ];
+    return post.emojis;
+  }
+  const total = Number(post.reactions) || 0;
+  if (total > 0) {
+    const first = Math.ceil(total * 0.6);
+    const second = Math.floor(total * 0.4);
+    post.emojis = [
+      { id: `ae_${post.id}_shock`, emoji: '😮', count: first, active: false },
+      ...(second > 0 ? [{ id: `ae_${post.id}_cool`, emoji: '😎', count: second, active: false }] : [])
+    ];
+  } else {
+    post.emojis = [];
+  }
+  return post.emojis;
+}
+
+function updateArticleCommentCountDOM(count) {
+  if (articleActionsHandle) {
+    articleActionsHandle.update({ commentsCount: count });
+  }
+  const countEl = el.articleContentSlot?.querySelector('[data-article-comment-count]');
+  if (countEl) countEl.textContent = formatCompact(count);
+}
+
+function renderArticlePage() {
+  if (!el.articleContentSlot || !el.articleCommentsRoot) return;
+  const post = getArticlePost();
+  const linked = findLinkedClubPost(post);
+  const meta = ARTICLE_CONTENTS[post.id] || {
+    clubId: linked?.club?.id || 'chip',
+    date: '19 декабря 2026',
+    readTime: '3 мин чтения',
+    views: '4.8k',
+    caption: post.title,
+    lead: post.excerpt || 'Разбираем ключевые подробности материала и обсуждаем выводы вместе с участниками DNS Клуба.',
+    tags: [`#${post.tag || 'Железо'}`, '#DNS Клуб', '#Обсуждение'],
+    specs: null,
+    bodyHtml: `
+      <p>${escapeHtml(post.excerpt || 'Подробный разбор темы от автора DNS Клуба с наблюдениями, сравнениями и практическими рекомендациями.')}</p>
+      <p>Делитесь своим опытом, замерами и вопросами в комментариях ниже — самые полезные ответы помогают сообществу разбираться в новых технологиях и выборе комплектующих.</p>
+    `
+  };
+
+  const club = CLUBS.find(c => c.id === meta.clubId) || CLUBS[0];
+  const { current: authorStatus } = getCurrentAuthorStatus();
+  const badge = AUTHOR_AWARDS.find(a => a.earned && hasNickBadgePerk(a) && a.id === authorState.badgeId);
+  const backLabel = state.articlePrevView === 'community'
+    ? `← ${club.title}`
+    : state.articlePrevView === 'catalog'
+      ? '← К сообществам'
+      : '← Профиль автора';
+
+  if (articleActionsHandle) {
+    articleActionsHandle.unmount();
+    articleActionsHandle = null;
+  }
+
+  el.articleContentSlot.innerHTML = `
+    <div class="article-topbar">
+      <div class="breadcrumbs">
+        <button type="button" class="ghost-pill" id="articleBackBtn">${backLabel}</button>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-muted">${escapeHtml(club.title)}</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-curr">Статья</span>
+      </div>
+    </div>
+
+    <article class="article-card">
+      <div class="article-meta-bar">
+        <div class="article-author-group">
+          <button type="button" class="article-author-btn" data-article-author="1">
+            ${renderAuthorMiniAvatar(42, authorState.ring, authorState.avatar)}
+            <span class="article-author-info">
+              <span class="article-author-top">
+                <span class="article-author-name">${escapeHtml(authorState.name || 'Isaac Clarke')}</span>
+                ${badge ? renderNickBadgeIcon(badge.id, 'is-inline') : ''}
+                <span class="article-status-pill">${escapeHtml(authorStatus.title)}</span>
+              </span>
+              <span class="article-submeta">${meta.date} · ${meta.readTime} · ${meta.views} просмотров</span>
+            </span>
+          </button>
+        </div>
+
+        <button type="button" class="article-club-pill" data-open-club="${club.id}">
+          <span class="comm-avatar">
+            <img class="bg" src="${club.bgSvg}" alt="" width="24" height="24" />
+            <img class="fg" src="${club.iconSvg}" alt="" />
+          </span>
+          <span>${escapeHtml(club.title)}</span>
+        </button>
+      </div>
+
+      <h1 class="article-title">${escapeHtml(post.title)}</h1>
+      <p class="article-lead">${escapeHtml(meta.lead)}</p>
+
+      <figure class="article-hero-figure">
+        <img src="${post.image}" alt="${escapeHtml(post.title)}" />
+        <figcaption class="article-figcaption">${escapeHtml(meta.caption)}</figcaption>
+      </figure>
+
+      ${meta.specs ? `
+        <div class="article-specs-grid">
+          ${meta.specs.map(s => `
+            <div class="article-spec-card">
+              <span class="article-spec-label">${escapeHtml(s.label)}</span>
+              <strong class="article-spec-value">${escapeHtml(s.value)}</strong>
+              <span class="article-spec-note">${escapeHtml(s.note)}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <div class="article-prose">
+        ${meta.bodyHtml}
+      </div>
+
+      <div class="article-tags">
+        ${meta.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+      </div>
+
+      <div class="article-footer-bar">
+        <div id="articleFooterActions" class="dns-comments-scope"></div>
+        <button type="button" class="article-share-btn" data-article-share="1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Поделиться</span>
+        </button>
+      </div>
+    </article>
+  `;
+
+  const footerActionsEl = document.getElementById('articleFooterActions');
+  if (footerActionsEl && window.DnsCommentsWidget && typeof window.DnsCommentsWidget.mountArticleActions === 'function') {
+    articleActionsHandle = window.DnsCommentsWidget.mountArticleActions(footerActionsEl, {
+      votes: post.votes,
+      myVote: post.userVote === 1 ? 'up' : post.userVote === -1 ? 'down' : null,
+      commentsCount: Number(post.comments) || 120,
+      emojis: ensurePostEmojis(post),
+      onVoteChange: (newVotes, newMyVote) => {
+        post.votes = newVotes;
+        post.userVote = newMyVote === 'up' ? 1 : newMyVote === 'down' ? -1 : 0;
+        if (linked?.post) {
+          linked.post.votes = post.votes;
+          linked.post.userVote = post.userVote;
+        }
+      },
+      onEmojisChange: (emojis, total) => {
+        post.emojis = emojis;
+        post.reactions = total > 0 ? total : null;
+        if (linked?.post) {
+          linked.post.reactions = post.reactions;
+        }
+      },
+      onScrollComments: () => {
+        el.articleCommentsRoot?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  } else if (footerActionsEl) {
+    footerActionsEl.innerHTML = renderArticleActionsMarkup(post);
+  }
+
+  if (window.DnsCommentsWidget && typeof window.DnsCommentsWidget.mount === 'function') {
+    if (!commentsWidgetHandle) {
+      commentsWidgetHandle = window.DnsCommentsWidget.mount(el.articleCommentsRoot, {
+        baseCount: Number(post.comments) || 120,
+        isActive: true,
+        getCurrentUser: () => ({
+          id: 'me',
+          name: authorState.name || 'Isaac Clarke',
+          avatar: authorState.avatar || 'assets/avatar-overlay.png',
+          isOnline: true,
+          isVerified: true
+        }),
+        onCountChange: newCount => {
+          post.comments = newCount;
+          if (linked?.post) linked.post.comments = newCount;
+          updateArticleCommentCountDOM(newCount);
+        }
+      });
+    } else {
+      commentsWidgetHandle.setActive(true);
+    }
+    if (commentsWidgetHandle) {
+      const currentCount = commentsWidgetHandle.getCount();
+      post.comments = currentCount;
+      if (linked?.post) linked.post.comments = currentCount;
+      updateArticleCommentCountDOM(currentCount);
+    }
+  }
+}
+
+function openArticle(postId, options = {}) {
+  if (state.view && state.view !== 'article') {
+    state.articlePrevView = state.view;
+  }
+  state.activeArticleId = postId || 'a-intel';
+  setView('article');
+  if (options.scrollToComments && el.articleCommentsRoot) {
+    setTimeout(() => {
+      el.articleCommentsRoot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+}
+
+if (el.articleContentSlot) {
+  el.articleContentSlot.addEventListener('click', e => {
+    if (e.target.closest('#articleBackBtn')) {
+      setView(state.articlePrevView || 'author');
+      return;
+    }
+    if (e.target.closest('[data-article-author]')) {
+      setView('author');
+      return;
+    }
+    const voteBtn = e.target.closest('[data-article-vote]');
+    if (voteBtn) {
+      const post = getArticlePost();
+      const linked = findLinkedClubPost(post);
+      const dir = Number(voteBtn.dataset.articleVote);
+      post.votes += post.userVote === dir ? -dir : dir - post.userVote;
+      post.userVote = post.userVote === dir ? 0 : dir;
+      if (linked?.post) {
+        linked.post.votes = post.votes;
+        linked.post.userVote = post.userVote;
+      }
+      const actionsBox = document.getElementById('articleFooterActions');
+      if (actionsBox) actionsBox.innerHTML = renderArticleActionsMarkup(post);
+      return;
+    }
+    if (e.target.closest('[data-article-react]')) {
+      const post = getArticlePost();
+      const linked = findLinkedClubPost(post);
+      if (post.reactions == null) post.reactions = 0;
+      post.userReacted = !post.userReacted;
+      post.reactions += post.userReacted ? 1 : -1;
+      if (linked?.post) linked.post.reactions = post.reactions;
+      const actionsBox = document.getElementById('articleFooterActions');
+      if (actionsBox) actionsBox.innerHTML = renderArticleActionsMarkup(post);
+      return;
+    }
+    if (e.target.closest('[data-scroll-comments]')) {
+      el.articleCommentsRoot?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (e.target.closest('[data-article-share]')) {
+      copyTextSafe(location.href, 'Ссылка на статью скопирована');
+    }
+  });
+}
 
 /* ==================== INIT ==================== */
 renderSidebarNav();

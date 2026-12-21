@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="comments-widget.css" />
 </head>
 <body>
   <div class="app" id="appRoot">
@@ -307,8 +308,10 @@
                   <div class="hero-body">
                     <div class="name-row">
                       <div class="name-cluster">
-                        <h1 class="author-name">Isaac Clarke</h1>
-                        <span id="authorNickBadgeSlot"></span>
+                        <div class="author-title-group">
+                          <h1 class="author-name">Isaac Clarke</h1>
+                          <span id="authorNickBadgeSlot"></span>
+                        </div>
                         <div class="pills">
                           <button type="button" class="points is-interactive" id="authorKarmaBtn" title="Статус автора и прогресс кармы">
                             <img src="assets/diamond.svg" alt="" width="18" height="18" />
@@ -380,6 +383,15 @@
 
           <!-- ==================== ЭКРАН 4: ЦЕНТР УВЕДОМЛЕНИЙ ==================== -->
           <div id="viewNotifications" class="view"></div>
+
+          <!-- ==================== ЭКРАН 5: АНАЛИТИКА АВТОРА ==================== -->
+          <div id="viewAuthorAnalytics" class="view"></div>
+
+          <!-- ==================== ЭКРАН 6: СТРАНИЦА СТАТЬИ С КОММЕНТАРИЯМИ ==================== -->
+          <div id="viewArticle" class="view">
+            <div id="articleContentSlot"></div>
+            <div id="articleCommentsRoot" class="dns-comments-scope"></div>
+          </div>
         </div>
       </main>
     </div>
@@ -411,6 +423,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="card-sfx.js"></script>
   <script src="card-fx.js"></script>
+  <script src="comments-widget.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
