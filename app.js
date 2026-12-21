@@ -1779,28 +1779,391 @@ function openCreateModal(mode) {
         showToast('Публикация добавлена в профиль и общую ленту');
       }
 
+      authorProgression.publications += 1;
+      authorProgression.weeklyPoints += 100;
       if (!sessionStorage.getItem('dns_club_first_post_unlocked')) {
         sessionStorage.setItem('dns_club_first_post_unlocked', '1');
         const unlockTarget = AUTHOR_AWARDS.find(a => a.id === 'editor' && !a.earned)
           || AUTHOR_AWARDS.find(a => a.id === 'feed_king' && !a.earned)
           || AUTHOR_AWARDS.find(a => a.id === 'editor');
         if (unlockTarget) {
+          if (!unlockTarget.earned) {
+            authorProgression.karma += unlockTarget.karma || 0;
+          }
           unlockTarget.earned = true;
           unlockTarget.date = 'только что';
           setTimeout(() => openBestiaryAwardCard(unlockTarget.id, { unlockedNow: true }), 260);
         }
       }
+      renderAuthorPage();
     });
   }
 }
 
+/* ==================== AUTHOR STATUSES & SECTORS (WEEKLY RATING) ==================== */
+const AUTHOR_STATUSES = [
+  {
+    level: 1,
+    title: 'Наблюдатель',
+    minKarma: 0,
+    condition: 'Регистрация на DNS Клубе',
+    perk: 'Базовый профиль, комментарии и вопросы'
+  },
+  {
+    level: 2,
+    title: 'Участник',
+    minKarma: 50,
+    condition: '1+ пост или 3+ полезных ответа',
+    perk: 'Реакции и голосование за публикации'
+  },
+  {
+    level: 3,
+    title: 'Энтузиаст',
+    minKarma: 250,
+    condition: '3+ публикации или 10+ решений в Q&A',
+    perk: 'Отображение статуса в профиле и тредах'
+  },
+  {
+    level: 4,
+    title: 'Автор Клуба',
+    minKarma: 800,
+    condition: '10+ публикаций (статьи и обзоры)',
+    perk: 'Приоритетная модерация и закрепление постов'
+  },
+  {
+    level: 5,
+    title: 'Эксперт',
+    minKarma: 2000,
+    condition: '25+ публикаций или 50+ решений в Q&A',
+    perk: 'Повышенный вес голоса и метка «Эксперт»'
+  },
+  {
+    level: 6,
+    title: 'Мастер железа',
+    minKarma: 5000,
+    condition: '50+ публикаций и высокий рейтинг',
+    perk: 'Доступ к закрытым тестам и прямым эфирам'
+  },
+  {
+    level: 7,
+    title: 'Легенда Клуба',
+    minKarma: 12000,
+    condition: '100+ публикаций / ветеран сообщества',
+    perk: 'Золотая плашка и участие в совете Клуба'
+  }
+];
+
+const CLUB_SECTORS = [
+  {
+    id: 'start',
+    shortName: 'Старт',
+    fullName: 'Стартовый сектор',
+    material: 'Медь',
+    accent: '#cd7f32',
+    promoteTop: 10,
+    demoteBottom: 0,
+    rewardKarma: 25,
+    rewardNote: '+25 кармы за топ-3'
+  },
+  {
+    id: 'silicon',
+    shortName: 'Кремний',
+    fullName: 'Сектор «Кремний»',
+    material: 'Сталь',
+    accent: '#64748b',
+    promoteTop: 7,
+    demoteBottom: 5,
+    rewardKarma: 50,
+    rewardNote: '+50 кармы за топ-3'
+  },
+  {
+    id: 'titan',
+    shortName: 'Титан',
+    fullName: 'Сектор «Титан»',
+    material: 'Бирюза',
+    accent: '#51BCB6',
+    promoteTop: 5,
+    demoteBottom: 5,
+    rewardKarma: 100,
+    rewardNote: '+100 кармы и рамка сектора'
+  },
+  {
+    id: 'platinum',
+    shortName: 'Платина',
+    fullName: 'Сектор «Платина»',
+    material: 'Индиго',
+    accent: '#449AFF',
+    promoteTop: 5,
+    demoteBottom: 5,
+    rewardKarma: 150,
+    rewardNote: '+150 кармы и значок недели'
+  },
+  {
+    id: 'quantum',
+    shortName: 'Квант',
+    fullName: 'Сектор «Квант»',
+    material: 'Фиолет',
+    accent: '#9C72FF',
+    promoteTop: 3,
+    demoteBottom: 5,
+    rewardKarma: 250,
+    rewardNote: '+250 кармы и сияние в топе'
+  },
+  {
+    id: 'boost',
+    shortName: 'Буст',
+    fullName: 'Сектор «Буст»',
+    material: 'Золото DNS',
+    accent: '#FC8507',
+    promoteTop: 0,
+    demoteBottom: 5,
+    rewardKarma: 400,
+    rewardNote: '+400 кармы и карточка «Чемпион»'
+  }
+];
+
+const authorProgression = {
+  karma: 2345,
+  publications: 34,
+  qaSolutions: 25,
+  streakDays: 7,
+  sectorId: 'titan',
+  weeklyPoints: 420
+};
+
+const SECTOR_PEERS = [
+  { name: 'Максим Ветров', status: 'Мастер железа', avatar: 'assets/header-avatar.png', ring: '#FC8507', points: 615 },
+  { name: 'Алина Громова', status: 'Эксперт', avatar: 'assets/avatar.png', ring: '#9C72FF', points: 540 },
+  { name: 'Сергей Волков', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#51BCB6', points: 465 },
+  { name: 'Дарья Ким', status: 'Эксперт', avatar: 'assets/avatar.png', ring: '#FC8507', points: 390 },
+  { name: 'Егор Соколов', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#449AFF', points: 345 },
+  { name: 'Ольга Белова', status: 'Энтузиаст', avatar: 'assets/avatar.png', ring: '#3DBE8C', points: 290 },
+  { name: 'Илья Новиков', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#E85D4C', points: 260 },
+  { name: 'Кирилл Савин', status: 'Энтузиаст', avatar: 'assets/header-avatar.png', ring: '#51BCB6', points: 215 },
+  { name: 'Анна Лебедева', status: 'Участник', avatar: 'assets/avatar.png', ring: '#9C72FF', points: 180 },
+  { name: 'Денис Орлов', status: 'Энтузиаст', avatar: 'assets/header-avatar.png', ring: '#449AFF', points: 140 },
+  { name: 'Никита Громов', status: 'Участник', avatar: 'assets/header-avatar.png', ring: '#64748B', points: 110 },
+  { name: 'Павел Тарасов', status: 'Участник', avatar: 'assets/header-avatar.png', ring: '#51BCB6', points: 85 },
+  { name: 'Вероника Ли', status: 'Участник', avatar: 'assets/avatar.png', ring: '#3DBE8C', points: 60 },
+  { name: 'Артём Беляев', status: 'Наблюдатель', avatar: 'assets/header-avatar.png', ring: '#64748B', points: 35 }
+];
+
+function formatSpacedNumber(num) {
+  return String(Math.round(num)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+function getCurrentAuthorStatus() {
+  let current = AUTHOR_STATUSES[0];
+  for (const st of AUTHOR_STATUSES) {
+    if (authorProgression.karma >= st.minKarma) current = st;
+  }
+  const next = AUTHOR_STATUSES.find(st => st.level === current.level + 1) || null;
+  return { current, next };
+}
+
+function getCurrentSector() {
+  return CLUB_SECTORS.find(s => s.id === authorProgression.sectorId) || CLUB_SECTORS[2];
+}
+
+function getSortedSectorLeaderboard() {
+  const { current } = getCurrentAuthorStatus();
+  const me = {
+    name: authorState.name || 'Isaac Clarke',
+    status: current.title,
+    avatar: authorState.avatar || 'assets/avatar-overlay.png',
+    ring: authorState.ring || '#FC8507',
+    points: authorProgression.weeklyPoints,
+    isMe: true
+  };
+  const rows = [...SECTOR_PEERS, me].sort((a, b) => b.points - a.points);
+  const myRank = rows.findIndex(r => r.isMe) + 1;
+  return { rows, myRank };
+}
+
+function openAuthorStatusModal() {
+  closeModal();
+  const { current, next } = getCurrentAuthorStatus();
+  const prevMin = current.minKarma;
+  const nextMin = next ? next.minKarma : current.minKarma;
+  const span = Math.max(1, nextMin - prevMin);
+  const pct = next ? Math.min(100, Math.max(0, Math.round(((authorProgression.karma - prevMin) / span) * 100))) : 100;
+  const leftKarma = next ? Math.max(0, next.minKarma - authorProgression.karma) : 0;
+
+  el.modalBackdrop.hidden = false;
+  el.modalDialog.className = 'modal sector-rating-modal';
+  el.modalDefaultHead.hidden = false;
+  el.modalTitle.textContent = 'Статус автора';
+  el.modalSubtitle.textContent = 'Постоянный ранг за публикации, ответы в «Вопрос-ответ» и награды.';
+
+  el.modalBody.innerHTML = `
+    <div class="dns-modal-summary">
+      <div class="dns-summary-top">
+        <div>
+          <span class="ghost-pill">Уровень ${current.level} из ${AUTHOR_STATUSES.length}</span>
+          <h4 class="dns-summary-title">${current.title}</h4>
+          <p class="dns-summary-sub">${current.perk}</p>
+        </div>
+        <span class="points">
+          <img src="assets/diamond.svg" alt="" width="18" height="18" />
+          ${formatSpacedNumber(authorProgression.karma)}
+        </span>
+      </div>
+
+      <div class="dns-summary-progress">
+        <div class="dns-summary-progress-head">
+          <span>${next ? `До статуса «${next.title}»` : 'Максимальный статус достигнут'}</span>
+          <strong>${next ? `ещё ${formatSpacedNumber(leftKarma)}` : '100%'}</strong>
+        </div>
+        <div class="dns-progress-track"><i style="width:${pct}%"></i></div>
+      </div>
+
+      <div class="dns-summary-stats">
+        <span class="stat"><img src="assets/blog.svg" alt="" width="18" height="18" /><strong>${authorProgression.publications}</strong>&nbsp;публикаций</span>
+        <span class="stat"><img src="assets/nav-qa.svg" alt="" width="18" height="18" /><strong>${authorProgression.qaSolutions}</strong>&nbsp;решений Q&amp;A</span>
+        <span class="stat"><img src="assets/trophy.svg" alt="" width="18" height="18" /><strong>${authorProgression.streakDays} дн.</strong>&nbsp;подряд</span>
+      </div>
+    </div>
+
+    <div class="dns-modal-scroll">
+      <div class="rules-list">
+        ${AUTHOR_STATUSES.map(st => {
+          const isCurrent = st.level === current.level;
+          const isUnlocked = authorProgression.karma >= st.minKarma;
+          return `
+            <div class="dns-list-row${isCurrent ? ' is-active' : ''}${isUnlocked ? '' : ' is-muted'}">
+              <span class="dns-row-num">${st.level}</span>
+              <div class="dns-row-main">
+                <div class="dns-row-head">
+                  <strong>${st.title}</strong>
+                  <span class="ghost-pill">${formatSpacedNumber(st.minKarma)} кармы</span>
+                </div>
+                <p class="dns-row-desc">${st.condition} · <span class="dns-row-accent">${st.perk}</span></p>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openSectorLeaderboardModal() {
+  closeModal();
+  const sector = getCurrentSector();
+  const sectorIdx = CLUB_SECTORS.findIndex(s => s.id === sector.id);
+  const nextSector = CLUB_SECTORS[sectorIdx + 1] || null;
+  const prevSector = CLUB_SECTORS[sectorIdx - 1] || null;
+  const { rows, myRank } = getSortedSectorLeaderboard();
+
+  el.modalBackdrop.hidden = false;
+  el.modalDialog.className = 'modal sector-rating-modal';
+  el.modalDefaultHead.hidden = false;
+  el.modalTitle.textContent = sector.fullName;
+  el.modalSubtitle.textContent = `Ваше место: #${myRank} · До конца недели: 2д 14ч`;
+
+  const demoteStartRank = sector.demoteBottom > 0 ? rows.length - sector.demoteBottom + 1 : 999;
+  let activeTab = 'board';
+
+  function renderSectorModal() {
+    const rewardExtra = sector.rewardNote.replace(/^\+\d+\s*кармы\s*(?:и\s*)?/i, '').trim();
+    const boardHtml = `
+      <div class="dns-sector-reward-bar">
+        <div class="dns-reward-left">
+          <span class="section-icon dns-reward-icon"><img src="assets/trophy.svg" alt="" width="18" height="18" /></span>
+          <div>
+            <strong>Награда за топ-3 недели</strong>
+            <span>Начисляется в конце недели</span>
+          </div>
+        </div>
+        <div class="dns-reward-right">
+          <span class="points"><img src="assets/diamond.svg" alt="" width="16" height="16" />+${sector.rewardKarma}</span>
+          ${rewardExtra ? `<span class="top-pill">${rewardExtra}</span>` : ''}
+        </div>
+      </div>
+      <div class="dns-modal-scroll">
+        <div class="dns-board-list">
+          ${rows.map((r, i) => {
+            const rank = i + 1;
+            const isPromote = sector.promoteTop > 0 && rank <= sector.promoteTop;
+            const isDemote = rank >= demoteStartRank;
+            const showPromoteEnd = sector.promoteTop > 0 && rank === sector.promoteTop + 1;
+            const showDemoteStart = sector.demoteBottom > 0 && rank === demoteStartRank;
+            return `
+              ${showPromoteEnd ? `<div class="dns-zone-note is-up">▲ Выше — зона перехода в «${nextSector.shortName}»</div>` : ''}
+              ${showDemoteStart ? `<div class="dns-zone-note is-down">▼ Ниже — зона перехода в «${prevSector.shortName}»</div>` : ''}
+              <div class="dns-board-row${r.isMe ? ' is-me' : ''}">
+                <span class="dns-board-rank${isPromote ? ' is-up' : ''}${isDemote ? ' is-down' : ''}">${rank}</span>
+                ${renderAuthorMiniAvatar(36, r.ring, r.avatar)}
+                <div class="dns-board-user">
+                  <strong>${r.name}${r.isMe ? ' (Вы)' : ''}</strong>
+                  <span>${r.status}</span>
+                </div>
+                <span class="points dns-board-xp">${r.points} XP</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    const rulesHtml = `
+      <div class="dns-modal-scroll">
+        <div class="rules-list" style="margin-bottom:14px;">
+          ${CLUB_SECTORS.map((s, idx) => {
+            const isCurrent = s.id === sector.id;
+            return `
+              <div class="dns-list-row${isCurrent ? ' is-active' : ''}${idx > sectorIdx ? ' is-muted' : ''}">
+                <span class="dns-sector-dot" style="background:${s.accent}"></span>
+                <div class="dns-row-main">
+                  <div class="dns-row-head">
+                    <strong>${s.fullName}</strong>
+                    <span class="ghost-pill">${s.rewardNote}</span>
+                  </div>
+                  <p class="dns-row-desc">${s.promoteTop ? `Топ-${s.promoteTop} вверх` : 'Высший сектор'} · ${s.demoteBottom ? `Нижние ${s.demoteBottom} вниз` : 'Без вылета'}</p>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="dns-modal-summary" style="margin-bottom:0;">
+          <strong style="font-size:14px;">Как начисляются очки недели (XP)</strong>
+          <div class="tags" style="margin-top:8px;">
+            <span class="tag">Обзор / статья · +100</span>
+            <span class="tag">Пост · +40</span>
+            <span class="tag">Решение в Q&amp;A · +60</span>
+            <span class="tag">Комментарий с лайком · +10</span>
+            <span class="tag">Серия заходов · +15/д</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    el.modalBody.innerHTML = `
+      <div class="tabs dns-modal-tabs" role="tablist">
+        <button type="button" class="tab${activeTab === 'board' ? ' active' : ''}" data-sector-tab="board">Зачёт недели</button>
+        <button type="button" class="tab${activeTab === 'rules' ? ' active' : ''}" data-sector-tab="rules">Секторы и правила</button>
+      </div>
+      ${activeTab === 'board' ? boardHtml : rulesHtml}
+    `;
+
+    el.modalBody.querySelectorAll('[data-sector-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.sectorTab;
+        renderSectorModal();
+      });
+    });
+  }
+
+  renderSectorModal();
+}
+
 /* ==================== AUTHOR PROFILE & COLLECTIBLE AWARD CARDS ==================== */
 const AUTHOR_RING_PALETTE = [
+  { id: 'fire', value: '#FC8507', label: 'Огненный DNS', unlockBy: null },
   { id: 'teal_base', value: '#51BCB6', label: 'Бирюзовый (базовый)', unlockBy: null },
   { id: 'blue_base', value: '#449AFF', label: 'Синий (базовый)', unlockBy: 'first_build' },
   { id: 'slate_base', value: '#64748B', label: 'Графитовый (базовый)', unlockBy: 'first_build' },
   { id: 'amber_base', value: '#F59E0B', label: 'Янтарный (базовый)', unlockBy: 'first_build' },
-  { id: 'fire', value: '#FC8507', label: 'Огненный DNS', unlockBy: 'keyboard' },
   { id: 'violet', value: '#9C72FF', label: 'Ночной фиолетовый', unlockBy: 'twilight' },
   { id: 'coral', value: '#E85D4C', label: 'Коралловый', unlockBy: 'archmage' },
   { id: 'emerald', value: '#3DBE8C', label: 'Неоново-зелёный', unlockBy: 'no_reboot' },
@@ -2168,6 +2531,257 @@ function hasNickBadgePerk(award) {
   return Boolean((award?.perks || []).some(p => p.type === 'nick_badge'));
 }
 
+const NICK_BADGE_ICONS = {
+  // Редактор — бирюзово-фиолетовый медальон с пером/клинком и искрами
+  editor: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="10" y1="8" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#bae6fd"/><stop offset="0.55" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/>
+      </linearGradient>
+      <linearGradient id="${uid}-b" x1="9" y1="22" x2="18" y2="31" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fde047"/><stop offset="1" stop-color="#d97706"/>
+      </linearGradient>
+    </defs>
+    <path d="M9 12l2-1-1 2zM31 28l-2 1 1-2zM29 11l1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5z" fill="#e0f2fe" fill-opacity="0.75"/>
+    <path d="M17.5 18.5L26.8 9.2l4.4.4-.4 4.4-9.3 9.3-4-4.8Z" fill="url(#${uid}-a)"/>
+    <path d="M17.5 18.5l9.3-9.3 2.1 2.1-9.3 9.3-2.1-2.1Z" fill="#fff" fill-opacity="0.45"/>
+    <path d="M14.2 15.8l10 10-2.1 2.1-2.6-1.8-6 6-4.2-4.2 6-6-1.8-2.6.7-3.5Z" fill="url(#${uid}-b)"/>
+    <circle cx="15.8" cy="24.2" r="2.1" fill="#a855f7" stroke="#fef08a" stroke-width="1"/>
+  </svg>`,
+
+  // Горящая клавиатура — красно-бордовое ядро с многослойным огнём
+  keyboard: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="20" y1="6" x2="20" y2="33" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fde047"/><stop offset="0.45" stop-color="#fb923c"/><stop offset="1" stop-color="#dc2626"/>
+      </linearGradient>
+      <linearGradient id="${uid}-b" x1="20" y1="15" x2="20" y2="32" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef9c3"/><stop offset="0.65" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/>
+      </linearGradient>
+    </defs>
+    <path d="M21.8 6.5c.8 4.4-2.5 6.8-3.8 9.2-1-2.2-1.2-4-1.1-5.6-3.4 2.7-6.9 7.2-6.9 12.6a10 10 0 0 0 20 0c0-5.8-3.7-11.5-8.2-16.2Z" fill="url(#${uid}-a)"/>
+    <path d="M21.1 15.8c.7 2.8-1 4.6-2.1 6-.7-1.3-.9-2.2-.8-3.4-2.1 1.7-3.9 4.2-3.9 7.3a5.7 5.7 0 0 0 11.4 0c0-3.6-2-7-4.6-9.9Z" fill="url(#${uid}-b)"/>
+    <path d="M20 22.8c.4 1.3-.6 2.5-.6 3.7a2.6 2.6 0 0 0 5.2 0c0-1.6-1.4-2.8-2.6-3.7-.6-.4-1.5-.3-2 0Z" fill="#fff" fill-opacity="0.82"/>
+    <path d="M11 11l1.2 2-2-.6zM30 13l1.4-.4-.9 1.6z" fill="#fde68a" fill-opacity="0.85"/>
+  </svg>`,
+
+  // Повелитель ленты — огненно-золотая корона на вишнёво-фиолетовом ядре
+  feed_king: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="8" y1="10" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef08a"/><stop offset="0.52" stop-color="#f59e0b"/><stop offset="1" stop-color="#be123c"/>
+      </linearGradient>
+    </defs>
+    <path d="M9 11l1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6zM31 12l1.2.4-1.2.4-.4 1.2-.4-1.2-1.2-.4 1.2-.4.4-1.2z" fill="#fef08a" fill-opacity="0.85"/>
+    <path d="M8.2 26.8L10.4 14l6.2 5.4L20 10.6l3.4 8.8 6.2-5.4 2.2 12.8H8.2Z" fill="url(#${uid}-a)"/>
+    <path d="M11.6 25l1.2-7 4.4 3.9L20 14.5l2.8 7.4 4.4-3.9 1.2 7H11.6Z" fill="#fef9c3" fill-opacity="0.35"/>
+    <rect x="9" y="27.4" width="22" height="3.2" rx="1.6" fill="#fde047"/>
+    <circle cx="20" cy="9.6" r="2" fill="#fff"/>
+    <circle cx="9.8" cy="13.2" r="1.7" fill="#fef08a"/>
+    <circle cx="30.2" cy="13.2" r="1.7" fill="#fef08a"/>
+    <path d="M20 20.5l1.6 2.5-1.6 2.5-1.6-2.5 1.6-2.5Z" fill="#fff"/>
+  </svg>`,
+
+  // Архимаг дискуссий — яркая неоновая молния с осколками (как 3-й значок в референсе!)
+  archmage: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="20" y1="6" x2="20" y2="34" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fff"/><stop offset="0.5" stop-color="#f5d0fe"/><stop offset="1" stop-color="#d946ef"/>
+      </linearGradient>
+    </defs>
+    <path d="M10.5 13l3.2 1-1.2 2.4zM29 12.5l-3 .9 1 2.2zM9.8 25l3.1-.8-1-2.2zM29.6 25.5l-2.8-1.4.8-2.2zM20 6.5l1.4 3h-2.8z" fill="#fde68a" fill-opacity="0.88"/>
+    <path d="M26.5 7.5L12.8 21.2h6.8l-5.8 11.6L28.5 18h-7l5-10.5Z" fill="url(#${uid}-a)"/>
+    <path d="M26.5 7.5L12.8 21.2h6.8l-5.8 11.6L28.5 18h-7l5-10.5Z" stroke="#e879f9" stroke-width="1.4" stroke-linejoin="round" stroke-opacity="0.75"/>
+  </svg>`,
+
+  // Хелпер — сияющий щит с золотой каймой и ромбом (как центральный щит в референсе!)
+  helper: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-rim" x1="10" y1="7" x2="30" y2="33" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef08a"/><stop offset="0.55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/>
+      </linearGradient>
+      <linearGradient id="${uid}-core" x1="20" y1="9" x2="20" y2="31" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#c084fc"/><stop offset="0.55" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/>
+      </linearGradient>
+      <linearGradient id="${uid}-gem" x1="16" y1="15" x2="24" y2="25" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef9c3"/><stop offset="1" stop-color="#f59e0b"/>
+      </linearGradient>
+    </defs>
+    <path d="M20 6.5l11.2 4.3v8.4c0 6.7-4.5 12-11.2 14.3C13.3 31.2 8.8 25.9 8.8 19.2v-8.4L20 6.5Z" fill="url(#${uid}-rim)"/>
+    <path d="M20 9.4l8.4 3.2v6.5c0 5.1-3.4 9.1-8.4 10.9-5-1.8-8.4-5.8-8.4-10.9v-6.5L20 9.4Z" fill="url(#${uid}-core)"/>
+    <path d="M20 13.8l2 4.2 4.2 2-4.2 2-2 4.2-2-4.2-4.2-2 4.2-2 2-4.2Z" fill="url(#${uid}-gem)"/>
+  </svg>`,
+
+  // Оракул железа — золотые лучи / солнечный чип на бордово-пурпурном ядре
+  hardware_oracle: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef9c3"/><stop offset="0.55" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/>
+      </linearGradient>
+    </defs>
+    <path d="M20 7.2v4.6M20 28.2v4.6M7.2 20h4.6M28.2 20h4.6M11 11l3.2 3.2M25.8 25.8L29 29M29 11l-3.2 3.2M14.2 25.8L11 29" stroke="url(#${uid}-a)" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="12.8" y="12.8" width="14.4" height="14.4" rx="3.8" fill="url(#${uid}-a)"/>
+    <rect x="16.2" y="16.2" width="7.6" height="7.6" rx="2" fill="#451a03"/>
+    <circle cx="20" cy="20" r="2.1" fill="#fef08a"/>
+  </svg>`,
+
+  // 10 лет на Клубе — ветеранский золотой медальон со щитом и цифрой 10
+  ten: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="20" y1="7" x2="20" y2="33" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef9c3"/><stop offset="0.5" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/>
+      </linearGradient>
+    </defs>
+    <path d="M20 6.8l10.6 4.2v7.8c0 6.5-4.3 11.7-10.6 13.8C13.7 30.5 9.4 25.3 9.4 18.8V11L20 6.8Z" fill="url(#${uid}-a)" fill-opacity="0.28" stroke="url(#${uid}-a)" stroke-width="2.2"/>
+    <path d="M20 9.6l1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.4 1.1-2.2Z" fill="#fef08a"/>
+    <text x="20" y="26.4" text-anchor="middle" fill="#fef9c3" font-family="PT Sans, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.6">10</text>
+  </svg>`,
+
+  // Сумеречный воин — энергетический полумесяц / вихрь (как правый нижний в референсе!)
+  twilight: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="10" y1="8" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef08a"/><stop offset="0.45" stop-color="#c084fc"/><stop offset="1" stop-color="#38bdf8"/>
+      </linearGradient>
+    </defs>
+    <path d="M29.8 25.6A11.5 11.5 0 1 1 20.4 8.2a13.5 13.5 0 0 0 9.4 17.4Z" fill="url(#${uid}-a)"/>
+    <circle cx="20.4" cy="20" r="8.2" stroke="#e9d5ff" stroke-width="1.4" stroke-opacity="0.45" stroke-dasharray="10 6"/>
+    <path d="M26.5 10l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2 1.2-3Z" fill="#fff"/>
+  </svg>`,
+
+  // Мастер на все руки — ледяная S-молния / вихрь (как левый нижний в референсе!)
+  jack_of_all: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="10" y1="7" x2="30" y2="33" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#e0f2fe"/><stop offset="0.5" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/>
+      </linearGradient>
+    </defs>
+    <path d="M24.2 7.5c-5.8.6-9.8 4.4-9.8 8.3 0 3.7 3.8 5.2 7.4 6.2 2.4.7 3.7 1.8 3.1 3.7-.7 2.2-3.4 4.2-8.4 4.7 6.8.5 12-3 12-7.8 0-4-3.7-5.6-7.3-6.6-2.5-.7-3.7-1.6-3.2-3.5.6-2 2.8-3.8 6.2-5Z" fill="url(#${uid}-a)"/>
+    <path d="M10.5 14l2.2-1.2-.8 2.4zM29.8 26.8l-2.3 1.1.9-2.3zM28 11l1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5z" fill="#cffafe" fill-opacity="0.88"/>
+  </svg>`,
+
+  // Первый контакт — светящийся бабл приветствия и искра сигнала
+  first_contact: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="8" y1="9" x2="32" y2="31" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#bae6fd"/><stop offset="0.55" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/>
+      </linearGradient>
+    </defs>
+    <path d="M10 13.5C10 11 12 9 14.5 9h11C28 9 30 11 30 13.5v8.2c0 2.5-2 4.5-4.5 4.5H17l-5.2 4.1c-.7.6-1.8.1-1.8-.8V13.5Z" fill="url(#${uid}-a)"/>
+    <circle cx="15.5" cy="17.6" r="1.8" fill="#fff"/>
+    <circle cx="20" cy="17.6" r="1.8" fill="#fef08a"/>
+    <circle cx="24.5" cy="17.6" r="1.8" fill="#fff"/>
+    <path d="M29.5 7.5l1.2 2.4 2.4 1.2-2.4 1.2-1.2 2.4-1.2-2.4-2.4-1.2 2.4-1.2 1.2-2.4Z" fill="#fef08a"/>
+  </svg>`,
+
+  // Первая сборка — стилизованный системный блок / куб сборки с неоновым окном
+  first_build: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="10" y1="7" x2="30" y2="33" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#93c5fd"/><stop offset="0.55" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/>
+      </linearGradient>
+    </defs>
+    <rect x="10.5" y="7.8" width="19" height="24.4" rx="3.8" fill="url(#${uid}-a)"/>
+    <rect x="13.5" y="11" width="13" height="12.5" rx="2.2" fill="#0f172a"/>
+    <path d="M16.4 17.2l2.3 2.4 4.9-5" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="20" cy="27.4" r="2.1" fill="#fde047"/>
+  </svg>`,
+
+  // Разгон пошёл — спидометр / тахометр с огненной стрелкой
+  overclock: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="7" y1="24" x2="33" y2="12" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#34d399"/><stop offset="0.5" stop-color="#fde047"/><stop offset="1" stop-color="#ef4444"/>
+      </linearGradient>
+    </defs>
+    <path d="M9.2 26.2a11.8 11.8 0 1 1 21.6 0" stroke="url(#${uid}-a)" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M20 22.8l7.2-8.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="20" cy="23.2" r="3" fill="#fde047" stroke="#7c2d12" stroke-width="1"/>
+    <path d="M14 28.5h12" stroke="#fed7aa" stroke-width="2" stroke-linecap="round" stroke-opacity="0.7"/>
+  </svg>`,
+
+  // Искра в треде — яркая вспышка диалога
+  thread_spark: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="9" y1="7" x2="31" y2="33" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#fb923c"/><stop offset="1" stop-color="#f43f5e"/>
+      </linearGradient>
+    </defs>
+    <path d="M20 6.5l3.2 8.2 8.3 3.3-8.3 3.3L20 29.5l-3.2-8.2L8.5 18l8.3-3.3L20 6.5Z" fill="url(#${uid}-a)"/>
+    <path d="M20 12.2l1.4 3.8 3.8 1.5-3.8 1.5L20 22.8l-1.4-3.8-3.8-1.5 3.8-1.5L20 12.2Z" fill="#fff"/>
+    <circle cx="28.5" cy="9.5" r="1.5" fill="#fef08a"/>
+    <circle cx="10.8" cy="27.5" r="1.3" fill="#fda4af"/>
+  </svg>`,
+
+  // Душа треда — сияющее сердце с аурой
+  thread_soul: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="8" y1="10" x2="32" y2="31" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fda4af"/><stop offset="0.48" stop-color="#ec4899"/><stop offset="1" stop-color="#9333ea"/>
+      </linearGradient>
+    </defs>
+    <path d="M20 31.2S8.2 23.9 8.2 15.8A6.3 6.3 0 0 1 20 12.9a6.3 6.3 0 0 1 11.8 2.9c0 8.1-11.8 15.4-11.8 15.4Z" fill="url(#${uid}-a)"/>
+    <path d="M13.6 13.8a3.2 3.2 0 0 1 3.6-1.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-opacity="0.78"/>
+    <path d="M29.2 9l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1 1-2.2Z" fill="#fef08a"/>
+  </svg>`,
+
+  // Скорая техпомощь — светящийся крест помощи в ромбе/щитке
+  first_aid: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="9" y1="9" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#a7f3d0"/><stop offset="0.52" stop-color="#10b981"/><stop offset="1" stop-color="#047857"/>
+      </linearGradient>
+    </defs>
+    <circle cx="20" cy="20" r="11.5" fill="url(#${uid}-a)"/>
+    <path d="M17.2 12.2h5.6v5h5v5.6h-5v5h-5.6v-5h-5v-5.6h5v-5Z" fill="#fff"/>
+    <path d="M29.5 8.5l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z" fill="#fef08a"/>
+  </svg>`,
+
+  // Свой в доску — праздничная медаль-звезда со свечением
+  club_year: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="9" y1="7" x2="31" y2="32" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/>
+      </linearGradient>
+    </defs>
+    <path d="M20 7.2l3.8 7.8 8.6 1.2-6.2 6 1.5 8.6L20 26.8l-7.7 4 1.5-8.6-6.2-6 8.6-1.2L20 7.2Z" fill="url(#${uid}-a)"/>
+    <path d="M20 12.4l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6 1.9-3.9Z" fill="#fff" fill-opacity="0.55"/>
+  </svg>`,
+
+  // Хранитель лора — сияющая раскрытая книга с магической искрой
+  lore_keeper: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="7" y1="14" x2="33" y2="30" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#ddd6fe"/><stop offset="0.55" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/>
+      </linearGradient>
+    </defs>
+    <path d="M20 14.5c-3-2.4-7.5-2.8-11.2-1.8v14.8c3.7-1 8.2-.6 11.2 1.8 3-2.4 7.5-2.8 11.2-1.8V12.7c-3.7-1-8.2-.6-11.2 1.8Z" fill="url(#${uid}-a)"/>
+    <path d="M20 14.5v14.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M20 6.5l1.4 3 3 1.4-3 1.4L20 15.3l-1.4-3-3-1.4 3-1.4L20 6.5Z" fill="#fde047"/>
+  </svg>`,
+
+  // Без перезагрузки — неоновый знак бесконечности / цикл аптайма
+  no_reboot: uid => `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}-a" x1="6" y1="14" x2="34" y2="26" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#5eead4"/><stop offset="0.5" stop-color="#34d399"/><stop offset="1" stop-color="#38bdf8"/>
+      </linearGradient>
+    </defs>
+    <path d="M13.5 14.5c-3 0-5.5 2.4-5.5 5.5s2.5 5.5 5.5 5.5c4.2 0 8.8-11 13-11 3 0 5.5 2.4 5.5 5.5s-2.5 5.5-5.5 5.5c-4.2 0-8.8-11-13-11Z" stroke="url(#${uid}-a)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="13.5" cy="20" r="1.4" fill="#fef08a"/>
+    <circle cx="26.5" cy="20" r="1.4" fill="#fff"/>
+  </svg>`
+};
+
+let nickBadgeUidCounter = 0;
+function renderNickBadgeIcon(awardOrId, extraClass = '') {
+  const id = typeof awardOrId === 'string' ? awardOrId : awardOrId?.id;
+  const builder = NICK_BADGE_ICONS[id];
+  if (!builder) return '';
+  nickBadgeUidCounter += 1;
+  return `<span class="nb-icon nb-${id}${extraClass ? ` ${extraClass}` : ''}" aria-hidden="true"><span class="nb-core">${builder(`nbg${nickBadgeUidCounter}`)}</span></span>`;
+}
+
 function canUploadCustomCover() {
   return Boolean(AUTHOR_AWARDS.find(a => a.id === 'overclock' && a.earned));
 }
@@ -2249,6 +2863,8 @@ const AUTHOR_TAGS = ['Все', 'Обзоры техники', 'Игры и на�
 
 const authorState = {
   mode: 'visitor',
+  name: 'Isaac Clarke',
+  avatar: 'assets/avatar-overlay.png',
   ring: AUTHOR_RING_COLORS[0],
   cover: 'assets/cover.png',
   badgeId: null,
@@ -2257,6 +2873,13 @@ const authorState = {
   sort: 'По популярности',
   bio: 'Автор проекта Tehprosto.Ru. Несколько лет работал в отделе рекламаций крупного ритейлера, подробно изучил особенности современной электроники.'
 };
+
+function renderLockedIconSvg(size, isSecret) {
+  if (isSecret) {
+    return `<span class="locked-q-mark" aria-hidden="true">?</span>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+}
 
 function renderAuthorMiniAvatar(size, ring, src) {
   const ringWidth = Math.max(2, Math.round(size * 0.065));
@@ -2276,13 +2899,32 @@ function renderAuthorPage() {
   });
 
   document.getElementById('authorCoverImg').src = authorState.cover;
+  const authorNameEl = document.querySelector('#viewAuthor .author-name');
+  if (authorNameEl) authorNameEl.textContent = authorState.name || 'Isaac Clarke';
+  const authorAvatarImg = document.querySelector('#authorAvatarWrap .avatar-photo');
+  if (authorAvatarImg) {
+    authorAvatarImg.src = authorState.avatar;
+    authorAvatarImg.alt = authorState.name || 'Isaac Clarke';
+  }
   document.getElementById('authorAvatarWrap').style.setProperty('--ring', authorState.ring);
   document.getElementById('authorBio').textContent = authorState.bio;
+
+  const { current: authorStatus } = getCurrentAuthorStatus();
+  const currentSector = getCurrentSector();
+  const { myRank } = getSortedSectorLeaderboard();
+  const karmaLabelEl = document.getElementById('authorKarmaLabel');
+  if (karmaLabelEl) {
+    karmaLabelEl.textContent = `${formatSpacedNumber(authorProgression.karma)} · ${authorStatus.title}`;
+  }
+  const sectorLabelEl = document.getElementById('authorSectorLabel');
+  if (sectorLabelEl) {
+    sectorLabelEl.textContent = `${currentSector.shortName} · #${myRank}`;
+  }
 
   const badge = AUTHOR_AWARDS.find(a => a.earned && hasNickBadgePerk(a) && a.id === authorState.badgeId);
   document.getElementById('authorNickBadgeSlot').innerHTML = badge
     ? `<button type="button" class="nick-badge" data-open-award="${badge.id}" aria-label="${badge.title}">
-         <img src="${badge.image}" alt="" />
+         ${renderNickBadgeIcon(badge.id, 'is-profile')}
          <span class="tip">${badge.title}. ${badge.description}</span>
        </button>`
     : '';
@@ -2293,67 +2935,28 @@ function renderAuthorPage() {
        <button type="button" class="primary-btn" id="authorFollowBtn">Подписаться</button>`;
 
   const earnedList = AUTHOR_AWARDS.filter(a => a.earned);
-  const lockedList = AUTHOR_AWARDS.filter(a => !a.earned);
   const rarityRank = { legendary: 4, epic: 3, rare: 2, common: 1 };
   const sortedEarned = [...earnedList].sort((a, b) => (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0));
-  const visibleAwards = isAuthor
-    ? [...sortedEarned.slice(0, 4), ...lockedList.slice(0, 1)]
-    : sortedEarned.slice(0, 5);
+  const visibleAwards = sortedEarned.slice(0, 3);
 
   const countEl = document.getElementById('authorAwardsCount');
   if (countEl) {
-    countEl.textContent = isAuthor
-      ? `${earnedList.length}/${AUTHOR_AWARDS.length}`
-      : String(earnedList.length);
+    countEl.textContent = String(earnedList.length);
   }
 
-  const fallbackTheme = {
-    glow: [148, 163, 184],
-    accent: '#cbd5e1',
-    frameBg: 'linear-gradient(148deg, #8A9BB5 2.67%, #EEF3FA 51.34%, #647EA8 98.17%)',
-    miniRibbonBg: 'linear-gradient(90deg, #94A3B8 0.86%, #DCE4EE 60%)',
-    chipBg: 'rgba(148, 163, 184, 0.22)',
-    svgFilter: 'saturate(0.18) brightness(1.05)'
-  };
+  document.getElementById('authorAwardsGrid').innerHTML = visibleAwards.map(a => {
+    const medallionHtml = NICK_BADGE_ICONS[a.id]
+      ? renderNickBadgeIcon(a.id, 'is-shelf')
+      : `<span class="nb-icon is-shelf nb-rarity-${a.rarity || 'common'}" aria-hidden="true">
+           <span class="nb-core nb-core-img">
+             <img src="${a.image}" alt="" />
+           </span>
+         </span>`;
 
-  document.getElementById('authorAwardsGrid').innerHTML = visibleAwards.map((a, idx) => {
-    const isHiddenSecret = Boolean(a.secret && !a.earned);
-    const title = isHiddenSecret ? 'Секретная' : a.title;
-    const displayRarity = isHiddenSecret ? 'СЕКРЕТНАЯ' : a.rarityLabel;
-    const theme = window.AwardCardFX ? window.AwardCardFX.getTheme(a) : fallbackTheme;
-    const cardVars = [
-      `--card-mini-ribbon-bg:${theme.miniRibbonBg || fallbackTheme.miniRibbonBg}`,
-      `--card-glow-rgb:${(theme.glow || fallbackTheme.glow).join(',')}`,
-      `--card-accent:${theme.accent || fallbackTheme.accent}`,
-      `--card-svg-filter:${theme.svgFilter || 'none'}`,
-      `--card-z:${visibleAwards.length - idx}`
-    ].join(';');
-
-    let artHtml;
-    if (a.earned && a.image) {
-      const modeClass = a.isFullBleedArt ? 'is-full-bleed' : 'is-standard';
-      artHtml = `<span class="award-deck-art ${modeClass}"><img src="${a.image}" alt="" /></span>`;
-    } else {
-      artHtml = `
-        <span class="award-deck-art is-locked">
-          ${a.image && !isHiddenSecret ? `<img class="is-locked-art" src="${a.image}" alt="" />` : ''}
-          <span class="award-deck-lock">${isHiddenSecret ? '?' : '🔒'}</span>
-        </span>`;
-    }
-
-    return `<button type="button" class="award-deck-card${a.earned ? '' : ' is-locked'}" data-open-award="${a.id}" data-rarity="${a.earned ? a.rarity : 'locked'}" style="${cardVars}" title="${title}">
-      ${artHtml}
-      <span class="award-deck-glow" aria-hidden="true">
-        <span class="award-deck-glow-inner">
-          <img src="assets/card/mini-glow-ellipse.svg" alt="" />
-        </span>
-      </span>
-      <span class="award-deck-body">
-        <span class="award-deck-ribbon">${displayRarity}</span>
-        <span class="award-deck-foot">
-          <span class="award-deck-title">${title}</span>
-        </span>
-      </span>
+    return `<button type="button" class="award-shelf-item" data-open-award="${a.id}" data-rarity="${a.rarity || 'common'}" title="${escapeHtml(`${a.title}. ${a.description || ''}`)}">
+      ${medallionHtml}
+      <span class="award-shelf-title">${escapeHtml(a.title)}</span>
+      <span class="award-shelf-rarity is-${a.rarity || 'common'}">${escapeHtml(a.rarityLabel)}</span>
     </button>`;
   }).join('');
 
@@ -2544,14 +3147,16 @@ function openBestiaryAwardCard(awardId, options = {}) {
   const chipsTrayHtml = `<div class="card-chips-tray">${rewardChips.join('')}${progressTrayHtml}</div>`;
 
   let artLayerHtml;
-  if (award.earned && award.image) {
+  if (award.earned && award.id !== 'twilight' && NICK_BADGE_ICONS[award.id]) {
+    artLayerHtml = `<div class="card-art-layer is-medallion">${renderNickBadgeIcon(award.id, 'is-card-hero')}</div>`;
+  } else if (award.earned && award.image) {
     const modeClass = award.isFullBleedArt ? 'is-full-bleed' : 'is-standard';
     artLayerHtml = `<div class="card-art-layer ${modeClass}"><img src="${award.image}" alt="${displayTitle}" /></div>`;
   } else {
     artLayerHtml = `
       <div class="card-art-layer is-locked">
         ${award.image && !isHiddenSecret ? `<img class="award-art-full is-locked-art" src="${award.image}" alt="" />` : ''}
-        <span class="pixel-locked-glyph">${isHiddenSecret ? '?' : '🔒'}</span>
+        <span class="pixel-locked-glyph">${renderLockedIconSvg(34, isHiddenSecret)}</span>
       </div>`;
   }
 
@@ -2797,7 +3402,7 @@ function openAllAwardsModal() {
   const isAuthor = authorState.mode === 'author';
   const earnedCount = AUTHOR_AWARDS.filter(a => a.earned).length;
   el.modalBackdrop.hidden = false;
-  el.modalDialog.className = 'modal';
+  el.modalDialog.className = 'modal awards-collection-modal';
   el.modalDefaultHead.hidden = false;
   el.modalTitle.textContent = isAuthor ? 'Мои награды' : 'Коллекция наград Isaac Clarke';
   el.modalSubtitle.textContent = `Открыто ${earnedCount} из ${AUTHOR_AWARDS.length} карточек — нажмите на любую для просмотра`;
@@ -2826,8 +3431,10 @@ function openAllAwardsModal() {
           return a.earned
             ? `<button type="button" class="collection-card" data-rarity="${a.rarity}" data-open-award="${a.id}">
                  <div class="collection-card-inner">
-                   <div class="collection-card-scene">
-                     <img src="${a.image}" alt="${title}" />
+                   <div class="collection-card-scene${a.id !== 'twilight' && NICK_BADGE_ICONS[a.id] ? ' is-medallion' : ''}">
+                     ${a.id !== 'twilight' && NICK_BADGE_ICONS[a.id]
+                       ? renderNickBadgeIcon(a.id, 'is-collection')
+                       : `<img src="${a.image}" alt="${title}" />`}
                      <span class="collection-rarity-pill">${a.rarityLabel}</span>
                    </div>
                    <div class="collection-card-banner">
@@ -2848,12 +3455,11 @@ function openAllAwardsModal() {
             : `<button type="button" class="collection-card is-locked" data-rarity="locked" data-open-award="${a.id}">
                  <div class="collection-card-inner">
                    <div class="collection-card-scene">
-                     <span class="collection-locked-q">${isHiddenSecret ? '?' : '🔒'}</span>
+                     <span class="collection-locked-q">${renderLockedIconSvg(26, isHiddenSecret)}</span>
                      <span class="collection-rarity-pill">${isHiddenSecret ? 'СЕКРЕТНАЯ' : a.rarityLabel}</span>
                    </div>
                    <div class="collection-card-banner">
                      <strong>${title}</strong>
-                     <span class="collection-card-holders">${isHiddenSecret ? 'Пасхалка' : `Есть у ${a.holdersPct}`}</span>
                    </div>
                    <div class="collection-card-foot">
                      <span class="collection-card-desc">${desc}</span>
@@ -2889,91 +3495,326 @@ function openAllAwardsModal() {
 function openAuthorEditModal() {
   closeModal();
   el.modalBackdrop.hidden = false;
-  el.modalDialog.className = 'modal';
-  el.modalDefaultHead.hidden = false;
-  el.modalTitle.textContent = 'Редактирование профиля';
-  el.modalSubtitle.textContent = 'Цвет обводки, фон и значок у ника. Награды открывают новые стили.';
+  el.modalDialog.className = 'modal profile-edit-modal';
+  el.modalDefaultHead.hidden = true;
 
+  const DEFAULT_NAME = 'Isaac Clarke';
+  const DEFAULT_AVATAR = 'assets/avatar-overlay.png';
+  const DEFAULT_COVER = 'assets/cover.png';
+  const NAME_MAX = 32;
+  const BIO_MAX = 220;
+
+  let draftName = authorState.name || DEFAULT_NAME;
+  let draftAvatar = authorState.avatar || DEFAULT_AVATAR;
   let draftRing = authorState.ring;
-  let draftCover = authorState.cover;
+  let draftCover = authorState.cover || DEFAULT_COVER;
   let draftBadge = authorState.badgeId;
+  let draftBio = authorState.bio || '';
+
   const badgeAwards = AUTHOR_AWARDS.filter(a => a.earned && hasNickBadgePerk(a));
   const coverAllowed = canUploadCustomCover();
 
+  const lockIconSvg = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>`;
+  const cameraIconSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+  const uploadIconSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
+  const checkIconSvg = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`;
+  const noneBadgeSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="5.7" y1="5.7" x2="18.3" y2="18.3"/></svg>`;
+
+  function isDirty() {
+    return (
+      draftName.trim() !== (authorState.name || DEFAULT_NAME) ||
+      draftAvatar !== (authorState.avatar || DEFAULT_AVATAR) ||
+      draftRing !== authorState.ring ||
+      draftCover !== (authorState.cover || DEFAULT_COVER) ||
+      draftBadge !== authorState.badgeId ||
+      draftBio !== (authorState.bio || '')
+    );
+  }
+
+  function updateFooterStatus() {
+    const statusEl = document.getElementById('peDirtyStatus');
+    if (!statusEl) return;
+    if (isDirty()) {
+      statusEl.innerHTML = `<span class="pe-dirty-dot"></span>Есть несохранённые изменения`;
+      statusEl.classList.add('is-dirty');
+    } else {
+      statusEl.textContent = 'Изменения сразу видны в превью';
+      statusEl.classList.remove('is-dirty');
+    }
+  }
+
+  function getRingUnlockInfo(ringItem) {
+    if (!ringItem.unlockBy) return { unlocked: true, reason: 'Доступно всем' };
+    const reqAward = AUTHOR_AWARDS.find(a => a.id === ringItem.unlockBy);
+    const unlocked = isRingUnlocked(ringItem);
+    if (unlocked) {
+      return {
+        unlocked: true,
+        reason: reqAward && !reqAward.secret ? `Открыто за «${reqAward.title}»` : 'Открыто'
+      };
+    }
+    const awardTitle = reqAward && !reqAward.secret ? `«${reqAward.title}»` : 'секретную награду';
+    const descPart = reqAward && !reqAward.secret && reqAward.description ? ` — ${reqAward.description}` : '';
+    return {
+      unlocked: false,
+      reason: `Откроется за награду ${awardTitle}${descPart}`
+    };
+  }
+
   function renderEditBody() {
+    const prevBody = el.modalBody.querySelector('.pe-body');
+    const prevScrollTop = prevBody ? prevBody.scrollTop : 0;
+
     const selBadge = badgeAwards.find(a => a.id === draftBadge) || null;
+    const isCustomCover = draftCover !== DEFAULT_COVER;
+    const isCustomAvatar = draftAvatar !== DEFAULT_AVATAR;
+    const currentRingItem = AUTHOR_RING_PALETTE.find(r => r.value === draftRing);
+
     el.modalBody.innerHTML = `
-      <div class="edit-grid">
-        <div class="preview-col">
-          <p class="preview-label">В комментариях</p>
-          <div class="preview-card comment">
-            ${renderAuthorMiniAvatar(44, draftRing, 'assets/avatar-overlay.png')}
-            <div>
-              <div class="who">
-                Isaac Clarke
-                ${selBadge ? `<img src="${selBadge.image}" alt="" />` : ''}
+      <div class="pe-head">
+        <div>
+          <h3>Редактирование профиля</h3>
+          <p>Мини-превью сверху обновляется сразу при изменениях</p>
+        </div>
+        <button type="button" class="close" id="peCloseBtn" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="pe-preview-wrap">
+        <div class="pe-preview-grid">
+          <div class="pe-preview-hero">
+            <img class="pe-preview-cover" src="${draftCover}" alt="" />
+            <div class="pe-preview-dim"></div>
+            <div class="pe-preview-card">
+              <div class="pe-preview-hero-top">
+                <label class="pe-preview-avatar-btn" title="Сменить аватарку">
+                  ${renderAuthorMiniAvatar(44, draftRing, draftAvatar)}
+                  <span class="pe-preview-avatar-overlay">${cameraIconSvg}</span>
+                  <input type="file" accept="image/*" id="authorAvatarFileInputHero" hidden />
+                </label>
+                <div class="pe-preview-name-row">
+                  <strong data-pe-live-name>${escapeHtml(draftName.trim() || DEFAULT_NAME)}</strong>
+                  ${selBadge ? `<span class="pe-preview-badge" title="${escapeHtml(selBadge.title)}">${renderNickBadgeIcon(selBadge.id, 'is-xs')}</span>` : ''}
+                </div>
               </div>
-              <p>Отличный разбор по Nova Lake — кеш правда выглядит вкусно.</p>
+              <div class="pe-skel-block" aria-hidden="true">
+                <span class="pe-skel" style="width:94%"></span>
+                <span class="pe-skel" style="width:68%"></span>
+              </div>
             </div>
           </div>
-          <p class="preview-label">У статьи</p>
-          <div class="preview-card byline">
-            ${renderAuthorMiniAvatar(36, draftRing, 'assets/avatar-overlay.png')}
-            <div>
-              <div class="who">
-                Isaac Clarke
-                ${selBadge ? `<img src="${selBadge.image}" alt="" />` : ''}
+
+          <div class="pe-mini-tile">
+            <span class="pe-mini-tile-label">В комментариях</span>
+            <div class="pe-mini-comment">
+              ${renderAuthorMiniAvatar(32, draftRing, draftAvatar)}
+              <div class="pe-mini-tile-body">
+                <div class="pe-preview-name-row is-sm">
+                  <strong data-pe-live-name>${escapeHtml(draftName.trim() || DEFAULT_NAME)}</strong>
+                  ${selBadge ? `<span class="pe-preview-badge is-sm" title="${escapeHtml(selBadge.title)}">${renderNickBadgeIcon(selBadge.id, 'is-xxs')}</span>` : ''}
+                </div>
+                <span class="pe-skel" style="width:92%"></span>
+                <span class="pe-skel" style="width:62%"></span>
               </div>
-              <span>автор · только что</span>
             </div>
           </div>
-          <div class="preview-card" style="padding:0;overflow:hidden;height:92px;position:relative;">
-            <img src="${draftCover}" alt="" style="width:100%;height:100%;object-fit:cover;" />
-            <span style="position:absolute;left:12px;bottom:10px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,0.7);">Фон профиля</span>
+
+          <div class="pe-mini-tile">
+            <span class="pe-mini-tile-label">У статьи</span>
+            <div class="pe-mini-byline">
+              ${renderAuthorMiniAvatar(32, draftRing, draftAvatar)}
+              <div class="pe-mini-tile-body">
+                <div class="pe-preview-name-row is-sm">
+                  <strong data-pe-live-name>${escapeHtml(draftName.trim() || DEFAULT_NAME)}</strong>
+                  ${selBadge ? `<span class="pe-preview-badge is-sm" title="${escapeHtml(selBadge.title)}">${renderNickBadgeIcon(selBadge.id, 'is-xxs')}</span>` : ''}
+                </div>
+                <span class="pe-mini-meta">автор · 2 мин назад</span>
+              </div>
+            </div>
+            <div class="pe-skel-block is-article" aria-hidden="true">
+              <span class="pe-skel is-title" style="width:88%"></span>
+              <span class="pe-skel" style="width:54%"></span>
+            </div>
           </div>
         </div>
-        <div>
-          <div class="field">
-            <h4>Цвет обводки</h4>
-            <div class="colors">
-              ${AUTHOR_RING_PALETTE.map(r => {
-                const unlocked = isRingUnlocked(r);
-                const reqAward = r.unlockBy ? AUTHOR_AWARDS.find(a => a.id === r.unlockBy) : null;
-                const tip = unlocked
-                  ? r.label
-                  : `${r.label} — откроется за «${reqAward && !reqAward.secret ? reqAward.title : 'секретную награду'}»`;
-                return `<button type="button" class="swatch${r.value === draftRing ? ' on' : ''}${unlocked ? '' : ' is-locked'}" style="background:${r.value}" data-pick-ring="${unlocked ? r.value : ''}" data-locked-tip="${unlocked ? '' : tip}" title="${tip}" aria-label="${tip}">${unlocked ? '' : '<span class="swatch-lock">🔒</span>'}</button>`;
-              }).join('')}
+      </div>
+
+      <div class="pe-body">
+        <div class="pe-media-grid">
+          <section class="pe-card">
+            <div class="pe-group-head">
+              <h4>Фон профиля</h4>
             </div>
-          </div>
-          <div class="field">
-            <h4>Фон профиля</h4>
-            <div class="file-row">
+            <div class="pe-cover-preview">
+              <img src="${draftCover}" alt="Фон профиля" />
+            </div>
+            <div class="pe-card-actions">
               ${coverAllowed
-                ? `<label class="file-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
-                     Загрузить изображение
+                ? `<label class="secondary-btn pe-upload-btn">
+                     ${uploadIconSvg}
+                     <span>Загрузить фон</span>
                      <input type="file" accept="image/*" id="authorCoverFileInput" hidden />
                    </label>`
-                : `<button type="button" class="file-btn is-locked" disabled title="Откроется за награду «Разгон пошёл»">🔒 Свой фон (7 дней подряд)</button>`}
-              <button type="button" class="text-btn" id="authorResetCoverBtn">Вернуть исходный</button>
+                : `<span class="pe-lock-pill">${lockIconSvg}<span>За награду «Разгон пошёл»</span></span>`}
+              ${isCustomCover ? `<button type="button" class="text-btn pe-reset-btn" id="authorResetCoverBtn">Сбросить</button>` : ''}
+            </div>
+          </section>
+
+          <section class="pe-card">
+            <div class="pe-group-head">
+              <h4>Аватарка</h4>
+            </div>
+            <div class="pe-avatar-box">
+              ${renderAuthorMiniAvatar(68, draftRing, draftAvatar)}
+              <div class="pe-avatar-box-info">
+                <span class="pe-avatar-box-title">JPG, PNG или WebP</span>
+                <span class="pe-avatar-box-sub">Можно кликнуть и на аватар в превью сверху</span>
+              </div>
+            </div>
+            <div class="pe-card-actions">
+              <label class="secondary-btn pe-upload-btn">
+                ${uploadIconSvg}
+                <span>Загрузить фото</span>
+                <input type="file" accept="image/*" id="authorAvatarFileInputCard" hidden />
+              </label>
+              ${isCustomAvatar ? `<button type="button" class="text-btn pe-reset-btn" id="authorResetAvatarBtn">Сбросить</button>` : ''}
+            </div>
+          </section>
+        </div>
+
+        <section class="pe-card">
+          <div class="pe-text-fields">
+            <div class="pe-field">
+              <div class="pe-group-head">
+                <label for="authorNameInput">Ник</label>
+                <span class="pe-char-count" id="authorNameCount">${draftName.length}/${NAME_MAX}</span>
+              </div>
+              <input id="authorNameInput" type="text" class="pe-input" maxlength="${NAME_MAX}" value="${escapeHtml(draftName)}" placeholder="Введите никнейм" />
+            </div>
+            <div class="pe-field">
+              <div class="pe-group-head">
+                <label for="authorBioInput">Об авторе</label>
+                <span class="pe-char-count" id="authorBioCount">${draftBio.length}/${BIO_MAX}</span>
+              </div>
+              <textarea id="authorBioInput" class="pe-bio-input" maxlength="${BIO_MAX}" rows="3" placeholder="Расскажите о себе, своих темах и интересах в DNS Клубе...">${escapeHtml(draftBio)}</textarea>
             </div>
           </div>
-          <div class="field">
-            <h4>Значок у ника</h4>
-            <div class="picker">
-              <button type="button" class="picker-item none${draftBadge == null ? ' on' : ''}" data-pick-badge="">Без значка</button>
-              ${badgeAwards.map(a => `
-                <button type="button" class="picker-item${draftBadge === a.id ? ' on' : ''}" data-pick-badge="${a.id}">
-                  <img src="${a.image}" alt="" />
-                  <span>${a.title}</span>
+        </section>
+
+        <section class="pe-card">
+          <div class="pe-group-head">
+            <h4>Цвет обводки</h4>
+            <span class="pe-group-hint">${currentRingItem ? escapeHtml(currentRingItem.label) : 'Наведите на замок, чтобы узнать условие'}</span>
+          </div>
+          <div class="pe-swatch-grid">
+            ${AUTHOR_RING_PALETTE.map(r => {
+              const info = getRingUnlockInfo(r);
+              const isSelected = info.unlocked && r.value === draftRing;
+              return `
+                <button type="button"
+                  class="pe-swatch${isSelected ? ' is-selected' : ''}${info.unlocked ? '' : ' is-locked'}"
+                  style="--sw-bg:${r.value}"
+                  data-pick-ring="${info.unlocked ? r.value : ''}"
+                  data-locked-tip="${escapeHtml(`${r.label}: ${info.reason}`)}"
+                  aria-label="${escapeHtml(`${r.label}. ${info.reason}`)}">
+                  <span class="pe-swatch-fill"></span>
+                  ${isSelected ? `<span class="pe-swatch-check">${checkIconSvg}</span>` : ''}
+                  ${!info.unlocked ? `<span class="pe-swatch-lock">${lockIconSvg}</span>` : ''}
+                  <span class="pe-swatch-tip" role="tooltip">
+                    <strong>${escapeHtml(r.label)}</strong>
+                    <span>${escapeHtml(info.reason)}</span>
+                  </span>
                 </button>
-              `).join('')}
-            </div>
+              `;
+            }).join('')}
           </div>
+        </section>
+
+        <section class="pe-card">
+          <div class="pe-group-head">
+            <h4>Значок у ника</h4>
+            <span class="pe-group-hint">${badgeAwards.length} доступно</span>
+          </div>
+          <div class="pe-badge-grid">
+            <button type="button" class="pe-badge-card pe-badge-none${draftBadge == null ? ' is-selected' : ''}" data-pick-badge="">
+              <span class="pe-badge-thumb is-none">${noneBadgeSvg}</span>
+              <span class="pe-badge-title">Без значка</span>
+            </button>
+            ${badgeAwards.map(a => {
+              const isSelected = draftBadge === a.id;
+              return `
+                <button type="button" class="pe-badge-card${isSelected ? ' is-selected' : ''}" data-pick-badge="${a.id}" title="${escapeHtml(`${a.title}. ${a.description || ''}`)}">
+                  <span class="pe-badge-thumb is-icon">
+                    ${renderNickBadgeIcon(a.id, 'is-lg')}
+                  </span>
+                  <span class="pe-badge-title">${escapeHtml(a.title)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      </div>
+
+      <div class="pe-footer">
+        <span class="pe-dirty-status" id="peDirtyStatus"></span>
+        <div class="pe-footer-actions">
+          <button type="button" class="secondary-btn" id="peCancelBtn">Отмена</button>
           <button type="button" class="primary-btn" id="authorSaveEditBtn">Сохранить</button>
         </div>
       </div>
     `;
+
+    const nextBody = el.modalBody.querySelector('.pe-body');
+    if (nextBody && prevScrollTop > 0) {
+      nextBody.scrollTop = prevScrollTop;
+    }
+
+    updateFooterStatus();
+
+    document.getElementById('peCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('peCancelBtn').addEventListener('click', closeModal);
+
+    const handleAvatarChange = e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      draftAvatar = URL.createObjectURL(f);
+      renderEditBody();
+    };
+    const heroAvatarInput = document.getElementById('authorAvatarFileInputHero');
+    if (heroAvatarInput) heroAvatarInput.addEventListener('change', handleAvatarChange);
+    const cardAvatarInput = document.getElementById('authorAvatarFileInputCard');
+    if (cardAvatarInput) cardAvatarInput.addEventListener('change', handleAvatarChange);
+
+    const resetAvatarBtn = document.getElementById('authorResetAvatarBtn');
+    if (resetAvatarBtn) {
+      resetAvatarBtn.addEventListener('click', () => {
+        draftAvatar = DEFAULT_AVATAR;
+        renderEditBody();
+      });
+    }
+
+    const nameInput = document.getElementById('authorNameInput');
+    if (nameInput) {
+      nameInput.addEventListener('input', () => {
+        draftName = nameInput.value;
+        const countEl = document.getElementById('authorNameCount');
+        if (countEl) countEl.textContent = `${draftName.length}/${NAME_MAX}`;
+        const display = draftName.trim() || DEFAULT_NAME;
+        el.modalBody.querySelectorAll('[data-pe-live-name]').forEach(node => {
+          node.textContent = display;
+        });
+        updateFooterStatus();
+      });
+    }
+
+    const bioInput = document.getElementById('authorBioInput');
+    if (bioInput) {
+      bioInput.addEventListener('input', () => {
+        draftBio = bioInput.value;
+        const countEl = document.getElementById('authorBioCount');
+        if (countEl) countEl.textContent = `${draftBio.length}/${BIO_MAX}`;
+        updateFooterStatus();
+      });
+    }
 
     el.modalBody.querySelectorAll('[data-pick-ring]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2985,9 +3826,14 @@ function openAuthorEditModal() {
         renderEditBody();
       });
     });
+
     el.modalBody.querySelectorAll('[data-pick-badge]').forEach(btn => {
-      btn.addEventListener('click', () => { draftBadge = btn.dataset.pickBadge || null; renderEditBody(); });
+      btn.addEventListener('click', () => {
+        draftBadge = btn.dataset.pickBadge || null;
+        renderEditBody();
+      });
     });
+
     const coverInput = document.getElementById('authorCoverFileInput');
     if (coverInput) {
       coverInput.addEventListener('change', e => {
@@ -2997,14 +3843,23 @@ function openAuthorEditModal() {
         renderEditBody();
       });
     }
-    document.getElementById('authorResetCoverBtn').addEventListener('click', () => {
-      draftCover = 'assets/cover.png';
-      renderEditBody();
-    });
+
+    const resetCoverBtn = document.getElementById('authorResetCoverBtn');
+    if (resetCoverBtn) {
+      resetCoverBtn.addEventListener('click', () => {
+        draftCover = DEFAULT_COVER;
+        renderEditBody();
+      });
+    }
+
     document.getElementById('authorSaveEditBtn').addEventListener('click', () => {
+      const nextName = draftName.trim() || DEFAULT_NAME;
+      authorState.name = nextName;
+      authorState.avatar = draftAvatar;
       authorState.ring = draftRing;
       authorState.cover = draftCover;
       authorState.badgeId = draftBadge;
+      authorState.bio = draftBio.trim();
       closeModal();
       renderAuthorPage();
       showToast('Профиль обновлён');
@@ -3190,6 +4045,8 @@ document.getElementById('showMembersTabBtn').addEventListener('click', () => {
 
 document.getElementById('headerAvatarBtn').addEventListener('click', () => setView('author'));
 document.getElementById('authorBackBtn').addEventListener('click', () => setView('catalog'));
+document.getElementById('authorKarmaBtn').addEventListener('click', openAuthorStatusModal);
+document.getElementById('authorSectorBtn').addEventListener('click', openSectorLeaderboardModal);
 document.getElementById('authorAllAwardsBtn').addEventListener('click', openAllAwardsModal);
 const authorAwardsDeckEl = document.getElementById('authorAwardsGrid');
 if (authorAwardsDeckEl) {
@@ -3328,11 +4185,31 @@ const NOTIFICATIONS_SEED = [
     group: 'today',
     time: '12 мин назад',
     read: false,
-    title: 'Статья набрала 48 лайков',
-    countPill: '48',
+    actors: [
+      { name: 'Мастер Йода', initials: 'МЙ' },
+      { name: 'Алина Громова', avatar: 'assets/avatar.png' },
+      { name: 'Максим Ветров', avatar: 'assets/header-avatar.png' }
+    ],
+    othersCount: 48,
+    actionVerb: 'лайкнули вашу статью',
+    title: 'Мастер Йода и ещё 48 человек лайкнули вашу статью',
     desc: '«Первыми в линейке Intel Nova Lake-S выйдут игровые процессоры с кешем до 144 МБ»',
-    clubName: 'Обзоры техники',
     thumb: 'assets/post-intel.png',
+    action: { type: 'club', clubId: 'chip' }
+  },
+  {
+    id: 'n5',
+    source: 'club',
+    kind: 'comments',
+    group: 'today',
+    time: '25 мин назад',
+    read: false,
+    actors: [{ name: 'Максим Ветров', avatar: 'assets/header-avatar.png' }],
+    actionVerb: 'прокомментировал вашу статью',
+    title: 'Максим Ветров прокомментировал вашу статью',
+    quote: 'Отличный разбор по фазам питания, как раз присматриваю плату под апгрейд!',
+    desc: '«ASRock начала готовить платы LGA 1700 к выходу новых процессоров Intel Raptor Lake NEXT»',
+    thumb: 'assets/post-asrock.png',
     action: { type: 'club', clubId: 'chip' }
   },
   {
@@ -3358,15 +4235,32 @@ const NOTIFICATIONS_SEED = [
     }
   },
   {
+    id: 'n_follow',
+    source: 'club',
+    kind: 'follow',
+    group: 'today',
+    time: '1 ч назад',
+    read: false,
+    actors: [{ name: 'Сергей Волков' }],
+    hideInlineAvatars: true,
+    actionVerb: 'подписался на ваш блог',
+    title: 'Сергей Волков подписался на ваш блог',
+    desc: 'Куратор «Warhamer 40 000» · 42 публикации',
+    thumb: 'assets/avatar-overlay.png',
+    isAvatarVisual: true,
+    followedBack: false,
+    action: { type: 'club', clubId: 'wh40k' }
+  },
+  {
     id: 'n3',
     source: 'club',
     kind: 'award',
     group: 'today',
-    time: '1 ч назад',
+    time: '2 ч назад',
     read: false,
     title: 'Новая награда «Сумеречный воин»',
     desc: 'Эпическая карточка добавлена в ваш профиль и бестиарий',
-    chips: [{ label: '+300 кармы', tone: 'violet' }],
+    chips: [{ label: '+300 кармы', tone: 'karma' }],
     thumb: 'assets/card/twilight-art.png',
     thumbPortrait: true,
     action: { type: 'award', awardId: 'twilight' }
@@ -3376,7 +4270,7 @@ const NOTIFICATIONS_SEED = [
     source: 'shop',
     kind: 'promo',
     group: 'today',
-    time: '2 ч назад',
+    time: '3 ч назад',
     read: false,
     title: 'Снизилась цена на товар из избранного',
     desc: 'Механическая клавиатура Keychron Q1 Pro RGB',
@@ -3384,28 +4278,35 @@ const NOTIFICATIONS_SEED = [
     action: { type: 'shopPromo', title: 'Keychron Q1 Pro RGB', price: '15 499 ₽' }
   },
   {
-    id: 'n5',
+    id: 'n_reply',
     source: 'club',
     kind: 'comments',
-    group: 'today',
-    time: '3 ч назад',
-    read: false,
-    title: '14 новых комментариев к вашей статье',
-    desc: '«ASRock начала готовить платы LGA 1700 к выходу новых процессоров Intel Raptor Lake NEXT»',
-    clubName: 'Обзоры техники',
-    thumb: 'assets/post-asrock.png',
+    group: 'yesterday',
+    time: 'Вчера, 21:10',
+    read: true,
+    actors: [
+      { name: 'Алина Громова', avatar: 'assets/avatar.png' },
+      { name: 'Егор Соколов', initials: 'ЕС' }
+    ],
+    othersCount: 2,
+    actionVerb: 'ответили на ваш комментарий',
+    title: 'Алина Громова и ещё 2 человека ответили на ваш комментарий',
+    quote: 'После обновления с облачным стримингом консоль реально раскрылась',
+    desc: '«У новой PlayStation Portal оказалось 128 ГБ памяти для будущих функций»',
+    thumb: 'assets/post-portal.png',
     action: { type: 'club', clubId: 'chip' }
   },
   {
     id: 'n6',
-    source: 'shop',
+    source: 'club',
     kind: 'bonus',
     group: 'yesterday',
     time: 'Вчера, 19:40',
-    read: false,
-    title: 'Начислено +850 бонусов DNS',
-    desc: 'За заказ № Д-482910 · Можно оплатить до 100% следующей покупки',
-    chips: [{ label: '+850 бонусов', tone: 'brand' }],
+    read: true,
+    title: 'Начислено 850 клубкоинов',
+    desc: 'За статью «Первыми в линейке Intel Nova Lake-S выйдут игровые процессоры с кешем до 144 МБ»',
+    chips: [{ label: '+850 клубкоинов', tone: 'coin' }],
+    thumb: 'assets/post-intel.png',
     action: { type: 'shopBonus', amount: 850 }
   },
   {
@@ -3415,25 +4316,16 @@ const NOTIFICATIONS_SEED = [
     group: 'yesterday',
     time: 'Вчера, 16:15',
     read: true,
-    title: 'Публикация собрала 112 лайков',
-    countPill: '112',
+    actors: [
+      { name: 'Дарья Ким', avatar: 'assets/avatar.png' },
+      { name: 'Геральт из Ривии', initials: 'ГР' }
+    ],
+    othersCount: 110,
+    actionVerb: 'лайкнули вашу публикацию',
+    title: 'Дарья Ким и ещё 110 человек лайкнули вашу публикацию',
     desc: '«Почему коты так любят тёплые верхние крышки системных блоков и как защитить ПК от шерсти»',
-    clubName: 'Коточетверг',
     thumb: 'assets/post-inwin.png',
     action: { type: 'club', clubId: 'cat' }
-  },
-  {
-    id: 'n8',
-    source: 'club',
-    kind: 'event',
-    group: 'yesterday',
-    time: 'Вчера, 11:20',
-    read: true,
-    title: 'Скоро начнётся эфир сообщества',
-    desc: '«Прямой эфир: Итоги года в мире видеокарт и процессоров» — начало в 19:00 МСК',
-    clubName: 'Обзоры техники',
-    chips: [{ label: 'Онлайн · 19:00', tone: 'teal' }],
-    action: { type: 'club', clubId: 'chip', clubTab: 'events' }
   },
   {
     id: 'n9',
@@ -3455,10 +4347,14 @@ const NOTIFICATIONS_SEED = [
     group: 'earlier',
     time: '18 дек',
     read: true,
-    title: 'Ваш гайд набрал 64 лайка',
-    countPill: '64',
+    actors: [
+      { name: 'Комиссар Яррик', initials: 'КЯ' },
+      { name: 'Сергей Волков', avatar: 'assets/avatar-overlay.png' }
+    ],
+    othersCount: 62,
+    actionVerb: 'лайкнули ваш гайд',
+    title: 'Комиссар Яррик и ещё 62 человека лайкнули ваш гайд',
     desc: '«Гайд по быстрому покрасу отряда космодесанта методом Slapchop за один вечер»',
-    clubName: 'Warhamer 40 000',
     thumb: 'assets/post-witch.png',
     action: { type: 'club', clubId: 'wh40k' }
   },
@@ -3471,7 +4367,7 @@ const NOTIFICATIONS_SEED = [
     read: true,
     title: 'Товар снова в наличии',
     desc: 'Видеокарта MSI GeForce RTX 5070 Ti Gaming Trio — доступна к заказу с доставкой завтра',
-    chips: [{ label: 'В наличии', tone: 'teal' }],
+    chips: [{ label: 'В наличии', tone: 'status' }],
     action: { type: 'shopPromo', title: 'MSI GeForce RTX 5070 Ti Gaming Trio' }
   },
   {
@@ -3481,13 +4377,78 @@ const NOTIFICATIONS_SEED = [
     group: 'earlier',
     time: '16 дек',
     read: true,
-    title: 'Ваш ответ отмечен как лучший',
-    desc: 'В обсуждении «У новой PlayStation Portal оказалось 128 ГБ памяти для будущих функций»',
-    chips: [{ label: '+25 кармы', tone: 'teal' }],
+    actors: [{ name: 'Егор Соколов', initials: 'ЕС' }],
+    actionVerb: 'отметил ваш ответ как решение',
+    title: 'Егор Соколов отметил ваш ответ как решение',
+    desc: '«У новой PlayStation Portal оказалось 128 ГБ памяти для будущих функций»',
+    chips: [{ label: '+25 кармы', tone: 'karma' }],
     thumb: 'assets/post-portal.png',
     action: { type: 'author' }
   }
 ];
+
+const DEMO_NEXT_LIKERS = [
+  { name: 'Геральт из Ривии', initials: 'ГР' },
+  { name: 'Дарья Ким', avatar: 'assets/avatar.png' },
+  { name: 'Гордон Фримен', initials: 'ГФ' },
+  { name: 'Максим Ветров', avatar: 'assets/header-avatar.png' },
+  { name: 'Думгай', initials: 'ДГ' }
+];
+const DEMO_LIKE_ARTICLES = [
+  { title: '«В DNS появились новые ПК-корпуса InWin DLITE, PRISM, COVALENT и W50»', thumb: 'assets/post-inwin.png', clubId: 'chip', othersCount: 6 },
+  { title: '«Гайд по быстрому покрасу отряда космодесанта методом Slapchop за один вечер»', thumb: 'assets/post-witch.png', clubId: 'wh40k', othersCount: 14 },
+  { title: '«Консоль NEX Playground опять обошла Xbox по продажам в США на Черную пятницу»', thumb: 'assets/post-nex.png', clubId: 'chip', othersCount: 9 },
+  { title: '«У новой PlayStation Portal оказалось 128 ГБ памяти для будущих функций»', thumb: 'assets/post-portal.png', clubId: 'chip', othersCount: 4 }
+];
+const DEMO_INCOMING_COMMENTS = [
+  {
+    actor: { name: 'Дарья Ким', avatar: 'assets/avatar.png' },
+    actionVerb: 'прокомментировала вашу статью',
+    quote: 'Спасибо за сравнение температур, беру себе такой корпус на следующую сборку!',
+    desc: '«В DNS появились новые ПК-корпуса InWin DLITE, PRISM, COVALENT и W50»',
+    thumb: 'assets/post-inwin.png',
+    clubId: 'chip'
+  },
+  {
+    actor: { name: 'Гордон Фримен', initials: 'ГФ' },
+    actionVerb: 'ответил на ваш комментарий',
+    quote: 'С таким кешем в стратегиях и MMO прирост должен быть ощутимым.',
+    desc: '«Первыми в линейке Intel Nova Lake-S выйдут игровые процессоры с кешем до 144 МБ»',
+    thumb: 'assets/post-intel.png',
+    clubId: 'chip'
+  },
+  {
+    actor: { name: 'Алина Громова', avatar: 'assets/avatar.png' },
+    actionVerb: 'прокомментировала ваш гайд',
+    quote: 'Slapchop реально спасает, за вечер успела загрунтовать и покрасить целый отряд.',
+    desc: '«Гайд по быстрому покрасу отряда космодесанта методом Slapchop за один вечер»',
+    thumb: 'assets/post-witch.png',
+    clubId: 'wh40k'
+  },
+  {
+    actor: { name: 'Геральт из Ривии', initials: 'ГР' },
+    actionVerb: 'прокомментировал вашу публикацию',
+    quote: 'Любопытно, обновят ли поддержку облачных сохранений в ближайшем патче.',
+    desc: '«У новой PlayStation Portal оказалось 128 ГБ памяти для будущих функций»',
+    thumb: 'assets/post-portal.png',
+    clubId: 'chip'
+  },
+  {
+    actor: { name: 'Комиссар Яррик', initials: 'КЯ' },
+    actionVerb: 'прокомментировал вашу статью',
+    quote: 'Интересно, какие будут цены на платы с новым BIOS на старте продаж.',
+    desc: '«ASRock начала готовить платы LGA 1700 к выходу новых процессоров Intel Raptor Lake NEXT»',
+    thumb: 'assets/post-asrock.png',
+    clubId: 'chip'
+  }
+];
+let demoLikerCursor = 0;
+let demoLikeArticleCursor = 0;
+let demoCommentCursor = 0;
+let incomingNotifTimer = null;
+let nextIncomingKind = 'likes';
+let notifBadgeFlipTimer = null;
+let notifIdSeq = 1;
 
 const NOTIF_GROUP_LABELS = {
   today: 'Сегодня',
@@ -3524,6 +4485,7 @@ const NOTIF_PAGE_TYPE_TAGS = [
   { id: 'unread', label: 'Непрочитанные' },
   { id: 'likes', label: 'Лайки' },
   { id: 'comments', label: 'Комментарии' },
+  { id: 'follow', label: 'Подписчики' },
   { id: 'award', label: 'Награды' },
   { id: 'shop_ops', label: 'Заказы и скидки' }
 ];
@@ -3531,6 +4493,7 @@ const NOTIF_PAGE_TYPE_TAGS = [
 function cloneNotificationsSeed() {
   return NOTIFICATIONS_SEED.map(item => ({
     ...item,
+    actors: item.actors ? item.actors.map(a => ({ ...a })) : undefined,
     chips: item.chips ? item.chips.map(c => ({ ...c })) : undefined,
     price: item.price ? { ...item.price } : undefined,
     action: item.action ? { ...item.action } : undefined
@@ -3572,6 +4535,11 @@ function getNotifUnreadCount(source = 'all') {
   return notifState.items.filter(n => !n.read && (source === 'all' || n.source === source)).length;
 }
 
+function getNotifSearchText(item) {
+  const actorNames = item.actors ? item.actors.map(a => a.name).join(' ') : '';
+  return `${item.title || ''} ${actorNames} ${item.actionVerb || ''} ${item.quote || ''} ${item.desc || ''} ${item.clubName || ''}`.toLowerCase();
+}
+
 function getFilteredNotifications(items, { source = 'all', unreadOnly = false, type = 'all', search = '' } = {}) {
   const q = search.trim().toLowerCase();
   return items.filter(n => {
@@ -3580,23 +4548,55 @@ function getFilteredNotifications(items, { source = 'all', unreadOnly = false, t
     if (type === 'unread' && n.read) return false;
     if (type === 'likes' && n.kind !== 'likes') return false;
     if (type === 'comments' && n.kind !== 'comments' && n.kind !== 'qa') return false;
+    if (type === 'follow' && n.kind !== 'follow') return false;
     if (type === 'award' && n.kind !== 'award') return false;
     if (type === 'shop_ops' && n.source !== 'shop') return false;
-    if (q) {
-      const hay = `${n.title} ${n.desc || ''} ${n.clubName || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
+    if (q && !getNotifSearchText(n).includes(q)) return false;
     return true;
   });
 }
 
-function updateNotifBadge() {
+function updateNotifBadge({ flipFrom = null } = {}) {
   if (!el.notifBellBadge) return;
   const unread = getNotifUnreadCount('all');
-  el.notifBellBadge.hidden = unread === 0;
-  el.notifBellBadge.textContent = unread > 99 ? '99+' : String(unread);
+  const nextLabel = unread > 99 ? '99+' : String(unread);
   if (el.notifBellBtn) {
     el.notifBellBtn.setAttribute('aria-label', unread > 0 ? `Уведомления (${unread} новых)` : 'Уведомления');
+  }
+  if (unread === 0) {
+    clearTimeout(notifBadgeFlipTimer);
+    notifBadgeFlipTimer = null;
+    el.notifBellBadge.classList.remove('is-bumping');
+    el.notifBellBadge.hidden = true;
+    return;
+  }
+  el.notifBellBadge.hidden = false;
+
+  if (flipFrom !== null && flipFrom !== unread) {
+    const prevLabel = flipFrom > 99 ? '99+' : String(flipFrom);
+    clearTimeout(notifBadgeFlipTimer);
+    el.notifBellBadge.innerHTML = `<span class="notif-badge-reel"><span class="notif-badge-old">${prevLabel}</span><span class="notif-badge-new">${nextLabel}</span></span>`;
+    el.notifBellBadge.classList.remove('is-bumping');
+    void el.notifBellBadge.offsetWidth;
+    el.notifBellBadge.classList.add('is-bumping');
+    if (el.notifBellBtn) {
+      el.notifBellBtn.classList.remove('is-ringing');
+      void el.notifBellBtn.offsetWidth;
+      el.notifBellBtn.classList.add('is-ringing');
+    }
+    notifBadgeFlipTimer = setTimeout(() => {
+      notifBadgeFlipTimer = null;
+      if (el.notifBellBadge) {
+        const cur = getNotifUnreadCount('all');
+        el.notifBellBadge.innerHTML = `<span class="notif-badge-num">${cur > 99 ? '99+' : String(cur)}</span>`;
+        el.notifBellBadge.classList.remove('is-bumping');
+      }
+    }, 430);
+    return;
+  }
+
+  if (!notifBadgeFlipTimer) {
+    el.notifBellBadge.innerHTML = `<span class="notif-badge-num">${nextLabel}</span>`;
   }
 }
 
@@ -3608,11 +4608,42 @@ function copyTextSafe(text, toastMsg) {
   }
 }
 
+function renderMiniAvatarsHtml(item) {
+  if (!item.actors || !item.actors.length || item.hideInlineAvatars) return '';
+  const shown = item.actors.slice(0, 3);
+  return `<span class="notif-avatar-stack" aria-hidden="true">${shown.map(actor => {
+    if (actor.avatar) {
+      return `<img class="notif-mini-ava" src="${escapeHtml(actor.avatar)}" alt="" width="20" height="20" />`;
+    }
+    const initials = actor.initials || actor.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    return `<span class="notif-mini-ava is-initials">${escapeHtml(initials)}</span>`;
+  }).join('')}</span>`;
+}
+
+function formatSocialHeadlineHtml(item) {
+  if (!item.actors || !item.actors.length) {
+    return escapeHtml(item.title);
+  }
+  const stack = renderMiniAvatarsHtml(item);
+  const first = `<strong>${escapeHtml(item.actors[0].name)}</strong>`;
+  const verb = escapeHtml(item.actionVerb || '');
+  if (item.othersCount > 0) {
+    const word = pluralRu(item.othersCount, 'человек', 'человека', 'человек');
+    return `${stack}<span class="notif-social-text">${first} и ещё ${item.othersCount}\u00A0${word} ${verb}</span>`;
+  }
+  if (item.actors.length === 2) {
+    const second = `<strong>${escapeHtml(item.actors[1].name)}</strong>`;
+    return `${stack}<span class="notif-social-text">${first} и ${second} ${verb}</span>`;
+  }
+  return `${stack}<span class="notif-social-text">${first} ${verb}</span>`;
+}
+
 function renderNotifCardHtml(item, { compact = true } = {}) {
   const iconSvg = NOTIF_ICONS[item.kind] || NOTIF_ICONS.bellEmpty;
   const visualInnerHtml = item.thumb
     ? `<img class="notif-visual-img${item.thumbPortrait ? ' is-portrait' : ''}" src="${escapeHtml(item.thumb)}" alt="" width="44" height="44" />`
     : iconSvg;
+  const isSocial = Boolean(item.actors && item.actors.length);
 
   const priceHtml = item.price
     ? `<div class="notif-price-row">
@@ -3622,26 +4653,46 @@ function renderNotifCardHtml(item, { compact = true } = {}) {
        </div>`
     : '';
 
-  const chipsHtml = item.chips && item.chips.length
-    ? `<div class="notif-chips">${item.chips.map(ch => {
-        if (ch.copyCode) {
-          return `<button type="button" class="notif-code-btn" data-copy-code="${escapeHtml(ch.copyCode)}" title="Нажмите, чтобы скопировать код">
-                    ${escapeHtml(ch.label)}${NOTIF_ICONS.copy}
-                  </button>`;
-        }
-        return `<span class="notif-chip${ch.tone ? ` tone-${ch.tone}` : ''}">${escapeHtml(ch.label)}</span>`;
-      }).join('')}</div>`
+  const quoteHtml = item.quote
+    ? `<div class="notif-quote">${escapeHtml(item.quote)}</div>`
     : '';
 
+  const chipsItems = [];
+  if (item.kind === 'follow') {
+    chipsItems.push(
+      `<button type="button" class="notif-follow-btn${item.followedBack ? ' is-following' : ''}" data-notif-follow="${escapeHtml(item.id)}">${item.followedBack ? '✓ Вы подписаны' : 'Подписаться в ответ'}</button>`
+    );
+  }
+  if (item.chips && item.chips.length) {
+    item.chips.forEach(ch => {
+      if (ch.copyCode) {
+        chipsItems.push(
+          `<button type="button" class="notif-code-btn" data-copy-code="${escapeHtml(ch.copyCode)}" title="Нажмите, чтобы скопировать код">${escapeHtml(ch.label)}${NOTIF_ICONS.copy}</button>`
+        );
+      } else {
+        const iconPrefix = ch.tone === 'karma'
+          ? '<img src="assets/diamond.svg" alt="" width="14" height="14" />'
+          : ch.tone === 'coin'
+            ? '<img src="assets/coin.svg" alt="" width="14" height="14" />'
+            : ch.tone === 'status'
+              ? '<span class="notif-status-dot" aria-hidden="true"></span>'
+              : '';
+        chipsItems.push(`<span class="notif-chip${ch.tone ? ` tone-${ch.tone}` : ''}">${iconPrefix}${escapeHtml(ch.label)}</span>`);
+      }
+    });
+  }
+  const chipsHtml = chipsItems.length ? `<div class="notif-chips">${chipsItems.join('')}</div>` : '';
+
   return `
-    <div class="notif-item${item.read ? '' : ' is-unread'}${compact ? '' : ' is-page'}" role="button" tabindex="0" data-notif-open="${escapeHtml(item.id)}">
-      <div class="notif-visual${item.thumb ? ' is-thumb' : ''}">
+    <div class="notif-item${item.read ? '' : ' is-unread'}${item.justArrived ? ' is-just-arrived' : ''}${compact ? '' : ' is-page'}" role="button" tabindex="0" data-notif-open="${escapeHtml(item.id)}">
+      <div class="notif-visual${item.thumb ? ' is-thumb' : ''}${item.isAvatarVisual ? ' is-avatar' : ''}">
         ${visualInnerHtml}
         ${item.read ? '' : '<span class="notif-unread-dot" aria-hidden="true"></span>'}
       </div>
       <div class="notif-body">
-        <div class="notif-title">${escapeHtml(item.title)}</div>
-        ${item.desc ? `<div class="notif-desc">${escapeHtml(item.desc)}</div>` : ''}
+        <div class="notif-title${isSocial ? ' is-social' : ''}">${formatSocialHeadlineHtml(item)}</div>
+        ${quoteHtml}
+        ${item.desc ? `<div class="notif-desc${item.quote ? ' is-context' : ''}">${escapeHtml(item.desc)}</div>` : ''}
         ${priceHtml}
         ${chipsHtml}
         <div class="notif-time">${escapeHtml(item.time)}</div>
@@ -3748,6 +4799,14 @@ function renderNotifPopover() {
             ${NOTIF_ICONS.more}
           </button>
           <div class="notif-more-menu" role="menu" ${notifState.menuOpen ? '' : 'hidden'}>
+            <button type="button" class="notif-more-item" role="menuitem" data-notif-sim-like="1">
+              ${NOTIF_ICONS.heartMini}
+              <span>Тест: новый лайк</span>
+            </button>
+            <button type="button" class="notif-more-item" role="menuitem" data-notif-sim-comment="1">
+              ${NOTIF_ICONS.comments}
+              <span>Тест: комментарий</span>
+            </button>
             <button type="button" class="notif-more-item" role="menuitem" data-notif-settings="1">
               ${NOTIF_ICONS.settings}
               <span>Настройки уведомлений</span>
@@ -3847,6 +4906,14 @@ function renderNotificationsPage() {
             ${NOTIF_ICONS.more}
           </button>
           <div class="notif-more-menu" role="menu" ${notifState.pageMenuOpen ? '' : 'hidden'}>
+            <button type="button" class="notif-more-item" role="menuitem" data-notif-sim-like="1">
+              ${NOTIF_ICONS.heartMini}
+              <span>Тест: новый лайк</span>
+            </button>
+            <button type="button" class="notif-more-item" role="menuitem" data-notif-sim-comment="1">
+              ${NOTIF_ICONS.comments}
+              <span>Тест: комментарий</span>
+            </button>
             <button type="button" class="notif-more-item" role="menuitem" data-notif-settings="1">
               ${NOTIF_ICONS.settings}
               <span>Настройки уведомлений</span>
@@ -3942,8 +5009,8 @@ function toggleNotifPopover() {
   else openNotifPopover();
 }
 
-function syncNotifUI() {
-  updateNotifBadge();
+function syncNotifUI({ flipFrom = null } = {}) {
+  updateNotifBadge({ flipFrom });
   if (notifState.open) renderNotifPopover();
   if (state.view === 'notifications') renderNotificationsPage();
 }
@@ -4000,10 +5067,10 @@ function openShopOrderModal(item) {
       </div>
       <div class="shop-order-code-box">
         <div>
-          <div style="font-size:12px; font-weight:700; color:#15803d; margin-bottom:4px;">Код получения</div>
+          <div class="shop-order-code-label">Код получения</div>
           <div class="shop-order-code-val">${escapeHtml(act.code || '')}</div>
         </div>
-        <button type="button" class="primary-btn" id="copyOrderCodeModalBtn" style="background:#16a34a;">Скопировать</button>
+        <button type="button" class="primary-btn" id="copyOrderCodeModalBtn">Скопировать</button>
       </div>
       <div class="shop-order-grid">
         <div class="shop-order-box">
@@ -4071,8 +5138,280 @@ function handleNotifAction(item) {
     return;
   }
   if (act.type === 'shopBonus') {
-    showToast(`Баланс обновлён: +${act.amount || 850} бонусов DNS`);
+    showToast(`Начислено +${act.amount || 850} клубкоинов за статью`);
   }
+}
+
+function getNotifFxLayer() {
+  let layer = document.getElementById('notifFxLayer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'notifFxLayer';
+    layer.className = 'notif-fx-layer';
+    document.body.appendChild(layer);
+  }
+  return layer;
+}
+
+function getNotifBadgeTargetPoint() {
+  if (el.notifBellBadge && !el.notifBellBadge.hidden) {
+    const r = el.notifBellBadge.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+  }
+  if (el.notifBellBtn) {
+    const r = el.notifBellBtn.getBoundingClientRect();
+    return { x: r.right - 7, y: r.top + 9 };
+  }
+  return { x: window.innerWidth - 96, y: 24 };
+}
+
+function spawnNotifImpactBurst(layer, x, y) {
+  const ripple = document.createElement('div');
+  ripple.className = 'notif-fx-ripple';
+  ripple.style.left = `${x}px`;
+  ripple.style.top = `${y}px`;
+  layer.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 560);
+
+  const count = 5;
+  for (let i = 0; i < count; i += 1) {
+    const spark = document.createElement('div');
+    spark.className = 'notif-fx-spark';
+    spark.style.left = `${x - 2.5}px`;
+    spark.style.top = `${y - 2.5}px`;
+    layer.appendChild(spark);
+    const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+    const dist = 16 + Math.random() * 10;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    const start = performance.now();
+    const dur = 420;
+    const step = now => {
+      const t = Math.min(1, (now - start) / dur);
+      const ease = 1 - Math.pow(1 - t, 3);
+      spark.style.transform = `translate3d(${dx * ease}px, ${dy * ease}px, 0) scale(${1 - ease * 0.7})`;
+      spark.style.opacity = String(1 - t);
+      if (t < 1) requestAnimationFrame(step);
+      else spark.remove();
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+function playIncomingNotifFX(kind, onImpact) {
+  if (!el.notifBellBtn) {
+    onImpact();
+    return;
+  }
+  const layer = getNotifFxLayer();
+  const initialTarget = getNotifBadgeTargetPoint();
+  const flyEl = document.createElement('div');
+  const isLike = kind === 'likes';
+
+  if (isLike) {
+    flyEl.className = 'notif-fx-heart';
+    flyEl.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+  } else {
+    flyEl.className = 'notif-fx-comment';
+    flyEl.innerHTML = '<span></span><span></span><span></span>';
+  }
+  layer.appendChild(flyEl);
+
+  const halfW = isLike ? 15 : 19;
+  const halfH = isLike ? 15 : 14;
+  const sx = initialTarget.x + (isLike ? -74 : -82);
+  const sy = initialTarget.y + (isLike ? 58 : 62);
+  const cx = initialTarget.x + (isLike ? -94 : 24);
+  const cy = initialTarget.y + (isLike ? -18 : 22);
+
+  const popMs = isLike ? 190 : 480;
+  const flyMs = isLike ? 540 : 480;
+  const totalMs = popMs + flyMs;
+  const startTime = performance.now();
+
+  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutBack = t => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  const frame = now => {
+    const elapsed = now - startTime;
+    const tgt = getNotifBadgeTargetPoint();
+    let x = sx;
+    let y = sy;
+    let scale = 1;
+    let rot = 0;
+    let opacity = 1;
+
+    if (elapsed < popMs) {
+      const p = elapsed / popMs;
+      if (isLike) {
+        scale = 0.2 + 0.95 * easeOutBack(p);
+        rot = -14 * Math.min(1, p);
+      } else {
+        const popT = Math.min(1, p / 0.45);
+        scale = 0.3 + 0.7 * easeOutBack(popT);
+        y = sy + Math.sin(p * Math.PI * 2.5) * 3;
+      }
+      opacity = Math.min(1, p * 4);
+    } else {
+      const u = Math.min(1, (elapsed - popMs) / flyMs);
+      const t = easeInOut(u);
+      const inv = 1 - t;
+      x = inv * inv * sx + 2 * inv * t * cx + t * t * tgt.x;
+      y = inv * inv * sy + 2 * inv * t * cy + t * t * tgt.y;
+      if (isLike) {
+        scale = 1.15 - 0.6 * t;
+        rot = -14 + 22 * t;
+      } else {
+        scale = 1 - 0.52 * t;
+        rot = -10 * t;
+      }
+      opacity = u > 0.85 ? (1 - u) / 0.15 : 1;
+    }
+
+    flyEl.style.transform = `translate3d(${x - halfW}px, ${y - halfH}px, 0) scale(${scale}) rotate(${rot}deg)`;
+    flyEl.style.opacity = String(opacity);
+
+    if (elapsed < totalMs) {
+      requestAnimationFrame(frame);
+    } else {
+      flyEl.remove();
+      spawnNotifImpactBurst(layer, tgt.x, tgt.y);
+      onImpact();
+    }
+  };
+  requestAnimationFrame(frame);
+}
+
+function trimNotifHistory() {
+  if (notifState.items.length <= 20) return;
+  for (let i = notifState.items.length - 1; i >= 0 && notifState.items.length > 20; i -= 1) {
+    if (notifState.items[i].read) {
+      notifState.items.splice(i, 1);
+    }
+  }
+}
+
+function clearJustArrivedFlag(item) {
+  setTimeout(() => {
+    item.justArrived = false;
+  }, 620);
+}
+
+function applyIncomingLike() {
+  const prevUnread = getNotifUnreadCount('all');
+  const liker = DEMO_NEXT_LIKERS[demoLikerCursor % DEMO_NEXT_LIKERS.length];
+  demoLikerCursor += 1;
+
+  const readLikeIdx = notifState.items.findIndex(n => n.kind === 'likes' && n.read);
+  let target;
+  if (readLikeIdx !== -1) {
+    target = notifState.items[readLikeIdx];
+    const existing = (target.actors || []).filter(a => a.name !== liker.name);
+    target.actors = [{ ...liker }, ...existing].slice(0, 3);
+    target.othersCount = (target.othersCount || 0) + 1;
+    target.actionVerb = 'лайкнули вашу статью';
+    target.title = `${liker.name} и ещё ${target.othersCount} ${pluralRu(target.othersCount, 'человек', 'человека', 'человек')} ${target.actionVerb}`;
+    target.time = 'Только что';
+    target.group = 'today';
+    target.read = false;
+    target.justArrived = true;
+    notifState.items.splice(readLikeIdx, 1);
+    notifState.items.unshift(target);
+  } else {
+    const art = DEMO_LIKE_ARTICLES[demoLikeArticleCursor % DEMO_LIKE_ARTICLES.length];
+    demoLikeArticleCursor += 1;
+    const prevActor = DEMO_NEXT_LIKERS[demoLikerCursor % DEMO_NEXT_LIKERS.length];
+    target = {
+      id: `live-like-${notifIdSeq++}`,
+      source: 'club',
+      kind: 'likes',
+      group: 'today',
+      time: 'Только что',
+      read: false,
+      justArrived: true,
+      actors: [{ ...liker }, { ...prevActor }],
+      othersCount: art.othersCount,
+      actionVerb: 'лайкнули вашу статью',
+      title: `${liker.name} и ещё ${art.othersCount} ${pluralRu(art.othersCount, 'человек', 'человека', 'человек')} лайкнули вашу статью`,
+      desc: art.title,
+      thumb: art.thumb,
+      action: { type: 'club', clubId: art.clubId }
+    };
+    notifState.items.unshift(target);
+    trimNotifHistory();
+  }
+
+  clearJustArrivedFlag(target);
+  syncNotifUI({ flipFrom: prevUnread });
+}
+
+function applyIncomingComment() {
+  const prevUnread = getNotifUnreadCount('all');
+  const tpl = DEMO_INCOMING_COMMENTS[demoCommentCursor % DEMO_INCOMING_COMMENTS.length];
+  demoCommentCursor += 1;
+
+  const target = {
+    id: `live-comm-${notifIdSeq++}`,
+    source: 'club',
+    kind: 'comments',
+    group: 'today',
+    time: 'Только что',
+    read: false,
+    justArrived: true,
+    actors: [{ ...tpl.actor }],
+    actionVerb: tpl.actionVerb,
+    title: `${tpl.actor.name} ${tpl.actionVerb}`,
+    quote: tpl.quote,
+    desc: tpl.desc,
+    thumb: tpl.thumb,
+    action: { type: 'club', clubId: tpl.clubId }
+  };
+
+  notifState.items.unshift(target);
+  trimNotifHistory();
+  clearJustArrivedFlag(target);
+  syncNotifUI({ flipFrom: prevUnread });
+}
+
+function triggerIncomingNotification(kind = 'likes') {
+  playIncomingNotifFX(kind, () => {
+    if (kind === 'likes') applyIncomingLike();
+    else applyIncomingComment();
+  });
+}
+
+function restartIncomingNotifTimer() {
+  clearInterval(incomingNotifTimer);
+  incomingNotifTimer = setInterval(() => {
+    if (document.hidden) return;
+    const kind = nextIncomingKind;
+    nextIncomingKind = kind === 'likes' ? 'comments' : 'likes';
+    triggerIncomingNotification(kind);
+  }, 30000);
+}
+
+function simulateIncomingLike() {
+  notifState.menuOpen = false;
+  notifState.pageMenuOpen = false;
+  if (notifState.open) renderNotifPopover();
+  if (state.view === 'notifications') renderNotificationsPage();
+  restartIncomingNotifTimer();
+  triggerIncomingNotification('likes');
+}
+
+function simulateIncomingComment() {
+  notifState.menuOpen = false;
+  notifState.pageMenuOpen = false;
+  if (notifState.open) renderNotifPopover();
+  if (state.view === 'notifications') renderNotificationsPage();
+  restartIncomingNotifTimer();
+  triggerIncomingNotification('comments');
 }
 
 function handleNotifContainerClick(e, isPage = false) {
@@ -4089,6 +5428,18 @@ function handleNotifContainerClick(e, isPage = false) {
     return;
   }
 
+  if (e.target.closest('[data-notif-sim-like]')) {
+    e.stopPropagation();
+    simulateIncomingLike();
+    return;
+  }
+
+  if (e.target.closest('[data-notif-sim-comment]')) {
+    e.stopPropagation();
+    simulateIncomingComment();
+    return;
+  }
+
   if (e.target.closest('[data-notif-settings]')) {
     e.stopPropagation();
     if (isPage) {
@@ -4098,6 +5449,20 @@ function handleNotifContainerClick(e, isPage = false) {
       closeNotifPopover();
     }
     showToast('Переход в настройки уведомлений');
+    return;
+  }
+
+  const followBtn = e.target.closest('[data-notif-follow]');
+  if (followBtn) {
+    e.stopPropagation();
+    const item = notifState.items.find(n => n.id === followBtn.dataset.notifFollow);
+    if (item) {
+      item.followedBack = !item.followedBack;
+      item.read = true;
+      syncNotifUI();
+      const who = item.actors && item.actors[0] ? item.actors[0].name : 'автора';
+      showToast(item.followedBack ? `Вы подписались на ${who}` : `Вы отписались от ${who}`);
+    }
     return;
   }
 
@@ -4285,3 +5650,4 @@ renderSidebarNav();
 renderCategoryTabs();
 renderCatalog();
 updateNotifBadge();
+restartIncomingNotifTimer();

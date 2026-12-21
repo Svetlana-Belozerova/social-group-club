@@ -143,18 +143,18 @@
       intensity: 0.72
     },
     locked: {
-      beam: [148, 163, 184],
-      glow: [100, 116, 139],
-      sparkle: [226, 232, 240],
-      accent: '#cbd5e1',
-      flash: '#f1f5f9',
-      rim: '#e2e8f0',
-      frameBg: 'linear-gradient(148deg, #64748B 2.67%, #CBD5E1 51.34%, #475569 98.17%)',
-      miniRibbonBg: 'linear-gradient(90deg, #64748B 0.86%, #CBD5E1 60%)',
-      holdersColor: 'rgba(148, 163, 184, 0.74)',
-      chipBg: 'rgba(148, 163, 184, 0.16)',
-      svgFilter: 'saturate(0.1) brightness(0.95)',
-      intensity: 0.55
+      beam: [156, 162, 172],
+      glow: [108, 114, 124],
+      sparkle: [184, 189, 198],
+      accent: '#9ca3af',
+      flash: '#d1d5db',
+      rim: '#9ca3af',
+      frameBg: 'linear-gradient(148deg, #8b919c 2.67%, #b8bec8 51.34%, #767d89 98.17%)',
+      miniRibbonBg: 'linear-gradient(90deg, #b8bec8 0%, #c8cdd6 100%)',
+      holdersColor: 'rgba(156, 163, 175, 0.68)',
+      chipBg: 'rgba(156, 163, 175, 0.14)',
+      svgFilter: 'grayscale(1) brightness(0.88) contrast(0.88)',
+      intensity: 0.22
     }
   };
 
@@ -233,7 +233,7 @@
 
     const theme = getTheme(award);
     const holoScale = (!award?.earned || award?.rarity === 'locked')
-      ? 0.26
+      ? 0
       : award.rarity === 'legendary'
         ? 1.08
         : award.rarity === 'epic'
@@ -327,7 +327,7 @@
     const burstParticles = [];
     const edgeStars = [];
 
-    const maxEdgeStars = !award?.earned || award?.rarity === 'locked' ? 8 : 17;
+    const maxEdgeStars = !award?.earned || award?.rarity === 'locked' ? 0 : 17;
 
     function spawnEdgeStar(initialPhase = false) {
       const { cx, cy, hw, hh } = cardRectState;
