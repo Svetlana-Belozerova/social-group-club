@@ -5,7 +5,7 @@ let articleActionsHandle = null;
 const ARTICLE_CONTENTS = {
   'a-intel': {
     clubId: 'chip',
-    date: '19 декабря 2026',
+    date: '5 д.',
     readTime: '4 мин чтения',
     views: '14.2k',
     caption: 'Концептуальный рендер десктопных процессоров Intel Nova Lake-S с увеличенным кешем bLLC.',
@@ -43,21 +43,25 @@ function getArticlePost(postId = state.activeArticleId) {
   return AUTHOR_POSTS.find(p => p.id === postId) || AUTHOR_POSTS[0];
 }
 
+function renderArticleReactionsListHtml(post) {
+  const emojis = ensurePostEmojis(post);
+  const activeList = emojis.filter(e => (e.count || 0) >= 1);
+  const chipsHtml = activeList.map(item => {
+    const art = DNS_EMOJI_ART_MAP[item.emoji];
+    const iconHtml = art
+      ? `<span class="article-react-icon${art.isLike ? ' is-like-thumb' : ''}"><img src="${art.src}" alt="${escapeHtml(art.label)}" /></span>`
+      : `<span class="article-react-icon">${escapeHtml(item.emoji)}</span>`;
+    const label = art ? art.label : item.emoji;
+    return `<button type="button" class="react article-react-chip${item.active ? ' is-user-active' : ''}" data-article-emoji-toggle="${escapeHtml(item.emoji)}" aria-pressed="${item.active ? 'true' : 'false'}" aria-label="${escapeHtml(label)}: ${item.count}" title="${escapeHtml(label)}">${iconHtml}<span class="article-react-count">${formatCompact(item.count)}</span></button>`;
+  }).join('');
+
+  return `${chipsHtml}${renderEmptyReactionButtonHtml(`data-widget-react="article:${post.id}"`)}`;
+}
+
 function renderArticleActionsMarkup(post) {
   return `
     <div class="actions">
-      <div class="vote">
-        <button type="button" class="${post.userVote === 1 ? 'on-up' : ''}" data-article-vote="1" aria-label="Плюс">
-          <img src="assets/chevron-up.svg" alt="" width="20" height="20" />
-        </button>
-        <span data-article-vote-count>${formatCompact(post.votes)}</span>
-        <button type="button" class="${post.userVote === -1 ? 'on-down' : ''}" data-article-vote="-1" aria-label="Минус">
-          <img src="assets/chevron-down.svg" alt="" width="20" height="20" />
-        </button>
-      </div>
-      ${post.reactions != null
-        ? `<button type="button" class="react${post.userReacted ? ' on-up' : ''}" data-article-react="1" aria-label="Реакции"><img src="assets/emoji.png" alt="" width="20" height="20" /><span data-article-react-count>${formatCompact(post.reactions)}</span></button>`
-        : renderEmptyReactionButtonHtml('data-article-react="1"')}
+      ${renderArticleReactionsListHtml(post)}
       <button type="button" class="react" data-scroll-comments="1" aria-label="Перейти к комментариям">
         <img src="assets/chat.svg" alt="" width="20" height="20" />
         <span data-article-comment-count>${formatCompact(post.comments)}</span>
@@ -209,7 +213,7 @@ function findLinkedAuthorPost(clubPost) {
 }
 
 function findWidgetPostByScope(scope, postId) {
-  if (scope === 'author') {
+  if (scope === 'author' || scope === 'article') {
     return AUTHOR_POSTS.find(p => p.id === postId) || null;
   }
   const club = getActiveClub();
@@ -628,8 +632,9 @@ function applyEmojiToggleToPost(post, emojiChar, scope) {
   } else if (state.view === 'community') {
     renderCommunityPage();
   }
-  if (state.view === 'article' && articleActionsHandle && post.id === getArticlePost().id) {
-    articleActionsHandle.update({ emojis: cleaned });
+  if (state.view === 'article' && post.id === getArticlePost().id) {
+    const footerActionsEl = document.getElementById('articleFooterActions');
+    if (footerActionsEl) footerActionsEl.innerHTML = renderArticleActionsMarkup(post);
   }
   return { activated, emojis: cleaned };
 }
@@ -672,9 +677,8 @@ function renderCardEmojiPopoverContent(pop, post) {
         data-card-emoji-pick="${isLocked || isPackLocked ? '' : opt.emoji}"
         data-emoji-pack="${opt.pack}"
         data-emoji-id="${opt.id}"
-        ${isLocked ? `data-locked-tip="${escapeHtml(metaText)}"` : ''}
+        ${isLocked || isPackLocked ? `data-locked-title="${escapeHtml(opt.name)}" data-locked-tip="${escapeHtml(metaText)}"` : `title="${escapeHtml(metaText || opt.name)}"`}
         ${extraAttrs}
-        title="${escapeHtml(metaText || opt.name)}"
         aria-label="${escapeHtml(metaText || opt.name)}">
         <span class="card-emoji-opt-icon${opt.isLike ? ' is-like-thumb' : ''}">${iconHtml}</span>
         ${badgeHtml}
@@ -706,7 +710,7 @@ function renderCardEmojiPopoverContent(pop, post) {
             const opt = { ...item, pack: pack.id };
             const tip = owned
               ? `${item.name} — из пака «${pack.title}»`
-              : `${item.name} — в паке «${pack.title}»`;
+              : `Откроется при покупке пака «${pack.title}» за ${pack.price} клубкоинов`;
             return renderOpt(
               opt,
               owned ? 'unlocked' : 'pack-locked',
@@ -757,7 +761,7 @@ function renderCardEmojiPopoverContent(pop, post) {
               const award = AUTHOR_AWARDS.find(a => a.id === opt.awardId);
               const tip = unlocked
                 ? `${opt.name} — за «${award ? award.title : 'награду'}»`
-                : `${opt.name} — откроется за «${award && !award.secret ? award.title : 'секретную награду'}»`;
+                : `Откроется за награду «${award && !award.secret ? award.title : 'Секретная награда'}»`;
               return renderOpt(opt, unlocked ? 'unlocked' : 'locked', tip);
             }).join('')}
           </div>
@@ -934,11 +938,88 @@ function ensureCardEmojiPopover() {
     handlePostReactionAfterToggle(pop, post, scope, emojiChar, emojiId, clickOriginRect, activated);
   });
 
+  pop.addEventListener('scroll', hideLockedHoverTooltip, { capture: true, passive: true });
+
   cardEmojiPopoverEl = pop;
   return pop;
 }
 
+let lockedHoverTooltipEl = null;
+
+function ensureLockedHoverTooltip() {
+  if (lockedHoverTooltipEl) return lockedHoverTooltipEl;
+  const tip = document.createElement('div');
+  tip.className = 'locked-hover-tooltip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  tip.innerHTML = '<strong class="lht-title"></strong><span class="lht-desc"></span>';
+  document.body.appendChild(tip);
+  lockedHoverTooltipEl = tip;
+  return tip;
+}
+
+const LOCKED_HOVER_SELECTOR = '.card-emoji-opt.is-locked, .card-emoji-opt.is-pack-locked, .pe-swatch';
+
+function showLockedHoverTooltip(target) {
+  const rawTip = target?.dataset?.lockedTip;
+  if (!rawTip) return;
+  let titleText = target.dataset.lockedTitle || '';
+  let descText = rawTip;
+  if (!titleText && rawTip.includes(': ')) {
+    const idx = rawTip.indexOf(': ');
+    titleText = rawTip.slice(0, idx);
+    descText = rawTip.slice(idx + 2);
+  }
+  if (!titleText) titleText = 'Закрыто';
+
+  const tip = ensureLockedHoverTooltip();
+  tip.querySelector('.lht-title').textContent = titleText;
+  tip.querySelector('.lht-desc').textContent = descText;
+  tip.hidden = false;
+
+  const rect = target.getBoundingClientRect();
+  const tipRect = tip.getBoundingClientRect();
+  const gap = 8;
+  let left = rect.left + rect.width / 2 - tipRect.width / 2;
+  left = Math.max(12, Math.min(window.innerWidth - tipRect.width - 12, left));
+  let top = rect.top - tipRect.height - gap;
+  if (top < 12) {
+    top = rect.bottom + gap;
+  }
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(top)}px`;
+}
+
+function hideLockedHoverTooltip() {
+  if (lockedHoverTooltipEl) {
+    lockedHoverTooltipEl.hidden = true;
+  }
+}
+
+document.addEventListener('mouseover', e => {
+  const lockedEl = e.target.closest(LOCKED_HOVER_SELECTOR);
+  if (lockedEl) {
+    showLockedHoverTooltip(lockedEl);
+  }
+});
+document.addEventListener('mouseout', e => {
+  const lockedEl = e.target.closest(LOCKED_HOVER_SELECTOR);
+  if (!lockedEl) return;
+  if (e.relatedTarget && lockedEl.contains(e.relatedTarget)) return;
+  hideLockedHoverTooltip();
+});
+document.addEventListener('focusin', e => {
+  const lockedEl = e.target.closest(LOCKED_HOVER_SELECTOR);
+  if (lockedEl) showLockedHoverTooltip(lockedEl);
+});
+document.addEventListener('focusout', e => {
+  const lockedEl = e.target.closest(LOCKED_HOVER_SELECTOR);
+  if (lockedEl) hideLockedHoverTooltip();
+});
+window.addEventListener('scroll', hideLockedHoverTooltip, { capture: true, passive: true });
+
 function closeCardEmojiPopover() {
+  hideLockedHoverTooltip();
   if (cardEmojiAnchorBtn) {
     cardEmojiAnchorBtn.classList.remove('is-open');
   }
@@ -1016,7 +1097,7 @@ function renderArticlePage() {
   const linked = findLinkedClubPost(post);
   const meta = ARTICLE_CONTENTS[post.id] || {
     clubId: linked?.club?.id || 'chip',
-    date: '19 декабря 2026',
+    date: '5 д.',
     readTime: '3 мин чтения',
     views: '4.8k',
     caption: post.title,
@@ -1043,6 +1124,20 @@ function renderArticlePage() {
     articleActionsHandle = null;
   }
 
+  const clubBadgeHtml = club
+    ? `<span class="post-wide-club-avatar" title="${escapeHtml(club.title)}">
+         ${club.customAvatar
+           ? `<img class="bg" src="${club.customAvatar}" alt="" />`
+           : `<img class="bg" src="${club.bgSvg}" alt="" /><img class="fg" src="${club.iconSvg}" alt="" />`}
+       </span>`
+    : '';
+  const badgeHtml = badge && typeof renderNickBadgeIcon === 'function'
+    ? `<span class="post-wide-badge">${renderNickBadgeIcon(badge.id, 'is-xs')}</span>`
+    : '';
+  const statusIconHtml = typeof renderKarmaStatusIconHtml === 'function'
+    ? renderKarmaStatusIconHtml(authorStatus.title)
+    : `<span class="article-status-pill">${escapeHtml(authorStatus.title)}</span>`;
+
   el.articleContentSlot.innerHTML = `
     <div class="article-topbar">
       <div class="breadcrumbs">
@@ -1055,28 +1150,19 @@ function renderArticlePage() {
     </div>
 
     <article class="article-card">
-      <div class="article-meta-bar">
-        <div class="article-author-group">
-          <button type="button" class="article-author-btn" data-article-author="1">
-            ${renderAuthorMiniAvatar(42, authorState.ring, authorState.avatar)}
-            <span class="article-author-info">
-              <span class="article-author-top">
-                <span class="article-author-name">${escapeHtml(authorState.name || 'Isaac Clarke')}</span>
-                ${badge ? renderNickBadgeIcon(badge.id, 'is-inline') : ''}
-                <span class="article-status-pill">${escapeHtml(authorStatus.title)}</span>
-              </span>
-              <span class="article-submeta">${meta.date} · ${meta.readTime} · ${meta.views} просмотров</span>
-            </span>
-          </button>
+      <div class="post-wide-head">
+        <div class="post-wide-avatar-wrap article-author-trigger" data-article-author="1" title="Открыть профиль автора">${renderAuthorMiniAvatar(40, authorState.ring, authorState.avatar)}${clubBadgeHtml}</div>
+        <div class="post-wide-author-meta">
+          <div class="post-wide-author-row">
+            <button type="button" class="article-author-link post-wide-author" data-article-author="1">${escapeHtml(authorState.name || 'Isaac Clarke')}</button>
+            ${badgeHtml}
+            ${statusIconHtml}
+          </div>
+          <div class="post-wide-sub-row">
+            <button type="button" class="post-wide-club" data-open-club="${club.id}">${escapeHtml(club.title)}</button>
+            <span class="post-wide-time">${meta.date} · ${meta.readTime}</span>
+          </div>
         </div>
-
-        <button type="button" class="article-club-pill" data-open-club="${club.id}">
-          <span class="comm-avatar">
-            <img class="bg" src="${club.bgSvg}" alt="" width="24" height="24" />
-            <img class="fg" src="${club.iconSvg}" alt="" />
-          </span>
-          <span>${escapeHtml(club.title)}</span>
-        </button>
       </div>
 
       <h1 class="article-title">${escapeHtml(post.title)}</h1>
@@ -1115,35 +1201,13 @@ function renderArticlePage() {
         </button>
       </div>
     </article>
+    <div id="articleReadEndSentinel" aria-hidden="true"></div>
   `;
 
+  setupFirstReadAwardObserver();
+
   const footerActionsEl = document.getElementById('articleFooterActions');
-  if (footerActionsEl && window.DnsCommentsWidget && typeof window.DnsCommentsWidget.mountArticleActions === 'function') {
-    articleActionsHandle = window.DnsCommentsWidget.mountArticleActions(footerActionsEl, {
-      votes: post.votes,
-      myVote: post.userVote === 1 ? 'up' : post.userVote === -1 ? 'down' : null,
-      commentsCount: Number(post.comments) || 120,
-      emojis: ensurePostEmojis(post),
-      onVoteChange: (newVotes, newMyVote) => {
-        post.votes = newVotes;
-        post.userVote = newMyVote === 'up' ? 1 : newMyVote === 'down' ? -1 : 0;
-        if (linked?.post) {
-          linked.post.votes = post.votes;
-          linked.post.userVote = post.userVote;
-        }
-      },
-      onEmojisChange: (emojis, total) => {
-        post.emojis = emojis;
-        post.reactions = total > 0 ? total : null;
-        if (linked?.post) {
-          linked.post.reactions = post.reactions;
-        }
-      },
-      onScrollComments: () => {
-        el.articleCommentsRoot?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-  } else if (footerActionsEl) {
+  if (footerActionsEl) {
     footerActionsEl.innerHTML = renderArticleActionsMarkup(post);
   }
 
@@ -1177,6 +1241,151 @@ function renderArticlePage() {
   }
 }
 
+let firstReadAwardObserver = null;
+let firstReadAwardShown = false;
+
+function openAuthClaimModal() {
+  closeModal();
+  el.modalBackdrop.hidden = false;
+  syncOverlayScrollLock();
+  el.modalDialog.className = 'modal auth-id-modal';
+  el.modalDefaultHead.hidden = true;
+
+  const mtsIcon = `<svg class="auth-id-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="2" fill="#FF0032"/><text x="5.5" y="10.2" fill="#fff" font-size="7.5" font-weight="700" font-family="Arial, sans-serif">М</text><text x="14.2" y="10.2" fill="#fff" font-size="7.5" font-weight="700" font-family="Arial, sans-serif">Т</text><text x="5.5" y="19.2" fill="#fff" font-size="7.5" font-weight="700" font-family="Arial, sans-serif">С</text></svg>`;
+  const sberIcon = `<svg class="auth-id-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#21A038" stroke-width="2.4"/><path d="M19.8 6.8L11.8 12.6 8.2 10.3" fill="none" stroke="#21A038" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const vkIcon = `<svg class="auth-id-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0077FF"/><path d="M12.7 16.5c-4.5 0-7.1-3.1-7.2-8.2h2.3c.1 3.8 1.7 5.4 3 5.7V8.3h2.1v3.2c1.3-.1 2.7-1.6 3.1-3.2h2.1c-.4 2-1.8 3.5-2.8 4.1 1 .5 2.6 1.8 3.2 4.1h-2.3c-.5-1.6-1.7-2.8-3.4-2.9v2.9h-.1z" fill="#fff"/></svg>`;
+  const yandexIcon = `<svg class="auth-id-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FC3F1D"/><path d="M13.6 7.5h-.9c-1.5 0-2.3.8-2.3 2 0 1.4.6 2 1.8 2.8l1 .7-3 4.5H7.7l2.6-3.9c-1.5-1.1-2.4-2.1-2.4-4 0-2.3 1.6-3.9 4.7-3.9h3.1v11.8h-2.1V7.5z" fill="#fff"/></svg>`;
+
+  el.modalBody.innerHTML = `
+    <div class="auth-id-head">
+      <h2 class="auth-id-title">Войти</h2>
+      <button type="button" class="auth-id-close" id="authIdCloseBtn" aria-label="Закрыть">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="auth-id-tabs" role="tablist" aria-label="Способ входа">
+      <button type="button" class="auth-id-tab is-active" data-auth-tab="id" role="tab" aria-selected="true">Вход по ID</button>
+      <button type="button" class="auth-id-tab" data-auth-tab="pass" role="tab" aria-selected="false">Код или пароль</button>
+    </div>
+
+    <div class="auth-id-panel" data-auth-panel="id">
+      <div class="auth-id-providers">
+        <button type="button" class="auth-id-provider" data-auth-provider="МТС ID">
+          <span>Войти с</span>${mtsIcon}<span>ID</span>
+        </button>
+        <button type="button" class="auth-id-provider" data-auth-provider="Сбер ID">
+          ${sberIcon}<span>Войти по Сбер ID</span>
+        </button>
+        <button type="button" class="auth-id-provider" data-auth-provider="VK ID">
+          ${vkIcon}<span>Войти с VK ID</span>
+        </button>
+        <button type="button" class="auth-id-provider" data-auth-provider="Яндекс ID">
+          ${yandexIcon}<span>Войти с Яндекс ID</span>
+        </button>
+      </div>
+      <p class="auth-id-legal">
+        Используя сторонние сервисы авторизации, вы даёте согласие на обработку своих персональных данных в соответствии с <a href="#" id="authLegalLink">Политикой в отношении обработки персональных данных.</a>
+      </p>
+    </div>
+
+    <div class="auth-id-panel" data-auth-panel="pass" hidden>
+      <form id="articleAuthForm" class="auth-id-form">
+        <div class="field">
+          <label for="authLoginInput">Телефон или e-mail</label>
+          <input id="authLoginInput" type="text" placeholder="+7 (999) 000-00-00 или mail@example.ru" required />
+        </div>
+        <div class="field">
+          <label for="authPassInput">Пароль</label>
+          <input id="authPassInput" type="password" placeholder="Введите пароль" required />
+        </div>
+        <button type="submit" class="primary-btn auth-id-submit">Войти и забрать награду</button>
+      </form>
+    </div>
+  `;
+
+  document.getElementById('authIdCloseBtn').onclick = () => closeModal();
+  const legalLink = document.getElementById('authLegalLink');
+  if (legalLink) {
+    legalLink.onclick = e => {
+      e.preventDefault();
+      showToast('Политика в отношении обработки персональных данных');
+    };
+  }
+
+  el.modalBody.querySelectorAll('[data-auth-tab]').forEach(btn => {
+    btn.onclick = () => {
+      const tab = btn.dataset.authTab;
+      el.modalBody.querySelectorAll('[data-auth-tab]').forEach(b => {
+        const active = b.dataset.authTab === tab;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      el.modalBody.querySelectorAll('[data-auth-panel]').forEach(p => {
+        p.hidden = p.dataset.authPanel !== tab;
+      });
+      if (tab === 'pass') {
+        const loginInput = document.getElementById('authLoginInput');
+        if (loginInput) loginInput.focus();
+      }
+    };
+  });
+
+  el.modalBody.querySelectorAll('[data-auth-provider]').forEach(btn => {
+    btn.onclick = () => {
+      closeModal();
+      showToast(`Вход через ${btn.dataset.authProvider} выполнен — награда «Первопроходец Клуба» ваша!`);
+    };
+  });
+
+  document.getElementById('articleAuthForm').onsubmit = e => {
+    e.preventDefault();
+    closeModal();
+    showToast('Вы вошли и получили награду «Первопроходец Клуба»!');
+  };
+}
+
+function showFirstReadAwardPopup() {
+  if (firstReadAwardShown) return;
+  firstReadAwardShown = true;
+
+  const award = typeof AUTHOR_AWARDS !== 'undefined'
+    ? AUTHOR_AWARDS.find(a => a.id === 'first_read')
+    : null;
+  if (award) {
+    award.earned = true;
+    award.date = 'только что';
+  }
+  if (typeof openBestiaryAwardCard === 'function') {
+    openBestiaryAwardCard('first_read', {
+      unlockedNow: true,
+      claimLabel: 'Забрать награду',
+      hideShare: true,
+      onClaim: () => openAuthClaimModal()
+    });
+  }
+}
+
+function setupFirstReadAwardObserver() {
+  if (firstReadAwardObserver) {
+    firstReadAwardObserver.disconnect();
+    firstReadAwardObserver = null;
+  }
+  const sentinel = document.getElementById('articleReadEndSentinel');
+  if (!sentinel || firstReadAwardShown) return;
+  firstReadAwardObserver = new IntersectionObserver(entries => {
+    if (state.view !== 'article') return;
+    if (entries.some(entry => entry.isIntersecting)) {
+      firstReadAwardObserver.disconnect();
+      firstReadAwardObserver = null;
+      showFirstReadAwardPopup();
+    }
+  }, { threshold: 0.1 });
+  firstReadAwardObserver.observe(sentinel);
+}
+
 function openArticle(postId, options = {}) {
   if (state.view && state.view !== 'article') {
     state.articlePrevView = state.view;
@@ -1200,30 +1409,33 @@ if (el.articleContentSlot) {
       setView('author');
       return;
     }
-    const voteBtn = e.target.closest('[data-article-vote]');
-    if (voteBtn) {
+    const emojiToggleBtn = e.target.closest('[data-article-emoji-toggle]');
+    if (emojiToggleBtn) {
+      const emojiChar = emojiToggleBtn.dataset.articleEmojiToggle;
+      if (!emojiChar) return;
       const post = getArticlePost();
-      const linked = findLinkedClubPost(post);
-      const dir = Number(voteBtn.dataset.articleVote);
-      post.votes += post.userVote === dir ? -dir : dir - post.userVote;
-      post.userVote = post.userVote === dir ? 0 : dir;
-      if (linked?.post) {
-        linked.post.votes = post.votes;
-        linked.post.userVote = post.userVote;
+      const originIcon = emojiToggleBtn.querySelector('.article-react-icon') || emojiToggleBtn;
+      const originRect = originIcon.getBoundingClientRect();
+      const { activated } = applyEmojiToggleToPost(post, emojiChar, 'article');
+      if (activated) {
+        const artSrc = DNS_EMOJI_ART_MAP[emojiChar]?.src || null;
+        const cx = originRect.left + originRect.width / 2;
+        const cy = originRect.top + originRect.height / 2;
+        spawnWidgetGhostEmoji(cx, cy, emojiChar, artSrc);
+        launchWidgetReactionBurst(cx, cy, emojiChar, artSrc);
+        const updatedChip = [...document.querySelectorAll('#articleFooterActions [data-article-emoji-toggle]')]
+          .find(btn => btn.dataset.articleEmojiToggle === emojiChar);
+        if (updatedChip) {
+          const updatedIcon = updatedChip.querySelector('.article-react-icon');
+          const updatedCount = updatedChip.querySelector('.article-react-count');
+          triggerJellyAnimation(updatedIcon, 'dns-widget-jelly', 560);
+          if (updatedCount) triggerJellyAnimation(updatedCount, 'dns-widget-count-bump', 420);
+          spawnWidgetShockwave(updatedChip);
+        }
       }
-      const actionsBox = document.getElementById('articleFooterActions');
-      if (actionsBox) actionsBox.innerHTML = renderArticleActionsMarkup(post);
-      return;
-    }
-    if (e.target.closest('[data-article-react]')) {
-      const post = getArticlePost();
-      const linked = findLinkedClubPost(post);
-      if (post.reactions == null) post.reactions = 0;
-      post.userReacted = !post.userReacted;
-      post.reactions += post.userReacted ? 1 : -1;
-      if (linked?.post) linked.post.reactions = post.reactions;
-      const actionsBox = document.getElementById('articleFooterActions');
-      if (actionsBox) actionsBox.innerHTML = renderArticleActionsMarkup(post);
+      if (cardEmojiPopoverEl && !cardEmojiPopoverEl.hidden && cardEmojiActiveTarget?.postId === post.id) {
+        renderCardEmojiPopoverContent(cardEmojiPopoverEl, post);
+      }
       return;
     }
     if (e.target.closest('[data-scroll-comments]')) {

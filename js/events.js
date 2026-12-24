@@ -475,16 +475,6 @@ document.getElementById('viewAuthor').addEventListener('click', e => {
     }
     return;
   }
-  const commentOpenBtn = e.target.closest('[data-open-article-comments]');
-  if (commentOpenBtn) {
-    openArticle(commentOpenBtn.dataset.openArticleComments, { scrollToComments: true });
-    return;
-  }
-  const articleCard = e.target.closest('[data-open-article]');
-  if (articleCard && !e.target.closest('.pin-btn, .vote, .react')) {
-    openArticle(articleCard.dataset.openArticle);
-    return;
-  }
   if (e.target.closest('#authorAnalyticsBtn')) {
     setView('author-analytics');
     return;
@@ -581,6 +571,17 @@ document.addEventListener('click', e => {
   const clubLinkBtn = e.target.closest('[data-open-club]');
   if (clubLinkBtn && !e.target.closest('[data-join-club]')) {
     setView('community', clubLinkBtn.dataset.openClub);
+    return;
+  }
+  const commentOpenBtn = e.target.closest('[data-open-article-comments]');
+  if (commentOpenBtn) {
+    openArticle(commentOpenBtn.dataset.openArticleComments, { scrollToComments: true });
+    return;
+  }
+  const articleCard = e.target.closest('[data-open-article]');
+  if (articleCard && !e.target.closest('.pin-btn, .vote, .react, .post-wide-owner-btn, .post-wide-more-btn, [data-toggle-bookmark], [data-play-video]')) {
+    openArticle(articleCard.dataset.openArticle);
+    return;
   }
 });
 

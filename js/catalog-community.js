@@ -458,15 +458,19 @@ function renderClubAsideWidgets(club) {
       .sort((a, b) => (b.comments || 0) - (a.comments || 0))
       .slice(0, 3);
     hotEl.innerHTML = hotPosts.length
-      ? hotPosts.map(p => `
-        <div class="club-hot-item">
+      ? hotPosts.map(p => {
+        const canOpen = p.id === 'intel' || p.id === 'a-intel';
+        const targetId = p.id === 'intel' ? 'a-intel' : p.id;
+        return `
+        <div class="club-hot-item"${canOpen ? ` data-open-article="${targetId}"` : ''}>
           <div class="club-hot-title">${p.title}</div>
           <span class="club-hot-comments">
             <img src="assets/chat.svg" alt="" width="14" height="14" />
             <span>${formatCompact(p.comments || 0)}</span>
           </span>
         </div>
-      `).join('')
+      `;
+      }).join('')
       : '<div class="club-aside-empty">Пока нет активных обсуждений.</div>';
   }
 
@@ -626,13 +630,14 @@ function renderFeedPostCardHtml(p, options = {}) {
          <button type="button" class="post-wide-owner-btn" data-author-edit-post="${p.id}" title="Редактировать пост" aria-label="Редактировать пост">${editPostSvg}</button>
        </div>`
     : '';
-  const canOpenArticle = scope === 'author' && p.id === 'a-intel';
+  const canOpenArticle = p.id === 'a-intel' || p.id === 'intel';
+  const articleTargetId = p.id === 'intel' ? 'a-intel' : p.id;
   const avatarHtml = typeof renderAuthorMiniAvatar === 'function'
     ? renderAuthorMiniAvatar(40, authorRing, authorAvatar)
     : `<img class="post-wide-avatar" src="${authorAvatar}" alt="" width="40" height="40" style="box-shadow:0 0 0 2px ${authorRing}" />`;
 
   return `
-    <article class="post-wide${canOpenArticle ? ' is-clickable' : ''}"${canOpenArticle ? ` data-open-article="${p.id}"` : ''}>
+    <article class="post-wide${canOpenArticle ? ' is-clickable' : ''}"${canOpenArticle ? ` data-open-article="${articleTargetId}"` : ''}>
       <div class="post-wide-head">
         <div class="post-wide-avatar-wrap">${avatarHtml}${clubBadgeHtml}</div>
         <div class="post-wide-author-meta">

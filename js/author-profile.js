@@ -167,6 +167,10 @@ function renderAuthorPage() {
   if (karmaLabelEl) {
     karmaLabelEl.textContent = authorStatus.title;
   }
+  const karmaIconSlot = document.getElementById('authorKarmaIconSlot');
+  if (karmaIconSlot && typeof renderKarmaStatusIconHtml === 'function') {
+    karmaIconSlot.innerHTML = renderKarmaStatusIconHtml(authorStatus.title);
+  }
   const sectorLabelEl = document.getElementById('authorSectorLabel');
   if (sectorLabelEl) {
     sectorLabelEl.textContent = currentSector.shortName;
@@ -634,13 +638,14 @@ function openBestiaryAwardCard(awardId, options = {}) {
       </button>
 
       <div class="card-stage-column">
+        ${isUnlockMode ? `
+          <div class="top-badge-wrap">
+            <div class="top-badge">${topBadgeText}</div>
+          </div>
+        ` : ''}
+
         <div class="card-3d-stage" id="card3dStage">
           <div class="card-motion-rig" id="cardMotionRig">
-            ${isUnlockMode ? `
-              <div class="top-badge-wrap">
-                <div class="top-badge">${topBadgeText}</div>
-              </div>
-            ` : ''}
 
             <div class="pixel-card" id="pixelBestiaryCard" data-rarity="${cardRarityAttr}">
               <div class="pixel-card-front">
@@ -699,10 +704,10 @@ function openBestiaryAwardCard(awardId, options = {}) {
 
         <div class="card-below-actions">
           ${isUnlockMode
-            ? `<button type="button" class="card-below-btn is-primary" id="pixelActionBtn">Забрать</button>
-               <button type="button" class="card-below-btn" id="pixelShareBtn">${shareIconSvg}<span>Поделиться</span></button>`
+            ? `<button type="button" class="card-below-btn is-primary" id="pixelActionBtn">${options.claimLabel || 'Забрать'}</button>
+               ${options.hideShare ? '' : `<button type="button" class="card-below-btn" id="pixelShareBtn">${shareIconSvg}<span>Поделиться</span></button>`}`
             : `<button type="button" class="card-below-btn" id="pixelActionBtn">${shareIconSvg}<span>Поделиться</span></button>`}
-          ${award.earned && authorState.mode === 'author' && hasApplicablePerk
+          ${award.earned && authorState.mode === 'author' && hasApplicablePerk && !options.onClaim
             ? `<button type="button" class="card-below-btn is-accent" id="pixelApplyPerkBtn">Применить в профиле</button>`
             : ''}
         </div>
@@ -794,6 +799,10 @@ function openBestiaryAwardCard(awardId, options = {}) {
 
   document.getElementById('pixelActionBtn').addEventListener('click', () => {
     if (isUnlockMode) {
+      if (typeof options.onClaim === 'function') {
+        options.onClaim();
+        return;
+      }
       closeModal();
       return;
     }

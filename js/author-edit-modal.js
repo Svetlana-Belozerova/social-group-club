@@ -203,17 +203,16 @@ function openAuthorEditModal() {
             <div class="pe-avatar-box">
               ${renderAuthorMiniAvatar(68, draftRing, draftAvatar)}
               <div class="pe-avatar-box-info">
-                <span class="pe-avatar-box-title">JPG, PNG или WebP</span>
-                <span class="pe-avatar-box-sub">Можно кликнуть и на аватар в превью сверху</span>
+                <div class="pe-card-actions">
+                  <label class="secondary-btn pe-upload-btn">
+                    ${uploadIconSvg}
+                    <span>Загрузить фото</span>
+                    <input type="file" accept="image/*" id="authorAvatarFileInputCard" hidden />
+                  </label>
+                  ${isCustomAvatar ? `<button type="button" class="text-btn pe-reset-btn" id="authorResetAvatarBtn">Сбросить</button>` : ''}
+                </div>
+                <span class="pe-avatar-box-sub">JPG, PNG или WebP</span>
               </div>
-            </div>
-            <div class="pe-card-actions">
-              <label class="secondary-btn pe-upload-btn">
-                ${uploadIconSvg}
-                <span>Загрузить фото</span>
-                <input type="file" accept="image/*" id="authorAvatarFileInputCard" hidden />
-              </label>
-              ${isCustomAvatar ? `<button type="button" class="text-btn pe-reset-btn" id="authorResetAvatarBtn">Сбросить</button>` : ''}
             </div>
           </section>
 

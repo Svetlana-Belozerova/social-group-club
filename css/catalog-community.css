@@ -1316,6 +1316,43 @@
   cursor: not-allowed;
   filter: grayscale(0.5);
 }
+.locked-hover-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  min-width: 196px;
+  max-width: 280px;
+  width: max-content;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #23262e;
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(15, 18, 26, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  pointer-events: none;
+  z-index: 9999;
+}
+.locked-hover-tooltip[hidden] {
+  display: none;
+}
+.locked-hover-tooltip .lht-title {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 700;
+  color: #fff;
+}
+.locked-hover-tooltip .lht-desc {
+  font-size: 12.5px;
+  line-height: 17px;
+  font-weight: 400;
+  color: #e2e8f0;
+}
+.pe-swatch.is-locked .pe-swatch-tip {
+  display: none !important;
+}
 .card-emoji-opt-icon {
   width: 26px;
   height: 26px;
@@ -1771,6 +1808,15 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+.post-wide.is-clickable {
+  cursor: pointer;
+}
+.post-wide.is-clickable .post-wide-title {
+  transition: color 0.15s ease;
+}
+.post-wide.is-clickable:hover .post-wide-title {
+  color: var(--brand);
 }
 .post-wide-head {
   display: flex;

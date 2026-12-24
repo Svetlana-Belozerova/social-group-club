@@ -363,6 +363,23 @@ const AUTHOR_AWARDS = [
       { type: 'reaction', label: 'Реакция: Искра', emoji: '⚡' }
     ],
     earned: false
+  },
+  {
+    id: 'first_read',
+    code: '#019',
+    branch: 'start',
+    branchLabel: 'Старт',
+    title: 'Первопроходец Клуба',
+    image: 'assets/awards/first_read.jpg',
+    description: 'Дочитал свою первую статью на DNS Клубе до самого конца.',
+    date: 'только что',
+    rarity: 'common',
+    rarityLabel: 'ОБЫЧНАЯ',
+    holdersPct: '78%',
+    karma: 15,
+    secret: false,
+    perks: [],
+    earned: false
   }
 ];
 
