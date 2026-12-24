@@ -30,10 +30,10 @@ const AUTHOR_STATUSES = [
   },
   {
     level: 5,
-    title: 'Эксперт',
+    title: 'Активист',
     minKarma: 2000,
     condition: '25+ публикаций или 50+ решений в Q&A',
-    perk: 'Повышенный вес голоса и метка «Эксперт»'
+    perk: 'Повышенный вес голоса и метка «Активист»'
   },
   {
     level: 6,
@@ -131,9 +131,9 @@ const authorProgression = {
 
 const SECTOR_PEERS = [
   { name: 'Максим Ветров', status: 'Мастер железа', avatar: 'assets/header-avatar.png', ring: '#FC8507', points: 615 },
-  { name: 'Алина Громова', status: 'Эксперт', avatar: 'assets/avatar.png', ring: '#9C72FF', points: 540 },
+  { name: 'Алина Громова', status: 'Активист', avatar: 'assets/avatar.png', ring: '#9C72FF', points: 540 },
   { name: 'Сергей Волков', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#51BCB6', points: 465 },
-  { name: 'Дарья Ким', status: 'Эксперт', avatar: 'assets/avatar.png', ring: '#FC8507', points: 390 },
+  { name: 'Дарья Ким', status: 'Активист', avatar: 'assets/avatar.png', ring: '#FC8507', points: 390 },
   { name: 'Егор Соколов', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#449AFF', points: 345 },
   { name: 'Ольга Белова', status: 'Энтузиаст', avatar: 'assets/avatar.png', ring: '#3DBE8C', points: 290 },
   { name: 'Илья Новиков', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#E85D4C', points: 260 },

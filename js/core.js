@@ -18,6 +18,7 @@ const el = {
   sideNav: document.getElementById('sideNav'),
   navScrim: document.getElementById('navScrim'),
   navList: document.getElementById('navList'),
+  navCommunities: document.getElementById('navCommunities'),
   viewCatalog: document.getElementById('viewCatalog'),
   viewCommunity: document.getElementById('viewCommunity'),
   viewAuthor: document.getElementById('viewAuthor'),
@@ -41,7 +42,6 @@ const el = {
   catalogSearchInput: document.getElementById('catalogSearchInput'),
   catalogSortBtn: document.getElementById('catalogSortBtn'),
   catalogSortMenu: document.getElementById('catalogSortMenu'),
-  catalogSortLabel: document.getElementById('catalogSortLabel'),
   modalBackdrop: document.getElementById('modalBackdrop'),
   modalDialog: document.getElementById('modalDialog'),
   modalDefaultHead: document.getElementById('modalDefaultHead'),
@@ -79,6 +79,26 @@ function renderSidebarNav() {
       <span class="nav-label">${label}</span>
     </button>
   `).join('');
+
+  el.navCommunities.innerHTML = SIDEBAR_CLUBS.map(club => {
+    const avatar = club.avatar
+      ? `<img src="${club.avatar}" alt="" width="28" height="28" />`
+      : `<span class="nav-club-avatar">
+          <img src="${club.avatarBg}" alt="" width="28" height="28" />
+          <img class="nav-club-avatar-icon" src="${club.avatarIcon}" alt="" width="16.4706" height="16.4706" />
+        </span>`;
+    return `
+      <button type="button" class="nav-community" data-open-club="${club.id}">
+        ${avatar}
+        <span class="nav-label">${club.label}</span>
+      </button>
+    `;
+  }).join('') + `
+    <button type="button" class="nav-see-all" data-nav-see-all>
+      <span class="nav-label">Смотреть все</span>
+      <img src="assets/nav-arrow-right.svg" alt="" width="24" height="24" />
+    </button>
+  `;
 }
 
 function setView(view, clubId = null) {
@@ -116,8 +136,10 @@ function setView(view, clubId = null) {
   });
 
   if (view === 'catalog') {
+    document.querySelectorAll('.nav-item.active').forEach(n => n.classList.remove('active'));
     renderCatalog();
   } else if (view === 'community') {
+    document.querySelectorAll('.nav-item.active').forEach(n => n.classList.remove('active'));
     renderCommunityPage();
   } else if (view === 'author-analytics') {
     if (typeof renderAuthorAnalyticsPage === 'function') renderAuthorAnalyticsPage();

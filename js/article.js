@@ -55,13 +55,13 @@ function renderArticleActionsMarkup(post) {
           <img src="assets/chevron-down.svg" alt="" width="20" height="20" />
         </button>
       </div>
+      ${post.reactions != null
+        ? `<button type="button" class="react${post.userReacted ? ' on-up' : ''}" data-article-react="1" aria-label="Реакции"><img src="assets/emoji.png" alt="" width="20" height="20" /><span data-article-react-count>${formatCompact(post.reactions)}</span></button>`
+        : renderEmptyReactionButtonHtml('data-article-react="1"')}
       <button type="button" class="react" data-scroll-comments="1" aria-label="Перейти к комментариям">
         <img src="assets/chat.svg" alt="" width="20" height="20" />
         <span data-article-comment-count>${formatCompact(post.comments)}</span>
       </button>
-      ${post.reactions != null
-        ? `<button type="button" class="react${post.userReacted ? ' on-up' : ''}" data-article-react="1" aria-label="Реакции"><img src="assets/emoji.png" alt="" width="20" height="20" /><span data-article-react-count>${formatCompact(post.reactions)}</span></button>`
-        : `<button type="button" class="react icon-only" data-article-react="1" aria-label="Реакции"><img src="assets/smile.svg" alt="" width="20" height="20" /></button>`}
     </div>
   `;
 }
@@ -285,11 +285,17 @@ function ensurePostEmojis(post) {
   return post.emojis;
 }
 
+const EMPTY_REACTION_FACE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="rx-face react-empty-icon" aria-hidden="true"><g opacity="0.3" fill="#32353E"><circle cx="12" cy="11.75" r="9" stroke="#32353E" stroke-width="1.5" fill="none"/><circle cx="8.7" cy="9.89" r="1.26"/><circle cx="15.3" cy="9.89" r="1.26"/><path class="rx-mouth" d="M8.208 14.558 C7.608 13.55 9.024 12.722 9.672 13.622 C10.668 15.122 13.332 15.122 14.328 13.622 C14.976 12.722 16.392 13.55 15.792 14.558 C14.124 17.126 9.876 17.126 8.208 14.558 Z"/><path class="rx-fallback" display="none" d="M7.056 13.202 C7.008 12.83 7.188 12.614 7.572 12.614 C10.524 12.614 13.476 12.614 16.428 12.614 C16.812 12.614 16.992 12.83 16.944 13.202 C16.248 19.622 7.752 19.622 7.056 13.202 Z"/></g></svg>`;
+
+function renderEmptyReactionButtonHtml(attrs) {
+  return `<button type="button" class="react icon-only" ${attrs} aria-label="Добавить реакцию">${EMPTY_REACTION_FACE_SVG}</button>`;
+}
+
 function renderWidgetReactionPillHtml(post, scopePrefix) {
   const emojis = ensurePostEmojis(post);
   const activeList = emojis.filter(e => (e.count || 0) >= 1);
   if (!activeList.length) {
-    return `<button type="button" class="react icon-only" data-widget-react="${scopePrefix}:${post.id}" aria-label="Поставить реакцию" title="Поставить реакцию"><img class="react-empty-icon" src="assets/smile.svg" alt="" width="20" height="20" /></button>`;
+    return renderEmptyReactionButtonHtml(`data-widget-react="${scopePrefix}:${post.id}"`);
   }
   const total = activeList.reduce((sum, e) => sum + e.count, 0);
   const hasUserActive = activeList.some(e => e.active);
@@ -548,6 +554,7 @@ function handlePostReactionAfterToggle(pop, post, scope, emojiChar, emojiId, cli
   const liveAnchor = findWidgetReactButton(scope, post.id);
   if (liveAnchor) {
     cardEmojiAnchorBtn = liveAnchor;
+    liveAnchor.classList.add('is-open');
     positionCardEmojiPopover(pop, liveAnchor);
   }
 
@@ -932,6 +939,9 @@ function ensureCardEmojiPopover() {
 }
 
 function closeCardEmojiPopover() {
+  if (cardEmojiAnchorBtn) {
+    cardEmojiAnchorBtn.classList.remove('is-open');
+  }
   if (cardEmojiPopoverEl) {
     cardEmojiPopoverEl.hidden = true;
     cardEmojiPopoverEl.classList.remove('is-entering');
@@ -955,8 +965,12 @@ function openCardEmojiPopover(anchorBtn, scope, postId) {
     closeCardEmojiPopover();
     return;
   }
+  if (cardEmojiAnchorBtn && cardEmojiAnchorBtn !== anchorBtn) {
+    cardEmojiAnchorBtn.classList.remove('is-open');
+  }
   cardEmojiActiveTarget = { scope, postId };
   cardEmojiAnchorBtn = anchorBtn;
+  anchorBtn.classList.add('is-open');
   renderCardEmojiPopoverContent(pop, post);
   pop.hidden = false;
   positionCardEmojiPopover(pop, anchorBtn);

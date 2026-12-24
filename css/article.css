@@ -252,6 +252,12 @@
 .article-footer-bar .actions {
   margin-top: 0;
 }
+.article-footer-bar .dns-article-actions-row > .dns-article-emojis-group {
+  order: 2;
+}
+.article-footer-bar .dns-article-actions-row > .dns-tooltip-trigger {
+  order: 3;
+}
 .article-share-btn {
   display: inline-flex;
   align-items: center;

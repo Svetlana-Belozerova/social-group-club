@@ -74,7 +74,7 @@ const AUTHOR_AWARDS = [
     holdersPct: '18%',
     karma: 50,
     secret: false,
-    perks: [{ type: 'cover_upload', label: 'Свой фон профиля' }, { type: 'reaction', label: 'Реакция: Разгон', emoji: '🚀' }],
+    perks: [{ type: 'cover_icon', label: 'Иконка фона: Очки' }, { type: 'reaction', label: 'Реакция: Разгон', emoji: '🚀' }],
     earned: true
   },
   {
@@ -631,6 +631,109 @@ function renderNickBadgeIcon(awardOrId, extraClass = '') {
   return `<span class="nb-icon nb-${id}${extraClass ? ` ${extraClass}` : ''}" aria-hidden="true"><span class="nb-core">${builder(`nbg${nickBadgeUidCounter}`)}</span></span>`;
 }
 
-function canUploadCustomCover() {
-  return Boolean(AUTHOR_AWARDS.find(a => a.id === 'overclock' && a.earned));
+const AUTHOR_COVER_FILLS = [
+  { id: 'ghost_night', kind: 'color', value: '#29185e', label: 'Ночной призрак', unlockBy: null, tone: 'dark' },
+  { id: 'alien_violet', kind: 'color', value: '#4d3692', label: 'Фиолетовый пришелец', unlockBy: null, tone: 'dark' },
+  { id: 'dns_orange', kind: 'color', value: '#FC8507', label: 'Оранжевый DNS', unlockBy: 'first_build', tone: 'light' },
+  { id: 'teal', kind: 'color', value: '#0f766e', label: 'Бирюзовый', unlockBy: 'first_build', tone: 'dark' },
+  { id: 'slate', kind: 'color', value: '#334155', label: 'Графитовый', unlockBy: 'first_build', tone: 'dark' },
+  { id: 'twilight_grad', kind: 'gradient', value: 'linear-gradient(135deg, #1e1b4b 0%, #7c3aed 55%, #db2777 100%)', label: 'Сумеречный градиент', unlockBy: 'twilight', tone: 'dark' },
+  { id: 'hit_grad', kind: 'gradient', value: 'linear-gradient(135deg, #FC8507 0%, #F43F5E 100%)', label: 'Градиент «Хит»', unlockBy: 'feed_king', tone: 'light' },
+  { id: 'vet_grad', kind: 'gradient', value: 'linear-gradient(135deg, #FDE047 0%, #EA580C 100%)', label: 'Золотой градиент', unlockBy: 'ten', tone: 'light' },
+  { id: 'coral', kind: 'color', value: '#E85D4C', label: 'Коралловый', unlockBy: 'archmage', tone: 'light' },
+  { id: 'emerald', kind: 'color', value: '#047857', label: 'Изумрудный', unlockBy: 'no_reboot', tone: 'dark' },
+  { id: 'rgb_grad', kind: 'gradient', value: 'conic-gradient(from 180deg, #ff5e5e, #ffbd2e, #34d399, #38bdf8, #a855f7, #ff5e5e)', label: 'RGB-перелив', unlockBy: 'jack_of_all', tone: 'dark' },
+  /* Размытые фото-фоны (assets/cover-fills). value — CSS-шорткат background, без кавычек внутри url(). */
+  { id: 'blur_amethyst', kind: 'image', value: 'url(assets/cover-fills/blur-amethyst.png) center / cover no-repeat, #4a2f7a', label: 'Аметистовая дымка', unlockBy: null, tone: 'dark' },
+  { id: 'blur_indigo', kind: 'image', value: 'url(assets/cover-fills/blur-indigo.png) center / cover no-repeat, #3f3477', label: 'Индиго', unlockBy: null, tone: 'dark' },
+  { id: 'blur_mist', kind: 'image', value: 'url(assets/cover-fills/blur-mist.png) center / cover no-repeat, #6f7898', label: 'Утренний туман', unlockBy: null, tone: 'dark' },
+  { id: 'blur_aurora', kind: 'image', value: 'url(assets/cover-fills/blur-aurora.png) center / cover no-repeat, #2a6a5e', label: 'Аврора', unlockBy: null, tone: 'dark' },
+  { id: 'blur_sunset', kind: 'image', value: 'url(assets/cover-fills/blur-sunset.png) center / cover no-repeat, #8a5a6e', label: 'Закат', unlockBy: null, tone: 'dark' },
+  { id: 'blur_neon', kind: 'image', value: 'url(assets/cover-fills/blur-neon.png) center / cover no-repeat, #2b3a5c', label: 'Неоновая ночь', unlockBy: null, tone: 'dark' }
+];
+
+const AUTHOR_COVER_ICONS = [
+  { id: 'none', label: 'Без иконок', src: null, unlockBy: null },
+  { id: 'ghost', label: 'Призрак', src: 'assets/cover-icons/ghost.svg', unlockBy: null },
+  { id: 'alien', label: 'Пришелец', src: 'assets/cover-icons/alien.svg', unlockBy: null },
+  { id: 'star', label: 'Звезда', src: 'assets/cover-icons/star.svg', unlockBy: 'first_build' },
+  { id: 'star_four', label: 'Искра', src: 'assets/cover-icons/star-four.svg', unlockBy: 'first_build' },
+  { id: 'sunglasses', label: 'Очки', src: 'assets/cover-icons/sunglasses.svg', unlockBy: 'overclock' },
+  { id: 'game', label: 'Геймпад', src: 'assets/cover-icons/game-controller.svg', unlockBy: 'keyboard' },
+  { id: 'sword', label: 'Меч', src: 'assets/cover-icons/sword.svg', unlockBy: 'twilight' },
+  { id: 'bug', label: 'Жук', src: 'assets/cover-icons/bug.svg', unlockBy: 'editor' },
+  { id: 'puzzle', label: 'Пазл', src: 'assets/cover-icons/puzzle.svg', unlockBy: 'helper' },
+  { id: 'flower', label: 'Цветок', src: 'assets/cover-icons/flower.svg', unlockBy: 'first_aid' },
+  { id: 'cat', label: 'Кот', src: 'assets/cover-icons/cat.svg', unlockBy: 'club_year' },
+  { id: 'snowflake', label: 'Снежинка', src: 'assets/cover-icons/snowflake.svg', unlockBy: 'no_reboot' },
+  { id: 'shooting_star', label: 'Падающая звезда', src: 'assets/cover-icons/shooting-star.svg', unlockBy: 'ten' },
+  { id: 'basketball', label: 'Баскетбол', src: 'assets/cover-icons/basketball.svg', unlockBy: 'lore_keeper' },
+  { id: 'soccer', label: 'Футбол', src: 'assets/cover-icons/soccer.svg', unlockBy: 'feed_king' },
+  { id: 'coins', label: 'Монеты', src: 'assets/cover-icons/coins.svg', unlockBy: 'hardware_oracle' },
+  { id: 'virus', label: 'Вирус', src: 'assets/cover-icons/virus.svg', unlockBy: 'archmage' },
+  { id: 'biohazard', label: 'Биоугроза', src: 'assets/cover-icons/biohazard.svg', unlockBy: 'archmage' },
+  { id: 'eyes', label: 'Глаза', src: 'assets/cover-icons/eyes.svg', unlockBy: 'thread_soul' },
+  { id: 'confetti', label: 'Конфетти', src: 'assets/cover-icons/confetti.svg', unlockBy: 'feed_king' },
+  { id: 'checkerboard', label: 'Шахматка', src: 'assets/cover-icons/checkerboard.svg', unlockBy: 'thread_spark' },
+  { id: 'orange_slice', label: 'Апельсин', src: 'assets/cover-icons/orange-slice.svg', unlockBy: 'lore_keeper' },
+  { id: 'tree_palm', label: 'Пальма', src: 'assets/cover-icons/tree-palm.svg', unlockBy: 'jack_of_all' }
+];
+
+function isCoverUnlockOpen(item) {
+  if (!item || !item.unlockBy) return true;
+  return Boolean(AUTHOR_AWARDS.find(a => a.id === item.unlockBy && a.earned));
+}
+
+function getCoverUnlockInfo(item) {
+  if (!item || !item.unlockBy) return { unlocked: true, reason: 'Доступно всем' };
+  const reqAward = AUTHOR_AWARDS.find(a => a.id === item.unlockBy);
+  const unlocked = isCoverUnlockOpen(item);
+  if (unlocked) {
+    return {
+      unlocked: true,
+      reason: reqAward && !reqAward.secret ? `Открыто за «${reqAward.title}»` : 'Открыто'
+    };
+  }
+  const awardTitle = reqAward && !reqAward.secret ? `«${reqAward.title}»` : 'секретную награду';
+  const descPart = reqAward && !reqAward.secret && reqAward.description ? ` — ${reqAward.description}` : '';
+  return {
+    unlocked: false,
+    reason: `Откроется за награду ${awardTitle}${descPart}`
+  };
+}
+
+function getAuthorCoverFill(fillId) {
+  return AUTHOR_COVER_FILLS.find(f => f.id === fillId) || AUTHOR_COVER_FILLS[0];
+}
+
+function getAuthorCoverIcon(iconId) {
+  return AUTHOR_COVER_ICONS.find(i => i.id === iconId) || AUTHOR_COVER_ICONS[0];
+}
+
+/* Раскладка иконок фиксированная (COVER_ICON_LAYOUT в data-clubs.js), меняется только картинка. */
+function renderAuthorCoverIconsHtml(iconId) {
+  const icon = getAuthorCoverIcon(iconId);
+  if (!icon || !icon.src) return '';
+  return renderCoverPatternHtml(icon.src);
+}
+
+function applyAuthorCoverView(root, coverState, iconCount = 28) {
+  if (!root) return;
+  const fill = getAuthorCoverFill(coverState?.fillId);
+  const icon = getAuthorCoverIcon(coverState?.iconId);
+  const img = root.querySelector('[data-cover-img]');
+  const fillEl = root.querySelector('[data-cover-fill]');
+  const iconsEl = root.querySelector('[data-cover-icons]');
+  if (img) img.hidden = true;
+  /* Тип заливки на корне: для фото-фонов CSS отключает тёмную вуаль .hero-dim/.pe-preview-dim */
+  root.dataset.coverKind = fill.kind || 'color';
+  if (fillEl) {
+    fillEl.hidden = false;
+    fillEl.style.background = fill.value;
+  }
+  if (iconsEl) {
+    const tone = fill.tone || 'dark';
+    iconsEl.className = iconsEl.className.replace(/\bis-(dark|light)\b/g, '').trim() + ` is-${tone}`;
+    iconsEl.innerHTML = renderAuthorCoverIconsHtml(icon?.id, iconCount);
+  }
 }

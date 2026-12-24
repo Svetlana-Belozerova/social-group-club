@@ -35,11 +35,6 @@
       </div>
 
       <div class="header-right">
-        <div class="view-switch" role="group" aria-label="Переключатель экранов">
-          <button type="button" class="active" data-view-target="catalog">Сообщества</button>
-          <button type="button" data-view-target="community">Страница клуба</button>
-        </div>
-
         <button type="button" class="header-icon desktop-only" id="headerSearchBtn" aria-label="Поиск">
           <img src="assets/search.svg" alt="" width="24" height="24" />
         </button>
@@ -80,15 +75,14 @@
             <span>Меню</span>
             <button type="button" class="close" id="closeNavBtn" aria-label="Закрыть меню">×</button>
           </div>
-          <div class="view-switch mobile-only" role="group" aria-label="Переключатель экранов">
-            <button type="button" class="active" data-view-target="catalog">Сообщества</button>
-            <button type="button" data-view-target="community">Страница клуба</button>
+          <div class="nav-main">
+            <div class="nav-list" id="navList"></div>
+            <div class="nav-communities" id="navCommunities"></div>
+            <button type="button" class="shop-btn">
+              <span class="shop-label">За покупками в</span>
+              <img src="assets/dns.svg" alt="DNS" width="40" height="14" />
+            </button>
           </div>
-          <div class="nav-list" id="navList"></div>
-          <button type="button" class="shop-btn" style="margin-top: 12px;">
-            За покупками в
-            <img src="assets/dns.svg" alt="DNS" width="40" height="14" />
-          </button>
         </div>
 
         <div class="nav-foot">
@@ -108,9 +102,9 @@
             <img src="assets/vk.svg" alt="ВКонтакте" width="16" height="16" />
             <img src="assets/tg.svg" alt="Telegram" width="16" height="16" />
           </div>
-          <button type="button" class="collapse desktop-only" id="collapseNavBtn">
+          <button type="button" class="collapse desktop-only" id="collapseNavBtn" aria-expanded="true" aria-label="Свернуть">
             <img src="assets/nav-chevron.svg" alt="" width="20" height="20" />
-            Свернуть
+            <span class="collapse-label">Свернуть</span>
           </button>
         </div>
       </nav>
@@ -121,16 +115,22 @@
           <!-- ==================== ЭКРАН 1: СПИСОК СООБЩЕСТВ ==================== -->
           <div id="viewCatalog" class="view is-active">
             <div class="section-head catalog-head">
-              <h2>Сообщества DNS Клуба</h2>
-              <div class="tags catalog-access-tags" id="accessTags">
-                <button type="button" class="tag active" data-access="all">Все сообщества</button>
-                <button type="button" class="tag" data-access="joined">Мои подписки</button>
+              <h2>Сообщества</h2>
+              <div class="tabs catalog-access-tabs" id="accessTags">
+                <button type="button" class="tab active" data-access="all">Все сообщества</button>
+                <button type="button" class="tab" data-access="joined">Мои подписки</button>
               </div>
-              <button type="button" class="primary-btn catalog-create-btn" id="openCreateClubBtn">Создать сообщество</button>
             </div>
 
-            <!-- Панель поиска и фильтров в стиле .panel -->
-            <section class="panel filter-panel">
+            <section class="catalog-create-banner" aria-label="Создать своё сообщество">
+              <div class="catalog-banner-copy">
+                <h3>Создайте своё сообщество</h3>
+                <p>Собирайте людей с общими интересами и делитесь постами</p>
+              </div>
+              <button type="button" class="primary-btn catalog-banner-btn" id="openCreateClubBtn">Создать сообщество</button>
+            </section>
+
+            <div class="catalog-filters">
               <div class="search-row">
                 <div class="search-box">
                   <img src="assets/search.svg" alt="" width="18" height="18" class="search-box-icon" />
@@ -138,16 +138,11 @@
                 </div>
               </div>
 
-              <div class="tabs" id="categoryTabs"></div>
-            </section>
-
-            <!-- Популярные сообщества (крупные плитки) -->
-            <section class="catalog-section" id="popularClubsSection">
-              <div class="catalog-sort-bar">
-                <div class="sort-wrap">
-                  <button type="button" class="sort" id="catalogSortBtn">
-                    <span id="catalogSortLabel">По популярности</span>
-                    <img src="assets/sort-chevron.svg" alt="" width="18" height="18" />
+              <div class="catalog-tags-row">
+                <div class="tags" id="categoryTabs"></div>
+                <div class="sort-wrap club-sort-wrap catalog-sort-wrap">
+                  <button type="button" class="club-sort-btn" id="catalogSortBtn" aria-label="По популярности" title="По популярности" aria-haspopup="true">
+                    <img src="assets/sort.svg" alt="" width="18" height="18" />
                   </button>
                   <div class="sort-menu sort-menu--left" id="catalogSortMenu" hidden>
                     <button type="button" class="active" data-sort="popular">По популярности</button>
@@ -155,6 +150,10 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <!-- Популярные сообщества (крупные плитки) -->
+            <section class="catalog-section" id="popularClubsSection">
               <div class="section-head">
                 <span class="section-icon">
                   <img src="assets/trophy.svg" alt="" width="20" height="20" />
@@ -191,9 +190,11 @@
               <span id="crumbTitle" class="crumb-curr">Warhammer 40 000</span>
             </div>
 
-            <!-- Hero-блок консистентный с профилем автора (.hero > .hero-cover + .hero-dim + .hero-card) -->
-            <section class="hero">
-              <img class="hero-cover" id="clubHeroCover" src="assets/cover.png" alt="" />
+            <!-- Hero-блок консистентный с профилем автора (.hero > .hero-cover-fill + .hero-cover-icons + .hero-dim + .hero-card) -->
+            <section class="hero" id="clubHero">
+              <div class="hero-cover-fill" id="clubHeroFill"></div>
+              <div class="hero-cover-icons" id="clubHeroIcons" aria-hidden="true"></div>
+        <div class="cover-blur" aria-hidden="true"></div>
               <div class="hero-dim"></div>
               <div class="hero-card">
                 <div class="hero-top">
@@ -208,8 +209,8 @@
                         <h1 class="author-name" id="clubTitle">Warhammer 40 000</h1>
                       </div>
                       <div class="hero-actions desktop-inline">
-                        <button type="button" class="secondary-btn" id="clubAskBtn">Добавить пост</button>
                         <button type="button" class="primary-btn" id="clubJoinBtn">Подписаться</button>
+                        <button type="button" class="secondary-btn" id="clubAskBtn">Добавить пост</button>
                       </div>
                     </div>
 
@@ -224,7 +225,7 @@
                       </span>
                       <span class="stat">
                         <img src="assets/trophy.svg" alt="" width="20" height="20" />
-                        <span id="clubRankVal">Топ-3 раздела</span>
+                        <span id="clubRankVal">Топ-3</span>
                       </span>
                     </div>
                   </div>
@@ -234,62 +235,75 @@
               </div>
             </section>
 
-            <!-- Split-панели (как Награды + Сообщества в профиле автора) -->
-            <section class="split">
-              <div class="panel">
-                <div class="section-head">
-                  <span class="section-icon"><img src="assets/users.svg" alt="" width="20" height="20" /></span>
-                  <h2>Кураторы и актив</h2>
-                  <button type="button" class="ghost-pill" id="showMembersTabBtn">Все участники</button>
-                </div>
-                <div class="curators-list" id="curatorsList"></div>
-              </div>
+            <div class="club-layout">
+              <div class="club-main">
+                <!-- Лента публикаций (табы + теги + сортировка + посты) -->
+                <section>
+                  <div class="feed-head">
+                    <div class="tabs" id="clubFeedTabs">
+                      <button type="button" class="tab active" data-club-tab="feed">Лента 240</button>
+                      <button type="button" class="tab" data-club-tab="answers">Ответы</button>
+                      <button type="button" class="tab" data-club-tab="unanswered">Ждут ответа <span class="club-tab-badge" id="clubUnansweredBadge">0</span></button>
+                      <button type="button" class="tab" data-club-tab="events">События 3</button>
+                      <button type="button" class="tab" data-club-tab="members">Участники</button>
+                    </div>
 
-              <div class="panel">
-                <div class="section-head">
-                  <span class="section-icon"><img src="assets/ring.svg" alt="" width="20" height="20" /></span>
-                  <h2>Правила клуба</h2>
-                  <span class="ghost-pill" id="rulesCountPill">3 правила</span>
-                </div>
-                <div class="rules-list" id="rulesList"></div>
-              </div>
-            </section>
-
-            <!-- Закреплённые публикации (3 колонки, как .pinned в профиле автора) -->
-            <section>
-              <div class="section-head">
-                <span class="section-icon"><img src="assets/blog.svg" alt="" width="20" height="20" /></span>
-                <h2>Закреплённые материалы</h2>
-              </div>
-              <div class="pinned" id="pinnedGrid"></div>
-            </section>
-
-            <!-- Лента публикаций (табы + теги + сортировка + строки .row) -->
-            <section>
-              <div class="feed-head">
-                <div class="tabs" id="clubFeedTabs">
-                  <button type="button" class="tab active" data-club-tab="feed">Лента 240</button>
-                  <button type="button" class="tab" data-club-tab="discussions">Обсуждения 48</button>
-                  <button type="button" class="tab" data-club-tab="events">События 3</button>
-                  <button type="button" class="tab" data-club-tab="members">Участники</button>
-                </div>
-
-                <div class="tags" id="clubTopicTags"></div>
-
-                <div class="sort-wrap">
-                  <button type="button" class="sort" id="clubSortBtn">
-                    <span id="clubSortLabel">По популярности</span>
-                    <img src="assets/sort-chevron.svg" alt="" width="18" height="18" />
-                  </button>
-                  <div class="sort-menu" id="clubSortMenu" hidden>
-                    <button type="button" class="active" data-club-sort="popular">По популярности</button>
-                    <button type="button" data-club-sort="new">Сначала новые</button>
+                    <div class="club-tags-row">
+                      <div class="tags" id="clubTopicTags"></div>
+                      <div class="sort-wrap club-sort-wrap">
+                        <button type="button" class="club-sort-btn" id="clubSortBtn" aria-label="По популярности" title="По популярности" aria-haspopup="true">
+                          <img src="assets/sort.svg" alt="" width="18" height="18" />
+                        </button>
+                        <div class="sort-menu sort-menu--left" id="clubSortMenu" hidden>
+                          <button type="button" class="active" data-club-sort="popular">По популярности</button>
+                          <button type="button" class="data-club-sort-new" data-club-sort="new">Сначала новые</button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
+
+                  <div class="feed" id="clubFeedList" style="margin-top: 16px;"></div>
+                </section>
               </div>
 
-              <div class="feed" id="clubFeedList" style="margin-top: 16px;"></div>
-            </section>
+              <aside class="club-aside" aria-label="Боковая панель сообщества">
+                <div class="panel">
+                  <div class="section-head">
+                    <span class="section-icon"><img src="assets/trophy.svg" alt="" width="20" height="20" /></span>
+                    <h2>Топ авторов</h2>
+                  </div>
+                  <div class="top-authors-list" id="clubTopAuthorsList"></div>
+                </div>
+
+                <div class="panel">
+                  <div class="club-pinned-poll" id="clubPinnedPoll"></div>
+                </div>
+
+                <div class="panel">
+                  <div class="section-head">
+                    <span class="section-icon"><img src="assets/section-chat.svg" alt="" width="20" height="20" /></span>
+                    <h2>Обсуждаемое</h2>
+                  </div>
+                  <div class="club-hot-list" id="clubHotTopicsList"></div>
+                </div>
+
+                <div class="panel">
+                  <div class="section-head">
+                    <span class="section-icon"><img src="assets/comm-users.svg" alt="" width="20" height="20" /></span>
+                    <h2>Новички</h2>
+                  </div>
+                  <div class="club-newcomers-list" id="clubNewcomersList"></div>
+                </div>
+
+                <div class="panel">
+                  <div class="section-head">
+                    <span class="section-icon"><img src="assets/section-smile.svg" alt="" width="20" height="20" /></span>
+                    <h2>Лучшие комментарии</h2>
+                  </div>
+                  <div class="club-best-comments" id="clubBestCommentsList"></div>
+                </div>
+              </aside>
+            </div>
           </div>
 
           <!-- ==================== ЭКРАН 3: ПРОФИЛЬ АВТОРА (из dns-club-author) ==================== -->
@@ -306,9 +320,11 @@
               </div>
             </div>
 
-            <section class="hero">
-              <img class="hero-cover" id="authorCoverImg" src="assets/cover.png" alt="" />
+            <section class="hero" id="authorHero">
+              <div class="hero-cover-fill" id="authorCoverFill" data-cover-fill></div>
               <div class="hero-dim"></div>
+              <div class="hero-cover-icons" id="authorCoverIcons" data-cover-icons aria-hidden="true"></div>
+        <div class="cover-blur" aria-hidden="true"></div>
               <div class="hero-card">
                 <div class="hero-top">
                   <div class="avatar-wrap" id="authorAvatarWrap" style="--ring: #FC8507">
@@ -345,50 +361,73 @@
               </div>
             </section>
 
-            <div class="split">
-              <section class="panel awards-panel">
-                <div class="section-head">
-                  <span class="section-icon"><img src="assets/trophy.svg" alt="" width="20" height="20" /></span>
-                  <h2>Награды <span class="section-count" id="authorAwardsCount"></span></h2>
-                  <button type="button" class="ghost-pill" id="authorAllAwardsBtn">Смотреть все</button>
-                </div>
-                <div class="awards-shelf" id="authorAwardsGrid"></div>
-              </section>
-
-              <section class="panel">
-                <div class="section-head">
-                  <span class="section-icon"><img src="assets/comm-users.svg" alt="" width="20" height="20" /></span>
-                  <h2>Сообщества</h2>
-                  <button type="button" class="ghost-pill" id="authorAllClubsBtn">Смотреть все</button>
-                </div>
-                <div class="communities" id="authorCommunitiesList"></div>
-              </section>
-            </div>
-
             <section>
               <div class="section-head">
                 <span class="section-icon"><img src="assets/blog.svg" alt="" width="20" height="20" /></span>
-                <h2>Закреплённые статьи</h2>
+                <h2>Закреплённые материалы</h2>
               </div>
               <div class="pinned" id="authorPinnedGrid"></div>
             </section>
 
-            <section class="feed-head">
-              <div class="tabs" id="authorFeedTabs"></div>
-              <div class="tags" id="authorFeedTags"></div>
-              <div class="sort-wrap">
-                <button type="button" class="sort" id="authorSortBtn">
-                  <span id="authorSortLabel">По популярности</span>
-                  <img src="assets/sort-chevron.svg" alt="" width="18" height="18" />
-                </button>
-                <div class="sort-menu sort-menu--left" id="authorSortMenu" hidden>
-                  <button type="button" class="active" data-author-sort="По популярности">По популярности</button>
-                  <button type="button" data-author-sort="Сначала новые">Сначала новые</button>
-                  <button type="button" data-author-sort="Сначала старые">Сначала старые</button>
-                </div>
+            <div class="author-layout">
+              <div class="author-main">
+                <section class="feed-head">
+                  <div class="tabs" id="authorFeedTabs"></div>
+                  <div class="author-tags-row">
+                    <div class="tags" id="authorFeedTags"></div>
+                    <div class="sort-wrap club-sort-wrap">
+                      <button type="button" class="club-sort-btn" id="authorSortBtn" aria-label="По популярности" title="По популярности" aria-haspopup="true">
+                        <img src="assets/sort.svg" alt="" width="18" height="18" />
+                      </button>
+                      <div class="sort-menu sort-menu--left" id="authorSortMenu" hidden>
+                        <button type="button" class="active" data-author-sort="По популярности">По популярности</button>
+                        <button type="button" data-author-sort="Сначала новые">Сначала новые</button>
+                        <button type="button" data-author-sort="Сначала старые">Сначала старые</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="feed" id="authorFeedList"></div>
+                </section>
               </div>
-              <div class="feed" id="authorFeedList"></div>
-            </section>
+
+              <aside class="author-aside" aria-label="Правая панель автора">
+                <section class="panel awards-panel">
+                  <div class="section-head">
+                    <span class="section-icon"><img src="assets/trophy.svg" alt="" width="20" height="20" /></span>
+                    <h2>Награды <span class="section-count" id="authorAwardsCount"></span></h2>
+                    <button type="button" class="ghost-pill" id="authorAllAwardsBtn">Все</button>
+                  </div>
+                  <div class="awards-shelf" id="authorAwardsGrid"></div>
+                </section>
+
+                <section class="panel" id="authorAsideStatusPanel">
+                  <div class="section-head">
+                    <span class="section-icon"><img src="assets/section-status.svg" alt="" width="20" height="20" /></span>
+                    <h2>Статус автора</h2>
+                    <button type="button" class="ghost-pill" id="authorAsideStatusMoreBtn">Подробнее</button>
+                  </div>
+                  <div id="authorAsideStatusBody"></div>
+                </section>
+
+                <section class="panel" id="authorAsideSectorPanel">
+                  <div class="section-head">
+                    <span class="section-icon"><img src="assets/section-sector.svg" alt="" width="20" height="20" /></span>
+                    <h2>Сектор</h2>
+                    <button type="button" class="ghost-pill" id="authorAsideSectorMoreBtn">Подробнее</button>
+                  </div>
+                  <div id="authorAsideSectorBody"></div>
+                </section>
+
+                <section class="panel">
+                  <div class="section-head">
+                    <span class="section-icon"><img src="assets/comm-users.svg" alt="" width="20" height="20" /></span>
+                    <h2>Сообщества</h2>
+                    <button type="button" class="ghost-pill" id="authorAllClubsBtn">Все</button>
+                  </div>
+                  <div class="communities" id="authorCommunitiesList"></div>
+                </section>
+              </aside>
+            </div>
           </div>
 
           <!-- ==================== ЭКРАН 4: ЦЕНТР УВЕДОМЛЕНИЙ ==================== -->

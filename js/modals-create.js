@@ -115,87 +115,311 @@ function openCreateModal(mode) {
   el.modalBackdrop.hidden = false;
   syncOverlayScrollLock();
   if (mode === 'club') {
-    el.modalDialog.className = 'modal narrow';
-    el.modalDefaultHead.hidden = false;
-    el.modalTitle.textContent = 'Создать сообщество';
-    el.modalSubtitle.textContent = 'Новый раздел на DNS Клубе';
-    let draftAvatarUrl = '';
-    let draftCoverUrl = '';
+    el.modalDialog.className = 'modal profile-edit-modal cc-modal';
+    el.modalDefaultHead.hidden = true;
+
+    const sectionAvatarMap = {
+      'Железо и ПК': { bgSvg: 'assets/c-chip-bg.svg', iconSvg: 'assets/c-chip-icon.svg' },
+      'Игры и настолки': { bgSvg: 'assets/c-dice-bg.svg', iconSvg: 'assets/c-dice-icon.svg' },
+      'Хобби': { bgSvg: 'assets/c-cat-bg.svg', iconSvg: 'assets/c-cat-icon.svg' },
+      'Кулинария': { bgSvg: 'assets/c-pot-bg.svg', iconSvg: 'assets/c-pot-icon.svg' },
+      'Научпоп': { bgSvg: 'assets/c-atom-bg.svg', iconSvg: 'assets/c-atom-icon.svg' }
+    };
+    const availableSections = [
+      ...CATEGORIES.filter(c => c !== 'Все'),
+      ...(typeof EXTRA_CATEGORIES !== 'undefined' ? EXTRA_CATEGORIES : [])
+    ];
+    let draftTitle = '';
+    let draftBio = '';
+    let draftSections = [availableSections[0] || 'Железо и ПК'];
+    let draftCoverFillId = AUTHOR_COVER_FILLS[0].id;
+    let draftCoverIconId = 'star_four';
+
+    const checkIconSvg = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7.2 5.6 10.2 11.5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const noneBadgeSvg = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M4.2 11.8 11.8 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+    const getFillObj = () => AUTHOR_COVER_FILLS.find(f => f.id === draftCoverFillId) || AUTHOR_COVER_FILLS[0];
+    const getIconObj = () => AUTHOR_COVER_ICONS.find(i => i.id === draftCoverIconId) || AUTHOR_COVER_ICONS[0];
+    const getAvatarPair = () => sectionAvatarMap[draftSections[0]] || sectionAvatarMap['Железо и ПК'];
+
     el.modalBody.innerHTML = `
-      <form id="createClubForm">
-        <div class="upload-grid">
-          <label class="upload-box" id="avatarUploadBox">
-            <input type="file" accept="image/*" id="clubAvatarInput" />
-            <div id="avatarPreviewWrap">
-              <div class="upload-box-title">Аватарка</div>
-              <div class="upload-box-hint">PNG, JPG или SVG</div>
+      <div class="pe-head">
+        <div>
+          <h3>Создать сообщество</h3>
+          <p>Превью большого и маленького виджетов обновляется сразу при изменениях</p>
+        </div>
+        <button type="button" class="close" id="ccCloseBtn" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="pe-preview-wrap">
+        <div class="cc-preview-grid">
+          <div class="cc-preview-col">
+            <span class="cc-preview-label">Большой виджет</span>
+            <div id="ccPreviewBig"></div>
+          </div>
+          <div class="cc-preview-col">
+            <span class="cc-preview-label">Маленький виджет</span>
+            <div id="ccPreviewSmall"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pe-body">
+        <section class="pe-card">
+          <div class="pe-field">
+            <label for="ccTitleInput">Название сообщества</label>
+            <input id="ccTitleInput" class="cc-text-input" type="text" maxlength="48" placeholder="Например: Аудиофилы и Hi-Fi" />
+          </div>
+          <div class="pe-field">
+            <label for="ccBioInput">Описание</label>
+            <textarea id="ccBioInput" class="pe-bio-input cc-textarea" rows="2" maxlength="220" placeholder="О чём ваше сообщество?"></textarea>
+          </div>
+          <div class="cc-avatar-note">
+            Аватарка не загружается вручную — иконка будет автоматически сгенерирована исходя из выбранной тематики.
+          </div>
+        </section>
+
+        <section class="pe-card">
+          <div class="pe-group-head">
+            <h4>Разделы</h4>
+            <span class="pe-group-hint">Можно выбрать несколько</span>
+          </div>
+          <div class="cc-multiselect" id="ccSectionsSelect">
+            <button type="button" class="cc-multiselect-btn" id="ccSectionsBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="cc-multiselect-value" id="ccSectionsValue">${draftSections.join(', ')}</span>
+              <img src="assets/sort-chevron.svg" alt="" width="18" height="18" />
+            </button>
+            <div class="cc-multiselect-menu" id="ccSectionsMenu" role="listbox" aria-multiselectable="true" hidden>
+              ${availableSections.map(sec => {
+                const active = draftSections.includes(sec);
+                return `
+                  <button type="button" class="cc-multiselect-opt${active ? ' is-selected' : ''}" data-cc-section="${sec}" role="option" aria-selected="${active}">
+                    <span class="cc-multiselect-check">${checkIconSvg}</span>
+                    <span>${sec}</span>
+                  </button>
+                `;
+              }).join('')}
             </div>
-          </label>
-          <label class="upload-box" id="coverUploadBox">
-            <input type="file" accept="image/*" id="clubCoverInput" />
-            <div id="coverPreviewWrap" style="width:100%">
-              <div class="upload-box-title">Фон (обложка)</div>
-              <div class="upload-box-hint">Рекомендуем 16:9</div>
-            </div>
-          </label>
+          </div>
+        </section>
+
+        <section class="pe-card">
+          <div class="pe-group-head">
+            <h4>Фон сообщества</h4>
+            <span class="pe-group-hint" id="ccCoverHint"></span>
+          </div>
+          <div class="pe-swatch-grid" id="ccCoverFills">
+            ${AUTHOR_COVER_FILLS.map(fill => `
+              <button type="button"
+                class="pe-swatch${fill.id === draftCoverFillId ? ' is-selected' : ''}"
+                style="--sw-bg:${fill.value}"
+                data-cc-fill="${fill.id}"
+                title="${fill.label}"
+                aria-label="${fill.label}">
+                <span class="pe-swatch-fill"></span>
+                <span class="pe-swatch-check">${checkIconSvg}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="pe-group-head">
+            <h4>Иконки на фоне</h4>
+          </div>
+          <div class="pe-cover-icon-grid" id="ccCoverIcons">
+            ${AUTHOR_COVER_ICONS.map(icon => `
+              <button type="button"
+                class="pe-swatch pe-cover-icon${icon.id === draftCoverIconId ? ' is-selected' : ''}"
+                data-cc-icon="${icon.id}"
+                title="${icon.label}"
+                aria-label="${icon.label}">
+                <span class="pe-swatch-fill pe-cover-icon-fill">
+                  ${icon.src ? `<img src="${icon.src}" alt="" />` : noneBadgeSvg}
+                </span>
+                <span class="pe-swatch-check">${checkIconSvg}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      </div>
+
+      <div class="pe-footer">
+        <span class="pe-dirty-status"></span>
+        <div class="pe-footer-actions">
+          <button type="button" class="secondary-btn" id="ccCancelBtn">Отмена</button>
+          <button type="button" class="primary-btn" id="ccSubmitBtn">Создать сообщество</button>
         </div>
-        <div class="field">
-          <label>Название сообщества</label>
-          <input required name="title" placeholder="Например: Аудиофилы и Hi-Fi" />
-        </div>
-        <div class="field">
-          <label>Категория</label>
-          <select name="category">
-            ${CATEGORIES.filter(c => c !== 'Все').map(c => `<option>${c}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label>Описание</label>
-          <textarea required name="bio" rows="3" placeholder="О чём ваше сообщество?"></textarea>
-        </div>
-        <button type="submit" class="primary-btn" style="width:100%;justify-content:center;">Создать клуб</button>
-      </form>
+      </div>
     `;
-    document.getElementById('clubAvatarInput').onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      draftAvatarUrl = URL.createObjectURL(file);
-      document.getElementById('avatarPreviewWrap').innerHTML = `
-        <img class="upload-thumb-avatar" src="${draftAvatarUrl}" alt="Аватар" />
-        <div class="upload-box-hint" style="margin-top:4px">${file.name}</div>
+
+    const renderClubPreviews = () => {
+      const fillObj = getFillObj();
+      const iconObj = getIconObj();
+      const av = getAvatarPair();
+      const titleText = draftTitle.trim() || 'Название сообщества';
+      const bioText = draftBio.trim() || 'Краткое описание сообщества появится здесь.';
+      const previewClub = {
+        coverFill: fillObj.value,
+        coverTone: fillObj.tone || 'dark',
+        coverIcon: iconObj.src || ''
+      };
+
+      document.getElementById('ccCoverHint').textContent = `${fillObj.label}${iconObj.src ? ` · ${iconObj.label}` : ''}`;
+
+      document.getElementById('ccPreviewBig').innerHTML = `
+        <article class="club-card cc-preview-card">
+          <div class="club-card-cover">
+            ${renderClubCoverHtml(previewClub, 8)}
+            <div class="club-cover-stats">
+              <span class="club-stat-badge"><img src="assets/users.svg" alt="" width="14" height="14" /><span>1</span></span>
+              <span class="club-stat-badge"><img src="assets/blog.svg" alt="" width="14" height="14" /><span>0</span></span>
+            </div>
+            <span class="club-card-join"><img src="assets/plus.svg" alt="" width="16" height="16" /></span>
+          </div>
+          <div class="club-card-body">
+            <div class="club-card-top">
+              <div class="comm-avatar-lg">
+                <img class="bg" src="${av.bgSvg}" alt="" /><img class="fg" src="${av.iconSvg}" alt="" />
+              </div>
+              <h3 class="club-card-title">${titleText}</h3>
+            </div>
+            <p class="club-card-desc">${bioText}</p>
+          </div>
+        </article>
+      `;
+
+      document.getElementById('ccPreviewSmall').innerHTML = `
+        <article class="club-row-card cc-preview-card">
+          <div class="club-row-head">
+            <div class="club-row-top">
+              <div class="club-row-avatar">
+                <img class="bg" src="${av.bgSvg}" alt="" /><img class="fg" src="${av.iconSvg}" alt="" />
+              </div>
+              <div class="club-row-info">
+                <h3 class="club-row-title">${titleText}</h3>
+                <div class="club-row-stats">
+                  <span class="club-row-stat"><img src="assets/users.svg" alt="" width="14" height="14" /><span>1</span></span>
+                  <span class="club-row-stat"><img src="assets/blog.svg" alt="" width="14" height="14" /><span>0</span></span>
+                </div>
+              </div>
+            </div>
+            <span class="club-card-join club-row-join"><img src="assets/plus.svg" alt="" width="16" height="16" /></span>
+          </div>
+          <div class="club-row-desc-box">
+            <p class="club-row-desc">${bioText}</p>
+          </div>
+        </article>
       `;
     };
-    document.getElementById('clubCoverInput').onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      draftCoverUrl = URL.createObjectURL(file);
-      document.getElementById('coverPreviewWrap').innerHTML = `
-        <img class="upload-thumb-cover" src="${draftCoverUrl}" alt="Фон" />
-        <div class="upload-box-hint" style="margin-top:4px">${file.name}</div>
-      `;
+
+    renderClubPreviews();
+
+    document.getElementById('ccCloseBtn').onclick = closeModal;
+    document.getElementById('ccCancelBtn').onclick = closeModal;
+
+    document.getElementById('ccTitleInput').oninput = e => {
+      draftTitle = e.target.value;
+      renderClubPreviews();
     };
-    document.getElementById('createClubForm').onsubmit = e => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
+    document.getElementById('ccBioInput').oninput = e => {
+      draftBio = e.target.value;
+      renderClubPreviews();
+    };
+
+    const sectionsSelect = document.getElementById('ccSectionsSelect');
+    const sectionsBtn = document.getElementById('ccSectionsBtn');
+    const sectionsMenu = document.getElementById('ccSectionsMenu');
+    const sectionsValue = document.getElementById('ccSectionsValue');
+
+    sectionsBtn.onclick = e => {
+      e.stopPropagation();
+      const willOpen = sectionsMenu.hidden;
+      sectionsMenu.hidden = !willOpen;
+      sectionsBtn.setAttribute('aria-expanded', String(willOpen));
+    };
+
+    sectionsMenu.onclick = e => {
+      e.stopPropagation();
+      const opt = e.target.closest('[data-cc-section]');
+      if (!opt) return;
+      const sec = opt.dataset.ccSection;
+      if (draftSections.includes(sec)) {
+        if (draftSections.length === 1) return;
+        draftSections = draftSections.filter(s => s !== sec);
+      } else {
+        draftSections = [...draftSections, sec];
+      }
+      sectionsValue.textContent = draftSections.join(', ');
+      sectionsMenu.querySelectorAll('[data-cc-section]').forEach(node => {
+        const active = draftSections.includes(node.dataset.ccSection);
+        node.classList.toggle('is-selected', active);
+        node.setAttribute('aria-selected', String(active));
+      });
+      renderClubPreviews();
+    };
+
+    el.modalBody.onclick = e => {
+      if (!e.target.closest('#ccSectionsSelect')) {
+        sectionsMenu.hidden = true;
+        sectionsBtn.setAttribute('aria-expanded', 'false');
+      }
+    };
+
+    document.getElementById('ccCoverFills').onclick = e => {
+      const btn = e.target.closest('[data-cc-fill]');
+      if (!btn) return;
+      draftCoverFillId = btn.dataset.ccFill;
+      document.querySelectorAll('#ccCoverFills [data-cc-fill]').forEach(node => {
+        node.classList.toggle('is-selected', node.dataset.ccFill === draftCoverFillId);
+      });
+      renderClubPreviews();
+    };
+
+    document.getElementById('ccCoverIcons').onclick = e => {
+      const btn = e.target.closest('[data-cc-icon]');
+      if (!btn) return;
+      draftCoverIconId = btn.dataset.ccIcon;
+      document.querySelectorAll('#ccCoverIcons [data-cc-icon]').forEach(node => {
+        node.classList.toggle('is-selected', node.dataset.ccIcon === draftCoverIconId);
+      });
+      renderClubPreviews();
+    };
+
+    document.getElementById('ccSubmitBtn').onclick = () => {
+      const title = draftTitle.trim();
+      const bio = draftBio.trim();
+      if (!title) {
+        document.getElementById('ccTitleInput').focus();
+        showToast('Введите название сообщества');
+        return;
+      }
+      if (!bio) {
+        document.getElementById('ccBioInput').focus();
+        showToast('Добавьте описание сообщества');
+        return;
+      }
+      const fillObj = getFillObj();
+      const iconObj = getIconObj();
+      const av = getAvatarPair();
       const id = 'club-' + Date.now();
-      const title = fd.get('title').toString().trim();
       CLUBS.unshift({
         id,
         title,
-        category: fd.get('category').toString(),
-        bgSvg: 'assets/c-chip-bg.svg',
-        iconSvg: 'assets/c-chip-icon.svg',
-        customAvatar: draftAvatarUrl || null,
-        coverImg: draftCoverUrl || 'assets/cover.png',
-        ringColor: '#FC8507',
+        category: draftSections[0],
+        categories: [...draftSections],
+        bgSvg: av.bgSvg,
+        iconSvg: av.iconSvg,
+        customAvatar: null,
+        coverFill: fillObj.value,
+        coverTone: fillObj.tone || 'dark',
+        coverIcon: iconObj.src || '',
+        ringColor: null,
         members: 1,
         membersLabel: '1',
         postsCount: '0',
         rankLabel: 'Новое',
         joined: true,
         createdOrder: 99,
-        bio: fd.get('bio').toString().trim(),
-        curators: [{ name: 'Вы', role: 'Основатель', avatar: 'assets/header-avatar.png', ring: '#FC8507' }],
+        bio,
+        curators: [{ name: 'Вы', role: 'Основатель', avatar: 'assets/header-avatar.png', ring: draftRing }],
         rules: [{ title: '1. Уважительное общение', body: 'Базовое правило сообщества.' }],
         posts: [],
         events: []
@@ -804,7 +1028,7 @@ function openCreateModal(mode) {
         title,
         excerpt,
         blocks,
-        image: draftCoverUrl || firstImage || (targetClub ? targetClub.coverImg : 'assets/cover.png'),
+        image: draftCoverUrl || firstImage || 'assets/cover.png',
         author: 'Isaac Clarke',
         tag: postType.tag,
         postType: postType.id,

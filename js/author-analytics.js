@@ -127,6 +127,7 @@ function formatNumberSpaced(n) {
 function renderAuthorAnalyticsPage() {
   const container = el.viewAuthorAnalytics;
   if (!container) return;
+  const isAuthor = authorState.mode === 'author';
 
   const data = AUTHOR_ANALYTICS_DATA[authorAnalyticsState.period] || AUTHOR_ANALYTICS_DATA['30d'];
   const metric = authorAnalyticsState.metric || 'views';
@@ -193,13 +194,22 @@ function renderAuthorAnalyticsPage() {
     ['all', 'Всё время']
   ];
 
-  const sortOptions = [
-    ['views', 'Просмотры'],
-    ['likes', 'Лайки'],
-    ['comments', 'Комментарии'],
-    ['bookmarks', 'Закладки'],
-    ['readRatio', 'Дочитывания']
-  ];
+  const sortOptions = isAuthor
+    ? [
+      ['views', 'Просмотры'],
+      ['likes', 'Лайки'],
+      ['comments', 'Комментарии'],
+      ['bookmarks', 'Закладки'],
+      ['readRatio', 'Дочитывания']
+    ]
+    : [
+      ['views', 'Просмотры'],
+      ['likes', 'Лайки'],
+      ['comments', 'Комментарии']
+    ];
+  if (!isAuthor && !sortOptions.some(([id]) => id === authorAnalyticsState.sort)) {
+    authorAnalyticsState.sort = 'views';
+  }
 
   container.innerHTML = `
     <div class="an-topbar">
@@ -208,6 +218,7 @@ function renderAuthorAnalyticsPage() {
           ${backIconSvg}
         </button>
         <h1 class="an-title">Аналитика</h1>
+        ${!isAuthor ? '<span class="an-public-badge">Публичная статистика</span>' : ''}
       </div>
 
       <div class="an-periods" role="group" aria-label="Период статистики">
@@ -217,14 +228,14 @@ function renderAuthorAnalyticsPage() {
       </div>
     </div>
 
-    <section class="an-kpi-grid" aria-label="Ключевые показатели">
+    <section class="an-kpi-grid${isAuthor ? '' : ' is-public'}" aria-label="Ключевые показатели">
       <article class="an-kpi-card">
         <div class="an-kpi-head">
           <span>Просмотры</span>
           <span class="an-delta ${data.kpis.views.up ? 'is-up' : 'is-down'}">${data.kpis.views.delta}</span>
         </div>
         <strong class="an-kpi-val">${formatNumberSpaced(data.kpis.views.value)}</strong>
-        <span class="an-kpi-sub">Уникальных читателей: ${formatNumberSpaced(data.kpis.views.value * 0.74)}</span>
+        ${isAuthor ? `<span class="an-kpi-sub">Уникальных читателей: ${formatNumberSpaced(data.kpis.views.value * 0.74)}</span>` : ''}
       </article>
 
       <article class="an-kpi-card">
@@ -242,9 +253,10 @@ function renderAuthorAnalyticsPage() {
           <span class="an-delta ${data.kpis.comments.up ? 'is-up' : 'is-down'}">${data.kpis.comments.delta}</span>
         </div>
         <strong class="an-kpi-val">${formatNumberSpaced(data.kpis.comments.value)}</strong>
-        <span class="an-kpi-sub">В закладках: ${formatNumberSpaced(data.reactions.bookmarks)}</span>
+        ${isAuthor ? `<span class="an-kpi-sub">В закладках: ${formatNumberSpaced(data.reactions.bookmarks)}</span>` : ''}
       </article>
 
+      ${isAuthor ? `
       <article class="an-kpi-card">
         <div class="an-kpi-head">
           <span>Подписчики</span>
@@ -253,8 +265,10 @@ function renderAuthorAnalyticsPage() {
         <strong class="an-kpi-val">+${formatNumberSpaced(data.kpis.subs.value)}</strong>
         <span class="an-kpi-sub">${data.kpis.subs.subNote}</span>
       </article>
+      ` : ''}
     </section>
 
+    ${isAuthor ? `
     <section class="panel an-funnel-panel" aria-label="Воронка охвата">
       <div class="an-panel-head">
         <div>
@@ -317,6 +331,7 @@ function renderAuthorAnalyticsPage() {
         </div>
       </div>
     </section>
+    ` : ''}
 
     <section class="panel an-table-panel">
       <div class="an-panel-head">
@@ -337,10 +352,10 @@ function renderAuthorAnalyticsPage() {
             <tr>
               <th>Материал</th>
               <th>Просмотры</th>
-              <th>Дочитыв.</th>
+              ${isAuthor ? '<th>Дочитыв.</th>' : ''}
               <th>Лайки</th>
               <th>Коммент.</th>
-              <th>Закладки</th>
+              ${isAuthor ? '<th>Закладки</th>' : ''}
               <th>Рейтинг</th>
             </tr>
           </thead>
@@ -357,10 +372,10 @@ function renderAuthorAnalyticsPage() {
                   </div>
                 </td>
                 <td class="an-num${sortBy === 'views' ? ' is-sorted' : ''}">${formatCompact(p._views)}</td>
-                <td class="an-num${sortBy === 'readRatio' ? ' is-sorted' : ''}">${p._readRatio}%</td>
+                ${isAuthor ? `<td class="an-num${sortBy === 'readRatio' ? ' is-sorted' : ''}">${p._readRatio}%</td>` : ''}
                 <td class="an-num${sortBy === 'likes' ? ' is-sorted' : ''}">${formatCompact(p._likes)}</td>
                 <td class="an-num${sortBy === 'comments' ? ' is-sorted' : ''}">${formatCompact(p._comments)}</td>
-                <td class="an-num${sortBy === 'bookmarks' ? ' is-sorted' : ''}">${formatCompact(p._bookmarks)}</td>
+                ${isAuthor ? `<td class="an-num${sortBy === 'bookmarks' ? ' is-sorted' : ''}">${formatCompact(p._bookmarks)}</td>` : ''}
                 <td class="an-num"><span class="an-ratio-pill">${p._upRatio}%</span></td>
               </tr>
             `).join('')}
@@ -369,6 +384,7 @@ function renderAuthorAnalyticsPage() {
       </div>
     </section>
 
+    ${isAuthor ? `
     <div class="split">
       <section class="panel an-list-panel">
         <div class="section-head">
@@ -453,6 +469,7 @@ function renderAuthorAnalyticsPage() {
         </div>
       </section>
     </div>
+    ` : ''}
   `;
 
   document.getElementById('anBackToAuthorBtn').addEventListener('click', () => {

@@ -1,0 +1,8 @@
+# Те же тяжёлые файлы вне семантического индекса.
+vendor/comments-widget.js
+vendor/comments-widget.css
+assets/**/*.png
+assets/**/*.jpg
+assets/**/*.jpeg
+assets/**/*.webp
+assets/**/*.gif

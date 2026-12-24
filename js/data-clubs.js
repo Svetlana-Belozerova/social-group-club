@@ -1,25 +1,36 @@
 const NAV_ITEMS = [
+  ['Лента', 'assets/nav-feed.svg', false],
   ['Новости', 'assets/nav-news.svg', false],
-  ['Обзоры', 'assets/nav-review.svg', false],
-  ['Блоги', 'assets/nav-blog.svg', false],
-  ['Поток', 'assets/nav-flow.svg', false],
-  ['Вопрос-ответ', 'assets/nav-qa.svg', false],
-  ['База знаний', 'assets/nav-kb.svg', false],
-  ['Комьюнити', 'assets/nav-community.svg', true],
+  ['Комьюнити', 'assets/nav-community.svg', false],
   ['Закладки', 'assets/nav-bookmark.svg', false],
   ['Калькулятор БП', 'assets/nav-calc.svg', false]
 ];
 
+const SIDEBAR_CLUBS = [
+  { id: 'smarthome', label: 'Умный дом', avatar: 'assets/nav-club-smarthome.svg' },
+  { id: 'diy3d', label: 'DIY', avatar: 'assets/nav-club-diy.svg' },
+  { id: 'cat', label: 'Гейминг', avatar: 'assets/nav-club-gaming.svg' },
+  {
+    id: 'chip',
+    label: 'Любители железа',
+    avatarBg: 'assets/nav-club-hardware-bg.svg',
+    avatarIcon: 'assets/nav-club-hardware-icon.svg'
+  }
+];
+
 const CATEGORIES = ['Все', 'Игры и настолки', 'Железо и ПК', 'Хобби', 'Научпоп', 'Кулинария'];
+const EXTRA_CATEGORIES = ['Смартфоны и гаджеты', 'Аудио и Hi-Fi', 'Авто и мото', 'Кино и сериалы', 'Творчество и дизайн', 'Спорт и туризм'];
 
 const CLUBS = [
   {
     id: 'chip',
-    title: 'Обзоры техники',
+    title: 'Любители железа',
     category: 'Железо и ПК',
     bgSvg: 'assets/c-chip-bg.svg',
     iconSvg: 'assets/c-chip-icon.svg',
-    coverImg: 'assets/post-intel.png',
+    coverFill: '#233F69',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/star-four.svg',
     ringColor: '#51BCB6',
     access: 'open',
     accessLabel: 'Открытое',
@@ -27,11 +38,20 @@ const CLUBS = [
     membersLabel: '24 800',
     online: 312,
     postsCount: '3 410',
-    rankLabel: 'Топ-1 раздела',
+    rankLabel: 'Топ-1',
     joined: true,
     popular: true,
     createdOrder: 6,
     bio: 'Крупнейшее сообщество DNS Клуба о процессорах, видеокартах, ноутбуках и сборках ПК. Публикуем реальные тесты, обзоры новинок и помогаем с подбором комплектующих.',
+    pinnedPoll: {
+      question: 'Какую видеокарту вы бы выбрали для сборки в 2026 году?',
+      options: [
+        { id: 'rtx5070', label: 'NVIDIA GeForce RTX 5070 / 5070 Ti', votes: 148 },
+        { id: 'rx9070', label: 'AMD Radeon RX 9070 XT', votes: 92 },
+        { id: 'wait', label: 'Пока остаюсь на текущей карте', votes: 51 }
+      ],
+      votedId: null
+    },
     curators: [
       { name: 'Isaac Clarke', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#51BCB6' },
       { name: 'Максим Ветров', role: 'Модератор', avatar: 'assets/header-avatar.png', ring: '#FC8507' },
@@ -86,9 +106,31 @@ const CLUBS = [
         type: 'feed'
       },
       {
+        id: 'nex',
+        title: '',
+        excerpt: '',
+        image: 'assets/post-nex.png',
+        videoOnly: true,
+        videoPoster: 'https://i.ytimg.com/vi/qtQwlaqkmTo/hqdefault.jpg',
+        videoDuration: '02:14',
+        videoUrl: 'https://www.youtube.com/embed/qtQwlaqkmTo?autoplay=1',
+        author: 'Алина Громова',
+        tag: 'Новости',
+        votes: 45,
+        comments: 8,
+        reactions: 11,
+        userVote: 0,
+        pinned: false,
+        type: 'feed'
+      },
+      {
         id: 'portal',
         title: 'У новой PlayStation Portal оказалось 128 ГБ памяти для «будущих функций»',
-        excerpt: 'Sony 10 декабря выпустила на японском рынке обновленную версию PlayStation Portal, которая отличается от первой модели наличием встроенного накопителя...',
+        excerpt: 'Sony 10 декабря выпустила на японском рынке обновленную версию PlayStation Portal, которая отличается от первой модели наличием встроенного накопителя.',
+        moreParagraphs: [
+          'По данным разборки устройства энтузиастами, внутри установлена флеш-память объёмом 128 ГБ, хотя в стандартной прошивке пользователь напрямую с ней не взаимодействует. Инженеры предполагают, что запас нужен под локальное кэширование облачных стримов и будущие автономные функции.',
+          'Кроме накопителя, обновили и модуль беспроводной связи: задержка при работе через Wi-Fi 6 стала стабильнее, а автономность выросла примерно на 40 минут. Официальных комментариев о сроках выхода глобальной ревизии Sony пока не давала.'
+        ],
         image: 'assets/post-portal.png',
         author: 'Егор Соколов',
         tag: 'Вопросы',
@@ -98,34 +140,22 @@ const CLUBS = [
         userVote: 0,
         pinned: false,
         type: 'discussions'
-      },
-      {
-        id: 'nex',
-        title: 'Консоль NEX Playground опять обошла Xbox по продажам в США на «Черную пятницу» — Circana',
-        excerpt: 'Аналитик Мэт Пискателла из Circana предоставил данные о продажах игровых систем за прошлый месяц.',
-        image: 'assets/post-nex.png',
-        author: 'Алина Громова',
-        tag: 'Новости',
-        votes: 19,
-        comments: 8,
-        reactions: 11,
-        userVote: 0,
-        pinned: false,
-        type: 'feed'
       }
     ],
     events: [
-      { day: '18', month: 'ДЕК', title: 'Прямой эфир: Итоги года в мире видеокарт и процессоров', meta: 'Онлайн · 19:00 МСК · Ведущий: Isaac Clarke', going: true },
-      { day: '24', month: 'ДЕК', title: 'Разбор пользовательских сборок до 100 000 ₽', meta: 'Онлайн · 18:30 МСК', going: false }
+      { day: '24', month: 'ДЕК', title: 'Разбор пользовательских сборок до 100 000 ₽', meta: 'Онлайн · 18:30 МСК', going: false },
+      { day: '28', month: 'ДЕК', title: 'Прямой эфир: Итоги года в мире видеокарт и процессоров', meta: 'Онлайн · 19:00 МСК · Ведущий: Isaac Clarke', going: true }
     ]
   },
   {
     id: 'wh40k',
-    title: 'Warhamer 40 000',
+    title: 'Настольные игры и шахматы',
     category: 'Игры и настолки',
-    bgSvg: 'assets/c-wh-bg.svg',
-    iconSvg: 'assets/c-wh-icon.svg',
-    coverImg: 'assets/cover.png',
+    bgSvg: 'assets/c-dice-bg.svg',
+    iconSvg: 'assets/c-dice-icon.svg',
+    coverFill: '#2E4057',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/checkerboard.svg',
     ringColor: '#9C72FF',
     access: 'open',
     accessLabel: 'Открытое',
@@ -133,24 +163,24 @@ const CLUBS = [
     membersLabel: '18 400',
     online: 240,
     postsCount: '1 420',
-    rankLabel: 'Топ-2 раздела',
+    rankLabel: 'Топ-2',
     joined: true,
-    popular: true,
+    popular: false,
     createdOrder: 5,
-    bio: 'Лор, покрас миниатюр, обзоры книг Black Library, турнирные ростеры и обсуждение видеоигр по вселенной Warhammer 40 000.',
+    bio: 'Классические шахматы, экономические и стратегические настольные игры для компании и семьи. Обзоры, разборы партий и подборки на вечер.',
     curators: [
       { name: 'Isaac Clarke', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#9C72FF' },
       { name: 'Сергей Волков', role: 'Модератор', avatar: 'assets/header-avatar.png', ring: '#51BCB6' }
     ],
     rules: [
-      { title: '1. Спойлеры к новым книгам под тег', body: 'Используйте предупреждение о спойлерах в заголовке в первые 2 недели после релиза.' },
-      { title: '2. Указывайте масштаб и краски в работах', body: 'Помогает новичкам повторять приёмы покраса.' }
+      { title: '1. Указывайте время партии и число игроков', body: 'В обзорах настольных игр помогайте читателям сразу понять формат.' },
+      { title: '2. Разборы партий без спойлеров квестов', body: 'Для сюжетных кооперативных игр прячьте детали под спойлер.' }
     ],
     posts: [
       {
         id: 'wh1',
-        title: 'Гайд по быстрому покрасу отряда космодесанта методом Slapchop за один вечер',
-        excerpt: 'Пошаговый разбор грунтов, контрастных красок и финальных высветлений для новичков.',
+        title: 'Топ-7 стратегических настольных игр для семейного вечера и компании коллег',
+        excerpt: 'Подборка проверенных игр с понятными правилами, где партия занимает от 40 минут до полутора часов.',
         image: 'assets/post-witch.png',
         author: 'Сергей Волков',
         tag: 'Гайды',
@@ -163,16 +193,19 @@ const CLUBS = [
       }
     ],
     events: [
-      { day: '20', month: 'ДЕК', title: 'Онлайн-конкурс покраса миниатюр «Зимний рубеж»', meta: 'Приём работ до 20 декабря', going: false }
+      { day: '27', month: 'ДЕК', title: 'Онлайн-турнир по быстрым шахматам Клуба DNS', meta: 'Начало в 19:00 МСК', going: false }
     ]
   },
   {
     id: 'cat',
-    title: 'Коточетверг',
-    category: 'Хобби',
-    bgSvg: 'assets/c-cat-bg.svg',
-    iconSvg: 'assets/c-cat-icon.svg',
-    coverImg: 'assets/post-witch.png',
+    title: 'Гейминг',
+    category: 'Игры и настолки',
+    bgSvg: 'assets/c-dice-bg.svg',
+    iconSvg: 'assets/c-dice-icon.svg',
+    customAvatar: 'assets/nav-club-gaming.svg',
+    coverFill: '#A54434',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/game-controller.svg',
     ringColor: '#FC8507',
     access: 'open',
     accessLabel: 'Открытое',
@@ -184,7 +217,7 @@ const CLUBS = [
     joined: true,
     popular: true,
     createdOrder: 1,
-    bio: 'Тёплое ламповое сообщество DNS Клуба: делимся фотографиями своих питомцев, обсуждаем уход, корма и забавные истории каждый четверг и не только.',
+    bio: 'Обзоры видеоигр, киберспорт, поиск пати на вечер, игровое железо и обсуждение громких релизов.',
     curators: [
       { name: 'Дарья Ким', role: 'Админ', avatar: 'assets/avatar.png', ring: '#FC8507' }
     ],
@@ -211,23 +244,26 @@ const CLUBS = [
   },
   {
     id: 'dice',
-    title: 'Игры и настолки',
-    category: 'Игры и настолки',
-    bgSvg: 'assets/c-dice-bg.svg',
-    iconSvg: 'assets/c-dice-icon.svg',
-    coverImg: 'assets/post-nex.png',
-    ringColor: '#449AFF',
+    title: 'Охота и рыбалка',
+    category: 'Хобби',
+    bgSvg: 'assets/c-atom-bg.svg',
+    iconSvg: 'assets/c-atom-icon.svg',
+    customAvatar: 'assets/nav-club-hunting.svg',
+    coverFill: '#1B4D3E',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/tree-palm.svg',
+    ringColor: '#3DBE8C',
     access: 'open',
     accessLabel: 'Открытое',
     members: 15900,
     membersLabel: '15 900',
     online: 185,
     postsCount: '2 110',
-    rankLabel: 'Топ-4 раздела',
+    rankLabel: 'Топ-4',
     joined: false,
     popular: true,
     createdOrder: 3,
-    bio: 'Обзоры видеоигр, настольных игр, поиск пати на вечер и обсуждение инди-релизов.',
+    bio: 'Снаряжение для охоты и рыбалки, эхолоты, навигаторы, обзоры палаток, ножей и отчёты о трофейных выездах.',
     curators: [
       { name: 'Isaac Clarke', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#449AFF' }
     ],
@@ -258,7 +294,9 @@ const CLUBS = [
     category: 'Кулинария',
     bgSvg: 'assets/c-pot-bg.svg',
     iconSvg: 'assets/c-pot-icon.svg',
-    coverImg: 'assets/cover.png',
+    coverFill: '#A54434',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/orange-slice.svg',
     ringColor: '#3DBE8C',
     access: 'open',
     accessLabel: 'Открытое',
@@ -268,7 +306,7 @@ const CLUBS = [
     postsCount: '740',
     rankLabel: 'Активный рост',
     joined: false,
-    popular: true,
+    popular: false,
     createdOrder: 4,
     bio: 'Проверенные рецепты, обзоры кухонной техники (мультиварки, грили, кофемашины) и кулинарные эксперименты.',
     curators: [
@@ -286,7 +324,9 @@ const CLUBS = [
     category: 'Научпоп',
     bgSvg: 'assets/c-atom-bg.svg',
     iconSvg: 'assets/c-atom-icon.svg',
-    coverImg: 'assets/post-portal.png',
+    coverFill: '#145B54',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/shooting-star.svg',
     ringColor: '#E85D4C',
     access: 'private',
     accessLabel: 'Закрытое',
@@ -314,7 +354,9 @@ const CLUBS = [
     category: 'Железо и ПК',
     bgSvg: 'assets/c-chip-bg.svg',
     iconSvg: 'assets/c-chip-icon.svg',
-    coverImg: 'assets/post-asrock.png',
+    coverFill: '#233F69',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/star-four.svg',
     ringColor: '#FC8507',
     access: 'open',
     accessLabel: 'Открытое',
@@ -322,7 +364,7 @@ const CLUBS = [
     membersLabel: '8 900',
     online: 94,
     postsCount: '1 120',
-    rankLabel: 'Топ-3 раздела',
+    rankLabel: 'Топ-3',
     joined: false,
     popular: false,
     createdOrder: 7,
@@ -342,7 +384,9 @@ const CLUBS = [
     category: 'Железо и ПК',
     bgSvg: 'assets/c-chip-bg.svg',
     iconSvg: 'assets/c-chip-icon.svg',
-    coverImg: 'assets/post-inwin.png',
+    coverFill: '#233F69',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/star-four.svg',
     ringColor: '#449AFF',
     access: 'open',
     accessLabel: 'Открытое',
@@ -370,7 +414,9 @@ const CLUBS = [
     category: 'Игры и настолки',
     bgSvg: 'assets/c-dice-bg.svg',
     iconSvg: 'assets/c-dice-icon.svg',
-    coverImg: 'assets/post-portal.png',
+    coverFill: '#5646AD',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/game-controller.svg',
     ringColor: '#9C72FF',
     access: 'open',
     accessLabel: 'Открытое',
@@ -398,7 +444,9 @@ const CLUBS = [
     category: 'Игры и настолки',
     bgSvg: 'assets/c-wh-bg.svg',
     iconSvg: 'assets/c-wh-icon.svg',
-    coverImg: 'assets/post-nex.png',
+    coverFill: '#542535',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/basketball.svg',
     ringColor: '#E85D4C',
     access: 'open',
     accessLabel: 'Открытое',
@@ -406,7 +454,7 @@ const CLUBS = [
     membersLabel: '11 200',
     online: 165,
     postsCount: '1 340',
-    rankLabel: 'Топ-5 раздела',
+    rankLabel: 'Топ-5',
     joined: false,
     popular: false,
     createdOrder: 10,
@@ -422,23 +470,26 @@ const CLUBS = [
   },
   {
     id: 'diy3d',
-    title: '3D-печать и DIY',
+    title: 'DIY',
     category: 'Хобби',
     bgSvg: 'assets/c-atom-bg.svg',
     iconSvg: 'assets/c-atom-icon.svg',
-    coverImg: 'assets/post-inwin.png',
+    customAvatar: 'assets/nav-club-diy.svg',
+    coverFill: '#5646AD',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/puzzle.svg',
     ringColor: '#3DBE8C',
     access: 'open',
     accessLabel: 'Открытое',
-    members: 5400,
-    membersLabel: '5 400',
-    online: 51,
-    postsCount: '620',
-    rankLabel: 'Новинка',
+    members: 16800,
+    membersLabel: '16 800',
+    online: 164,
+    postsCount: '1 620',
+    rankLabel: 'Топ-3',
     joined: true,
-    popular: false,
+    popular: true,
     createdOrder: 11,
-    bio: 'Настройка FDM и фотополимерных принтеров, выбор пластика, полезные модели для дома и пайка электроники.',
+    bio: 'Самоделки, 3D-печать, пайка электроники, моддинг гаджетов и полезные проекты для дома своими руками.',
     curators: [
       { name: 'Илья Новиков', role: 'Админ', avatar: 'assets/header-avatar.png', ring: '#3DBE8C' }
     ],
@@ -454,7 +505,9 @@ const CLUBS = [
     category: 'Хобби',
     bgSvg: 'assets/c-cat-bg.svg',
     iconSvg: 'assets/c-cat-icon.svg',
-    coverImg: 'assets/post-witch.png',
+    coverFill: '#F9C972',
+    coverTone: 'light',
+    coverIcon: 'assets/cover-icons/cat.svg',
     ringColor: '#51BCB6',
     access: 'open',
     accessLabel: 'Открытое',
@@ -482,7 +535,9 @@ const CLUBS = [
     category: 'Кулинария',
     bgSvg: 'assets/c-pot-bg.svg',
     iconSvg: 'assets/c-pot-icon.svg',
-    coverImg: 'assets/cover.png',
+    coverFill: '#A54434',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/confetti.svg',
     ringColor: '#FC8507',
     access: 'open',
     accessLabel: 'Открытое',
@@ -506,21 +561,24 @@ const CLUBS = [
   },
   {
     id: 'smarthome',
-    title: 'Умный дом и IoT',
+    title: 'Умный дом',
     category: 'Научпоп',
     bgSvg: 'assets/c-atom-bg.svg',
     iconSvg: 'assets/c-atom-icon.svg',
-    coverImg: 'assets/post-intel.png',
+    customAvatar: 'assets/nav-club-smarthome.svg',
+    coverFill: '#542535',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/eyes.svg',
     ringColor: '#449AFF',
     access: 'open',
     accessLabel: 'Открытое',
-    members: 8200,
-    membersLabel: '8 200',
-    online: 73,
-    postsCount: '960',
-    rankLabel: 'Топ-2 раздела',
+    members: 18400,
+    membersLabel: '18 400',
+    online: 215,
+    postsCount: '1 960',
+    rankLabel: 'Топ-2',
     joined: true,
-    popular: false,
+    popular: true,
     createdOrder: 14,
     bio: 'Home Assistant, Zigbee-датчики, сценарии освещения, автоматизация климата и голосовые помощники без облаков.',
     curators: [
@@ -538,7 +596,9 @@ const CLUBS = [
     category: 'Научпоп',
     bgSvg: 'assets/c-atom-bg.svg',
     iconSvg: 'assets/c-atom-icon.svg',
-    coverImg: 'assets/cover.png',
+    coverFill: '#29185e',
+    coverTone: 'dark',
+    coverIcon: 'assets/cover-icons/shooting-star.svg',
     ringColor: '#9C72FF',
     access: 'open',
     accessLabel: 'Открытое',
@@ -561,3 +621,76 @@ const CLUBS = [
     events: []
   }
 ];
+
+const CLUB_COVER_PALETTE = [
+  { id: 'hardware', fill: '#233F69', tone: 'dark', icon: 'assets/cover-icons/star-four.svg', label: 'Железо' },
+  { id: 'games', fill: '#5646AD', tone: 'dark', icon: 'assets/cover-icons/game-controller.svg', label: 'Игры' },
+  { id: 'hobby', fill: '#F9C972', tone: 'light', icon: 'assets/cover-icons/cat.svg', label: 'Хобби' },
+  { id: 'food', fill: '#A54434', tone: 'dark', icon: 'assets/cover-icons/orange-slice.svg', label: 'Кухня' },
+  { id: 'science', fill: '#145B54', tone: 'dark', icon: 'assets/cover-icons/shooting-star.svg', label: 'Наука' },
+  { id: 'lore', fill: '#542535', tone: 'dark', icon: 'assets/cover-icons/sword.svg', label: 'Лор' },
+  { id: 'night', fill: '#29185e', tone: 'dark', icon: 'assets/cover-icons/star.svg', label: 'Ночной' },
+  { id: 'orange', fill: '#FC8507', tone: 'light', icon: 'assets/cover-icons/confetti.svg', label: 'Оранжевый' }
+];
+
+/* Фиксированная раскладка иконок обложки (Figma «Фон · Alien», node 116:1739).
+   Артборд 924×330. Каждая запись: [centerX, centerY, iconFrame, rotateDeg] в px артборда.
+   Меняется только картинка иконки, позиции/размеры/повороты всегда одинаковые. */
+const COVER_PATTERN_W = 924;
+const COVER_PATTERN_H = 330;
+/* Иконки в проекте обрезаны по вектору, а в Figma фрейм иконки включает поля (вектор ≈ 28/32 фрейма). */
+const COVER_PATTERN_GLYPH = 0.875;
+const COVER_ICON_LAYOUT = [
+  [610.1, 352.6, 35.5, -25.63], [39.5, 9.5, 37.8, 12.74], [853.4, -2, 32.4, 16.95],
+  [456.1, -2.7, 34.6, 26.09], [212.6, 326.6, 39.4, 20.86], [885.2, 276.8, 30.1, 18.32],
+  [665.6, 128.8, 33.1, -12.23], [268.9, 121.2, 38.9, -23.39], [39.3, 222.5, 41.4, -26.09],
+  [447.4, 207.2, 31.7, -21.28], [830.4, 149.4, 39.9, 27.6], [623.1, 4.7, 40.8, 14.64],
+  [182.6, 6.5, 39.2, -18.84], [776.9, 314.9, 42.1, 21.28], [398.5, 330.3, 41.2, -16.95],
+  [107.5, 109.3, 40.1, -27.6], [325.8, 15.2, 34.9, -15.57], [61.1, 322.4, 30.8, 27.16],
+  [587.5, 222.2, 33.3, -27.16], [305, 224.3, 31, -22.15], [737.7, 7.2, 35.1, 20.11],
+  [521.3, 87.5, 40.5, 18.84], [193.3, 210.7, 36.5, 25.63], [305.3, 98.7, 40.3, 11.81],
+  [728.2, 217.2, 32.1, 25.3], [503.2, 327.4, 30.6, -13.24], [888.1, 84.3, 31.2, -17.18],
+  [32.8, 100.3, 34.2, -20.86], [818.8, 244.9, 39.6, 12.23], [303.6, 312.1, 34.4, 24.32],
+  [668.6, 258.8, 41, 14.24], [141.8, 289.2, 29.9, -11.81], [887.2, 186, 36.2, -15.35],
+  [99.1, 209.1, 34, -14.64], [759.8, 71.6, 33.7, -14.24], [868.2, 328.8, 37.4, -23.86],
+  [388.5, 269.1, 32.8, -16.05], [185.8, 69.9, 35.3, -25.3], [510, 260.7, 31.9, 11.07],
+  [450.2, 69.9, 36.7, -24.32], [368.2, 179.2, 38.5, 19.09], [98.2, 30, 37.1, -11.07],
+  [268, 45.4, 38.7, 15.57], [527.6, 16.5, 31.5, 16.05], [681.8, 51.6, 41.9, -18.32],
+  [515.3, 155.7, 38.3, -22.6], [591, 65.5, 35.8, 23.39], [746.1, 147.8, 37.6, 23.86],
+  [227.5, 265.4, 33.5, -12.74], [384, 49.1, 30.3, 13.24], [697.7, 317.8, 38, 22.6],
+  [580.5, 295.4, 41.7, -20.11], [825.4, 60.4, 32.6, 22.15], [194.7, 144.6, 36, 17.18],
+  [609.4, 158, 36.9, -19.09]
+];
+
+/* Рендер паттерна обложки. Слой .cover-pattern масштабируется как background-size: cover,
+   поэтому раскладка одинакова в героях профиля/клуба, карточках каталога и превью. */
+function renderCoverPatternHtml(src) {
+  if (!src) return '';
+  const pct = (v, base) => +(v / base * 100).toFixed(3);
+  const icons = COVER_ICON_LAYOUT.map(([cx, cy, frame, rot]) =>
+    `<img src="${src}" alt="" style="left:${pct(cx, COVER_PATTERN_W)}%;top:${pct(cy, COVER_PATTERN_H)}%;width:${pct(frame * COVER_PATTERN_GLYPH, COVER_PATTERN_W)}%;transform:translate(-50%,-50%) rotate(${rot}deg)" />`
+  ).join('');
+  return `<div class="cover-pattern">${icons}</div>`;
+}
+
+/* Совместимость со старыми вызовами: count больше не влияет — раскладка фиксированная. */
+function renderScatteredIconsHtml(src) {
+  return renderCoverPatternHtml(src);
+}
+
+function getClubCover(club) {
+  return {
+    fill: club?.coverFill || '#233F69',
+    tone: club?.coverTone || 'dark',
+    icon: club?.coverIcon || club?.iconSvg || ''
+  };
+}
+
+function renderClubCoverHtml(club, iconCount = 10) {
+  const cover = getClubCover(club);
+  return `
+    <div class="club-cover-fill" style="background:${cover.fill}"></div>
+    <div class="club-cover-icons is-${cover.tone}">${renderScatteredIconsHtml(cover.icon, iconCount)}</div>
+    <div class="cover-blur" aria-hidden="true"></div>
+  `;
+}

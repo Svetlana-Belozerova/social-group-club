@@ -33,11 +33,34 @@ const AUTHOR_POSTS = [
     pinned: true
   },
   {
+    id: 'a-video',
+    title: '',
+    excerpt: '',
+    image: 'assets/post-nex.png',
+    videoOnly: true,
+    videoPoster: 'https://i.ytimg.com/vi/qtQwlaqkmTo/hqdefault.jpg',
+    videoDuration: '02:14',
+    videoUrl: 'https://www.youtube.com/embed/qtQwlaqkmTo?autoplay=1',
+    type: 'Посты',
+    tag: 'Железо и ПК',
+    clubId: 'chip',
+    votes: 45,
+    comments: 8,
+    reactions: 21,
+    userVote: 0,
+    pinned: false
+  },
+  {
     id: 'a-witch',
     title: 'Вернусь к обсуждению фильмов/мультфильмов',
-    excerpt: 'Сходил сегодня на «Ведьмин лес», легкое приятное фэнтези, хоть и 18+. Выбрал я его совершенно спонтанно, просто увидел в прокате, купил билет и поехал...',
+    excerpt: 'Сходил сегодня на «Ведьмин лес», легкое приятное фэнтези, хоть и 18+. Выбрал я его совершенно спонтанно, просто увидел в прокате, купил билет и поехал.',
+    moreParagraphs: [
+      'Сюжет развивается неспешно, но визуально картина сделана очень аккуратно: работа со светом в лесных сценах, музыкальное сопровождение и костюмы действительно создают атмосферу сказки.',
+      'Если хочется отдохнуть вечером без тяжёлой драмы и перегруженных твистов — отличный вариант на пару часов. Единственное, финал показался чуть скомканным, но общее впечатление всё равно тёплое.'
+    ],
     image: 'assets/post-witch.png',
-    tag: 'Игры и настолки',
+    type: 'Посты',
+    tag: 'Кино и сериалы',
     votes: 9,
     comments: 17,
     reactions: null,
@@ -47,9 +70,15 @@ const AUTHOR_POSTS = [
   {
     id: 'a-portal',
     title: 'У новой PlayStation Portal оказалось 128 ГБ памяти для «будущих функций»',
-    excerpt: 'Sony 10 декабря выпустила на японском рынке обновленную версию PlayStation Portal, которая отличается от первой модели наличием встроенного накопителя...',
+    excerpt: 'Sony 10 декабря выпустила на японском рынке обновленную версию PlayStation Portal, которая отличается от первой модели наличием встроенного накопителя.',
+    moreParagraphs: [
+      'По данным разборки устройства энтузиастами, внутри установлена флеш-память объёмом 128 ГБ, хотя в стандартной прошивке пользователь напрямую с ней не взаимодействует. Инженеры предполагают, что запас нужен под локальное кэширование облачных стримов и будущие автономные функции.',
+      'Кроме накопителя, обновили и модуль беспроводной связи: задержка при работе через Wi-Fi 6 стала стабильнее, а автономность выросла примерно на 40 минут. Официальных комментариев о сроках выхода глобальной ревизии Sony пока не давала.'
+    ],
     image: 'assets/post-portal.png',
+    type: 'Новости',
     tag: 'Игры и настолки',
+    clubId: 'cat',
     votes: 23,
     comments: 2,
     reactions: 14,
@@ -61,7 +90,9 @@ const AUTHOR_POSTS = [
     title: 'Консоль NEX Playground опять обошла Xbox по продажам в США на «Черную пятницу» — Circana',
     excerpt: 'Аналитик Мэт Пискателла из Circana предоставил данные о продажах игровых консолей за ноябрь.',
     image: 'assets/post-nex.png',
-    tag: 'Игры и настолки',
+    type: 'Новости',
+    tag: 'Железо и ПК',
+    clubId: 'chip',
     votes: 23,
     comments: 2,
     reactions: null,
@@ -70,18 +101,20 @@ const AUTHOR_POSTS = [
   }
 ];
 
-const AUTHOR_TABS = ['Статьи 34', 'Вопрос-ответ 12', 'Лента 258', 'Комментарии 134'];
-const AUTHOR_TAGS = ['Все', 'Обзоры техники', 'Игры и настолки', 'Warhammer 40 000', 'Коточетверг'];
+const AUTHOR_TABS = ['Лента 258', 'Вопросы-ответы 12', 'Комментарии 134'];
+const AUTHOR_TAGS = ['Все', 'Новости', 'Обзоры', 'Посты'];
 
 const authorState = {
   mode: 'visitor',
   name: 'Isaac Clarke',
   avatar: 'assets/avatar-overlay.png',
   ring: AUTHOR_RING_COLORS[0],
-  cover: 'assets/cover.png',
+  coverFill: 'blur_indigo',
+  coverIcon: 'alien',
   badgeId: null,
   tab: 'Лента 258',
   tag: 'Все',
+  sections: [],
   sort: 'По популярности',
   bio: 'Автор проекта Tehprosto.Ru. Несколько лет работал в отделе рекламаций крупного ритейлера, подробно изучил особенности современной электроники.'
 };
@@ -110,7 +143,10 @@ function renderAuthorPage() {
     b.classList.toggle('active', b.dataset.authorMode === authorState.mode);
   });
 
-  document.getElementById('authorCoverImg').src = authorState.cover;
+  applyAuthorCoverView(document.getElementById('authorHero'), {
+    fillId: authorState.coverFill,
+    iconId: authorState.coverIcon
+  }, 42);
   const authorNameEl = document.querySelector('#viewAuthor .author-name');
   if (authorNameEl) authorNameEl.textContent = authorState.name || 'Isaac Clarke';
   const authorAvatarImg = document.querySelector('#authorAvatarWrap .avatar-photo');
@@ -121,16 +157,78 @@ function renderAuthorPage() {
   document.getElementById('authorAvatarWrap').style.setProperty('--ring', authorState.ring);
   document.getElementById('authorBio').textContent = authorState.bio;
 
-  const { current: authorStatus } = getCurrentAuthorStatus();
+  const { current: authorStatus, next: nextStatus } = getCurrentAuthorStatus();
+  const levelProgressPct = nextStatus
+    ? Math.max(0, Math.min(100, Math.round(((authorProgression.karma - authorStatus.minKarma) / (nextStatus.minKarma - authorStatus.minKarma)) * 100)))
+    : 100;
   const currentSector = getCurrentSector();
   const { myRank } = getSortedSectorLeaderboard();
   const karmaLabelEl = document.getElementById('authorKarmaLabel');
   if (karmaLabelEl) {
-    karmaLabelEl.textContent = `${formatSpacedNumber(authorProgression.karma)} · ${authorStatus.title}`;
+    karmaLabelEl.textContent = authorStatus.title;
   }
   const sectorLabelEl = document.getElementById('authorSectorLabel');
   if (sectorLabelEl) {
-    sectorLabelEl.textContent = `${currentSector.shortName} · #${myRank}`;
+    sectorLabelEl.textContent = currentSector.shortName;
+  }
+
+  const asideStatusBody = document.getElementById('authorAsideStatusBody');
+  if (asideStatusBody) {
+    const statusIcon = typeof renderKarmaStatusIconHtml === 'function'
+      ? renderKarmaStatusIconHtml(authorStatus.title)
+      : '';
+    asideStatusBody.innerHTML = `
+      <div class="author-aside-highlight">
+        <div class="author-aside-main-left">
+          <div class="author-aside-title-row">
+            ${statusIcon}
+            <strong>${authorStatus.title}</strong>
+          </div>
+          <span class="author-aside-meta">Уровень ${authorStatus.level} из ${AUTHOR_STATUSES.length}</span>
+        </div>
+        <div class="author-aside-kpi">
+          <strong>${formatSpacedNumber(authorProgression.karma)}</strong>
+          <span>кармы</span>
+        </div>
+      </div>
+      <div class="author-aside-prog-wrap">
+        <div class="author-aside-prog-head">
+          <span>${nextStatus ? `До «${nextStatus.title}»` : 'Максимальный статус'}</span>
+          <strong>${nextStatus ? `осталось ${formatSpacedNumber(nextStatus.minKarma - authorProgression.karma)}` : '100%'}</strong>
+        </div>
+        <div class="author-aside-progress"><span style="width:${levelProgressPct}%"></span></div>
+      </div>
+    `;
+  }
+
+  const asideSectorBody = document.getElementById('authorAsideSectorBody');
+  if (asideSectorBody) {
+    const { rows: sectorBoard } = getSortedSectorLeaderboard();
+    const aboveMe = myRank > 1 && Array.isArray(sectorBoard) ? sectorBoard[myRank - 2] : null;
+    const myPoints = authorProgression.weeklyPoints || 0;
+    const ptsToUp = aboveMe ? Math.max(1, aboveMe.points - myPoints) : 0;
+    asideSectorBody.innerHTML = `
+      <div class="author-aside-highlight is-sector">
+        <div class="author-aside-main-left">
+          <div class="author-aside-title-row">
+            <span class="author-aside-sector-dot" style="background:${currentSector.color || '#7c3aed'}"></span>
+            <strong>${currentSector.shortName}</strong>
+          </div>
+          <span class="author-aside-meta">Недельный рейтинг</span>
+        </div>
+        <span class="author-aside-rank-badge">#${myRank}</span>
+      </div>
+      <div class="author-aside-metrics">
+        <div class="author-aside-metric">
+          <span>Баллы</span>
+          <strong>${myPoints}</strong>
+        </div>
+        <div class="author-aside-metric">
+          <span>${aboveMe ? `До #${myRank - 1}` : 'Лидер'}</span>
+          <strong>${aboveMe ? `+${ptsToUp}` : 'Топ-1'}</strong>
+        </div>
+      </div>
+    `;
   }
 
   const badge = AUTHOR_AWARDS.find(a => a.earned && hasNickBadgePerk(a) && a.id === authorState.badgeId);
@@ -142,11 +240,13 @@ function renderAuthorPage() {
     : '';
 
   const analyticsIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>`;
+  const editIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
   document.getElementById('authorHeroActions').innerHTML = isAuthor
     ? `<button type="button" class="icon-btn" id="authorAnalyticsBtn" title="Аналитика" aria-label="Аналитика">${analyticsIconSvg}</button>
-       <button type="button" class="primary-btn" id="authorEditBtn">Редактировать</button>`
-    : `<button type="button" class="icon-btn" id="authorAskBtn" aria-label="Спросить"><img src="assets/ask.svg" alt="" width="20" height="20" /></button>
-       <button type="button" class="primary-btn" id="authorFollowBtn">Подписаться</button>`;
+       <button type="button" class="icon-btn author-edit-icon-btn" id="authorEditBtn" title="Редактировать" aria-label="Редактировать">${editIconSvg}</button>`
+    : `<button type="button" class="icon-btn" id="authorAnalyticsBtn" title="Аналитика автора" aria-label="Аналитика автора">${analyticsIconSvg}</button>
+       <button type="button" class="secondary-btn author-ask-pill" id="authorAskBtn">Задать вопрос</button>
+       <button type="button" class="primary-btn author-follow-btn" id="authorFollowBtn">Подписаться</button>`;
 
   const earnedList = AUTHOR_AWARDS.filter(a => a.earned);
   const rarityRank = { legendary: 4, epic: 3, rare: 2, common: 1 };
@@ -170,19 +270,47 @@ function renderAuthorPage() {
     return `<button type="button" class="award-shelf-item" data-open-award="${a.id}" data-rarity="${a.rarity || 'common'}" title="${escapeHtml(`${a.title}. ${a.description || ''}`)}">
       ${medallionHtml}
       <span class="award-shelf-title">${escapeHtml(a.title)}</span>
-      <span class="award-shelf-rarity is-${a.rarity || 'common'}">${escapeHtml(a.rarityLabel)}</span>
     </button>`;
   }).join('');
 
-  document.getElementById('authorCommunitiesList').innerHTML = CLUBS.slice(0, 6).map(club => `
-    <button type="button" class="community" data-open-club="${club.id}">
-      <span class="comm-avatar">
-        <img class="bg" src="${club.bgSvg}" alt="" width="34" height="34" />
-        <img class="fg" src="${club.iconSvg}" alt="" />
+  const authorCommunityIds = ['chip', 'smarthome', 'diy3d'];
+  const authorCommunityOverrides = {
+    smarthome: { title: 'Умный дом', avatar: 'assets/nav-club-smarthome.svg' },
+    diy3d: { title: 'DIY', avatar: 'assets/nav-club-diy.svg' }
+  };
+  const fallbackContrib = {
+    chip: { share: 18, posts: 14 },
+    smarthome: { share: 24, posts: 11 },
+    diy3d: { share: 15, posts: 8 }
+  };
+  document.getElementById('authorCommunitiesList').innerHTML = authorCommunityIds.map(id => {
+    const club = CLUBS.find(item => item.id === id);
+    if (!club) return '';
+    const override = authorCommunityOverrides[id];
+    const title = override?.title || club.title;
+    const customImg = override?.avatar || club.customAvatar;
+    const avatar = customImg
+      ? `<img class="bg" src="${customImg}" alt="" width="34" height="34" />`
+      : `<img class="bg" src="${club.bgSvg}" alt="" width="34" height="34" />
+         <img class="fg" src="${club.iconSvg}" alt="" />`;
+    const authorEntry = typeof getClubTopAuthors === 'function'
+      ? getClubTopAuthors(club).find(a => a.name === (authorState.name || 'Isaac Clarke'))
+      : null;
+    const share = authorEntry ? authorEntry.share : (fallbackContrib[id]?.share || 12);
+    const posts = authorEntry ? authorEntry.communityPosts : (fallbackContrib[id]?.posts || 6);
+    return `
+    <button type="button" class="community author-comm-row" data-open-club="${club.id}">
+      <span class="comm-avatar">${avatar}</span>
+      <span class="author-comm-info">
+        <span class="author-comm-top">
+          <span class="author-comm-title">${title}</span>
+          <span class="author-comm-share">${share}%</span>
+        </span>
+        <span class="author-comm-sub">Вклад · ${posts} постов</span>
+        <span class="author-comm-bar"><span style="width:${share}%"></span></span>
       </span>
-      <span>${club.title}</span>
-    </button>
-  `).join('');
+    </button>`;
+  }).join('');
 
   const pinned = AUTHOR_POSTS.filter(p => p.pinned);
   document.getElementById('authorPinnedGrid').innerHTML = pinned.length
@@ -207,9 +335,44 @@ function renderAuthorPage() {
     <button type="button" class="tab${authorState.tab === t ? ' active' : ''}" data-author-tab="${t}">${t}</button>
   `).join('');
 
-  document.getElementById('authorFeedTags').innerHTML = AUTHOR_TAGS.map(t => `
-    <button type="button" class="tag${authorState.tag === t ? ' active' : ''}" data-author-tag="${t}">${t}</button>
-  `).join('');
+  const feedTagsEl = document.getElementById('authorFeedTags');
+  const isFeedTab = authorState.tab.startsWith('Лента');
+  feedTagsEl.hidden = !isFeedTab;
+  if (isFeedTab) {
+    const allSections = [...new Set(AUTHOR_POSTS.filter(p => !p.pinned).map(p => p.tag).filter(Boolean))];
+    const secCount = authorState.sections.length;
+    const filterIconSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>';
+    const checkSvg = '<svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7.2 5.6 10.2 11.5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    feedTagsEl.innerHTML = AUTHOR_TAGS.map(t => `
+      <button type="button" class="tag${authorState.tag === t ? ' active' : ''}" data-author-tag="${t}">${t}</button>
+    `).join('') + `
+      <div class="author-filters-wrap">
+        <button type="button" class="tag author-filters-btn${secCount > 0 ? ' active' : ''}" id="authorFiltersBtn" aria-haspopup="true" aria-expanded="false">
+          ${filterIconSvg}
+          <span>${secCount > 0 ? `Разделы · ${secCount}` : 'Разделы'}</span>
+        </button>
+        <div class="sort-menu sort-menu--left author-filters-menu" id="authorFiltersMenu" hidden>
+          <div class="author-filters-head">
+            <span>Разделы</span>
+            ${secCount > 0 ? '<button type="button" class="text-btn" id="authorFiltersReset">Сбросить</button>' : ''}
+          </div>
+          ${allSections.map(sec => {
+            const active = authorState.sections.includes(sec);
+            return `
+              <button type="button" class="cc-multiselect-opt${active ? ' is-selected' : ''}" data-author-section="${sec}">
+                <span class="cc-multiselect-check">${checkSvg}</span>
+                <span>${sec}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const askBoxEl = document.getElementById('authorAskBox');
+  if (askBoxEl) askBoxEl.hidden = isAuthor;
 
   renderAuthorFeed();
 }
@@ -220,29 +383,83 @@ function renderAuthorActionsHtml(p, options = {}) {
   const commentAttr = options.clickableComments ? ` data-open-article-comments="${p.id}"` : '';
   return `
     <div class="actions">
-      <div class="vote">
-        <button type="button" class="${p.userVote === 1 ? 'on-up' : ''}" data-author-vote="${p.id}:1" aria-label="Плюс">
-          <img src="assets/chevron-up.svg" alt="" width="20" height="20" />
-        </button>
-        <span>${formatCompact(p.votes)}</span>
-        <button type="button" class="${p.userVote === -1 ? 'on-down' : ''}" data-author-vote="${p.id}:-1" aria-label="Минус">
-          <img src="assets/chevron-down.svg" alt="" width="20" height="20" />
-        </button>
-      </div>
+      ${renderWidgetReactionPillHtml(p, 'author')}
       <button type="button" class="react"${commentAttr} aria-label="Комментарии">
         <img src="assets/chat.svg" alt="" width="20" height="20" />
         <span>${formatCompact(p.comments)}</span>
       </button>
-      ${renderWidgetReactionPillHtml(p, 'author')}
     </div>
+  `;
+}
+
+const AUTHOR_COMMENTS = [
+  {
+    id: 'ac-1',
+    postId: 'a-intel',
+    postTitle: 'Первыми в линейке Intel Nova Lake-S выйдут игровые процессоры с кешем до 144 МБ — Wccftech',
+    time: '2 часа назад',
+    text: 'Если 144 МБ кеша действительно появятся уже в стартовых моделях без наценки уровня X3D, конкуренция в среднем игровом сегменте станет заметно интереснее.',
+    votes: 18
+  },
+  {
+    id: 'ac-2',
+    postId: 'a-portal',
+    postTitle: 'У новой PlayStation Portal оказалось 128 ГБ памяти для «будущих функций»',
+    time: 'Вчера в 19:40',
+    text: 'Скорее всего, Sony тестирует локальное кэширование или оффлайн-мини-игры. Для чистого стриминга 128 ГБ точно избыточны.',
+    votes: 11
+  },
+  {
+    id: 'ac-3',
+    postId: 'a-inwin',
+    postTitle: 'В DNS появились новые ПК-корпуса InWin DLITE, PRISM, COVALENT и W50',
+    time: '3 дня назад',
+    text: 'У PRISM очень удачная перфорация спереди — при установке трёх 140-мм вертушек температуры видеокарты держатся на 4–5 градусов ниже, чем в глухих корпусах.',
+    votes: 7
+  },
+  {
+    id: 'ac-4',
+    postId: 'a-asrock',
+    postTitle: 'ASRock начала готовить платы LGA 1700 к выходу новых процессоров Intel Raptor Lake NEXT',
+    time: '5 дней назад',
+    text: 'Отличная новость для тех, кто уже сидит на DDR4 и не планирует менять всю платформу ради одного апгрейда процессора.',
+    votes: 14
+  }
+];
+
+function renderAuthorCommentCardHtml(c) {
+  const canOpen = c.postId === 'a-intel';
+  return `
+    <article class="author-comment-card">
+      <div class="author-comment-context">
+        <span class="author-comment-label">Комментарий к посту</span>
+        <span class="author-comment-time">${c.time}</span>
+      </div>
+      <h3 class="author-comment-post${canOpen ? ' is-clickable' : ''}"${canOpen ? ` data-open-article="${c.postId}"` : ''}>${c.postTitle}</h3>
+      <div class="author-comment-quote">
+        <p>${c.text}</p>
+      </div>
+    </article>
   `;
 }
 
 function renderAuthorFeed() {
   const isAuthor = authorState.mode === 'author';
+  if (authorState.tab.startsWith('Вопросы')) {
+    document.getElementById('authorFeedList').innerHTML = CLUB_QA_QUESTIONS.map(renderQuestionCardHtml).join('');
+    return;
+  }
+  if (authorState.tab.startsWith('Комментарии')) {
+    document.getElementById('authorFeedList').innerHTML = AUTHOR_COMMENTS.map(renderAuthorCommentCardHtml).join('');
+    return;
+  }
+
   let list = AUTHOR_POSTS.filter(p => !p.pinned);
   if (authorState.tag !== 'Все') {
-    list = list.filter(p => p.tag === authorState.tag);
+    list = list.filter(p => p.type === authorState.tag);
+  }
+  if (authorState.sections.length > 0) {
+    list = list.filter(p => authorState.sections.includes(p.tag));
   }
   if (authorState.sort === 'Сначала старые') {
     list = [...list].reverse();
@@ -251,19 +468,15 @@ function renderAuthorFeed() {
   }
 
   document.getElementById('authorFeedList').innerHTML = list.length
-    ? list.map(p => `
-      <article class="row">
-        <div class="row-photo">
-          <img src="${p.image}" alt="" />
-          ${isAuthor ? `<button type="button" class="pin-btn" data-author-pin="${p.id}" title="Закрепить" aria-label="Закрепить">${PIN_ICON_SVG}</button>` : ''}
-        </div>
-        <div class="row-body">
-          <h3>${p.title}</h3>
-          ${p.excerpt ? `<p>${p.excerpt}</p>` : ''}
-          ${renderAuthorActionsHtml(p)}
-        </div>
-      </article>
-    `).join('')
+    ? list.map(p => renderFeedPostCardHtml(p, {
+      scope: 'author',
+      authorName: authorState.name || 'Isaac Clarke',
+      authorAvatar: authorState.avatar,
+      authorRing: authorState.ring,
+      authorBadgeId: authorState.badgeId,
+      authorStatus: getCurrentAuthorStatus().current.title,
+      showPin: isAuthor
+    })).join('')
     : '<div class="empty">По выбранному тегу публикаций пока нет.</div>';
 }
 

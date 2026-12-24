@@ -7,19 +7,20 @@ function openAuthorEditModal() {
 
   const DEFAULT_NAME = 'Isaac Clarke';
   const DEFAULT_AVATAR = 'assets/avatar-overlay.png';
-  const DEFAULT_COVER = 'assets/cover.png';
+  const DEFAULT_COVER_FILL = 'blur_indigo';
+  const DEFAULT_COVER_ICON = 'alien';
   const NAME_MAX = 32;
   const BIO_MAX = 220;
 
   let draftName = authorState.name || DEFAULT_NAME;
   let draftAvatar = authorState.avatar || DEFAULT_AVATAR;
   let draftRing = authorState.ring;
-  let draftCover = authorState.cover || DEFAULT_COVER;
+  let draftCoverFill = authorState.coverFill || DEFAULT_COVER_FILL;
+  let draftCoverIcon = authorState.coverIcon || DEFAULT_COVER_ICON;
   let draftBadge = authorState.badgeId;
   let draftBio = authorState.bio || '';
 
   const badgeAwards = AUTHOR_AWARDS.filter(a => a.earned && hasNickBadgePerk(a));
-  const coverAllowed = canUploadCustomCover();
 
   const lockIconSvg = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>`;
   const cameraIconSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
@@ -32,7 +33,8 @@ function openAuthorEditModal() {
       draftName.trim() !== (authorState.name || DEFAULT_NAME) ||
       draftAvatar !== (authorState.avatar || DEFAULT_AVATAR) ||
       draftRing !== authorState.ring ||
-      draftCover !== (authorState.cover || DEFAULT_COVER) ||
+      draftCoverFill !== (authorState.coverFill || DEFAULT_COVER_FILL) ||
+      (draftCoverIcon || 'none') !== (authorState.coverIcon || DEFAULT_COVER_ICON) ||
       draftBadge !== authorState.badgeId ||
       draftBio !== (authorState.bio || '')
     );
@@ -73,9 +75,11 @@ function openAuthorEditModal() {
     const prevScrollTop = prevBody ? prevBody.scrollTop : 0;
 
     const selBadge = badgeAwards.find(a => a.id === draftBadge) || null;
-    const isCustomCover = draftCover !== DEFAULT_COVER;
+    const isCustomCover = draftCoverFill !== DEFAULT_COVER_FILL || (draftCoverIcon || 'none') !== DEFAULT_COVER_ICON;
     const isCustomAvatar = draftAvatar !== DEFAULT_AVATAR;
     const currentRingItem = AUTHOR_RING_PALETTE.find(r => r.value === draftRing);
+    const currentCoverFill = getAuthorCoverFill(draftCoverFill);
+    const currentCoverIcon = getAuthorCoverIcon(draftCoverIcon);
 
     el.modalBody.innerHTML = `
       <div class="pe-head">
@@ -88,9 +92,11 @@ function openAuthorEditModal() {
 
       <div class="pe-preview-wrap">
         <div class="pe-preview-grid">
-          <div class="pe-preview-hero">
-            <img class="pe-preview-cover" src="${draftCover}" alt="" />
+          <div class="pe-preview-hero" id="pePreviewCoverRoot">
+            <div class="pe-preview-cover-fill" data-cover-fill></div>
             <div class="pe-preview-dim"></div>
+            <div class="pe-cover-icons" data-cover-icons aria-hidden="true"></div>
+              <div class="cover-blur" aria-hidden="true"></div>
             <div class="pe-preview-card">
               <div class="pe-preview-hero-top">
                 <label class="pe-preview-avatar-btn" title="Сменить аватарку">
@@ -146,48 +152,6 @@ function openAuthorEditModal() {
       </div>
 
       <div class="pe-body">
-        <div class="pe-media-grid">
-          <section class="pe-card">
-            <div class="pe-group-head">
-              <h4>Фон профиля</h4>
-            </div>
-            <div class="pe-cover-preview">
-              <img src="${draftCover}" alt="Фон профиля" />
-            </div>
-            <div class="pe-card-actions">
-              ${coverAllowed
-                ? `<label class="secondary-btn pe-upload-btn">
-                     ${uploadIconSvg}
-                     <span>Загрузить фон</span>
-                     <input type="file" accept="image/*" id="authorCoverFileInput" hidden />
-                   </label>`
-                : `<span class="pe-lock-pill">${lockIconSvg}<span>За награду «Разгон пошёл»</span></span>`}
-              ${isCustomCover ? `<button type="button" class="text-btn pe-reset-btn" id="authorResetCoverBtn">Сбросить</button>` : ''}
-            </div>
-          </section>
-
-          <section class="pe-card">
-            <div class="pe-group-head">
-              <h4>Аватарка</h4>
-            </div>
-            <div class="pe-avatar-box">
-              ${renderAuthorMiniAvatar(68, draftRing, draftAvatar)}
-              <div class="pe-avatar-box-info">
-                <span class="pe-avatar-box-title">JPG, PNG или WebP</span>
-                <span class="pe-avatar-box-sub">Можно кликнуть и на аватар в превью сверху</span>
-              </div>
-            </div>
-            <div class="pe-card-actions">
-              <label class="secondary-btn pe-upload-btn">
-                ${uploadIconSvg}
-                <span>Загрузить фото</span>
-                <input type="file" accept="image/*" id="authorAvatarFileInputCard" hidden />
-              </label>
-              ${isCustomAvatar ? `<button type="button" class="text-btn pe-reset-btn" id="authorResetAvatarBtn">Сбросить</button>` : ''}
-            </div>
-          </section>
-        </div>
-
         <section class="pe-card">
           <div class="pe-text-fields">
             <div class="pe-field">
@@ -204,35 +168,6 @@ function openAuthorEditModal() {
               </div>
               <textarea id="authorBioInput" class="pe-bio-input" maxlength="${BIO_MAX}" rows="3" placeholder="Расскажите о себе, своих темах и интересах в DNS Клубе...">${escapeHtml(draftBio)}</textarea>
             </div>
-          </div>
-        </section>
-
-        <section class="pe-card">
-          <div class="pe-group-head">
-            <h4>Цвет обводки</h4>
-            <span class="pe-group-hint">${currentRingItem ? escapeHtml(currentRingItem.label) : 'Наведите на замок, чтобы узнать условие'}</span>
-          </div>
-          <div class="pe-swatch-grid">
-            ${AUTHOR_RING_PALETTE.map(r => {
-              const info = getRingUnlockInfo(r);
-              const isSelected = info.unlocked && r.value === draftRing;
-              return `
-                <button type="button"
-                  class="pe-swatch${isSelected ? ' is-selected' : ''}${info.unlocked ? '' : ' is-locked'}"
-                  style="--sw-bg:${r.value}"
-                  data-pick-ring="${info.unlocked ? r.value : ''}"
-                  data-locked-tip="${escapeHtml(`${r.label}: ${info.reason}`)}"
-                  aria-label="${escapeHtml(`${r.label}. ${info.reason}`)}">
-                  <span class="pe-swatch-fill"></span>
-                  ${isSelected ? `<span class="pe-swatch-check">${checkIconSvg}</span>` : ''}
-                  ${!info.unlocked ? `<span class="pe-swatch-lock">${lockIconSvg}</span>` : ''}
-                  <span class="pe-swatch-tip" role="tooltip">
-                    <strong>${escapeHtml(r.label)}</strong>
-                    <span>${escapeHtml(info.reason)}</span>
-                  </span>
-                </button>
-              `;
-            }).join('')}
           </div>
         </section>
 
@@ -259,6 +194,118 @@ function openAuthorEditModal() {
             }).join('')}
           </div>
         </section>
+
+        <div class="pe-avatar-ring-grid">
+          <section class="pe-card">
+            <div class="pe-group-head">
+              <h4>Аватарка</h4>
+            </div>
+            <div class="pe-avatar-box">
+              ${renderAuthorMiniAvatar(68, draftRing, draftAvatar)}
+              <div class="pe-avatar-box-info">
+                <span class="pe-avatar-box-title">JPG, PNG или WebP</span>
+                <span class="pe-avatar-box-sub">Можно кликнуть и на аватар в превью сверху</span>
+              </div>
+            </div>
+            <div class="pe-card-actions">
+              <label class="secondary-btn pe-upload-btn">
+                ${uploadIconSvg}
+                <span>Загрузить фото</span>
+                <input type="file" accept="image/*" id="authorAvatarFileInputCard" hidden />
+              </label>
+              ${isCustomAvatar ? `<button type="button" class="text-btn pe-reset-btn" id="authorResetAvatarBtn">Сбросить</button>` : ''}
+            </div>
+          </section>
+
+          <section class="pe-card">
+            <div class="pe-group-head">
+              <h4>Цвет обводки</h4>
+              <span class="pe-group-hint">${currentRingItem ? escapeHtml(currentRingItem.label) : 'Наведите на замок, чтобы узнать условие'}</span>
+            </div>
+            <div class="pe-swatch-grid">
+              ${AUTHOR_RING_PALETTE.map(r => {
+                const info = getRingUnlockInfo(r);
+                const isSelected = info.unlocked && r.value === draftRing;
+                return `
+                  <button type="button"
+                    class="pe-swatch${isSelected ? ' is-selected' : ''}${info.unlocked ? '' : ' is-locked'}"
+                    style="--sw-bg:${r.value}"
+                    data-pick-ring="${info.unlocked ? r.value : ''}"
+                    data-locked-tip="${escapeHtml(`${r.label}: ${info.reason}`)}"
+                    aria-label="${escapeHtml(`${r.label}. ${info.reason}`)}">
+                    <span class="pe-swatch-fill"></span>
+                    ${isSelected ? `<span class="pe-swatch-check">${checkIconSvg}</span>` : ''}
+                    ${!info.unlocked ? `<span class="pe-swatch-lock">${lockIconSvg}</span>` : ''}
+                    <span class="pe-swatch-tip" role="tooltip">
+                      <strong>${escapeHtml(r.label)}</strong>
+                      <span>${escapeHtml(info.reason)}</span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+
+        <section class="pe-card pe-cover-card">
+          <div class="pe-group-head">
+            <h4>Цвет фона</h4>
+            <span class="pe-group-hint">${escapeHtml(currentCoverFill.label)}${currentCoverIcon && currentCoverIcon.id !== 'none' ? ` · ${escapeHtml(currentCoverIcon.label)}` : ''}</span>
+          </div>
+          <div class="pe-swatch-grid">
+            ${AUTHOR_COVER_FILLS.map(fill => {
+              const info = getCoverUnlockInfo(fill);
+              const isSelected = info.unlocked && fill.id === draftCoverFill;
+              const swatchBg = fill.value;
+              return `
+                <button type="button"
+                  class="pe-swatch${isSelected ? ' is-selected' : ''}${info.unlocked ? '' : ' is-locked'}"
+                  style="--sw-bg:${swatchBg}"
+                  data-pick-cover-fill="${info.unlocked ? fill.id : ''}"
+                  data-locked-tip="${escapeHtml(`${fill.label}: ${info.reason}`)}"
+                  aria-label="${escapeHtml(`${fill.label}. ${info.reason}`)}">
+                  <span class="pe-swatch-fill"></span>
+                  ${isSelected ? `<span class="pe-swatch-check">${checkIconSvg}</span>` : ''}
+                  ${!info.unlocked ? `<span class="pe-swatch-lock">${lockIconSvg}</span>` : ''}
+                  <span class="pe-swatch-tip" role="tooltip">
+                    <strong>${escapeHtml(fill.label)}</strong>
+                    <span>${escapeHtml(info.reason)}</span>
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="pe-group-head">
+            <h4>Иконки на фоне</h4>
+            <span class="pe-group-hint">Наведите, чтобы узнать условие</span>
+          </div>
+          <div class="pe-cover-icon-grid">
+            ${AUTHOR_COVER_ICONS.map(icon => {
+              const info = getCoverUnlockInfo(icon);
+              const isSelected = info.unlocked && icon.id === draftCoverIcon;
+              return `
+                <button type="button"
+                  class="pe-swatch pe-cover-icon${isSelected ? ' is-selected' : ''}${info.unlocked ? '' : ' is-locked'}"
+                  data-pick-cover-icon="${info.unlocked ? icon.id : ''}"
+                  data-locked-tip="${escapeHtml(`${icon.label}: ${info.reason}`)}"
+                  aria-label="${escapeHtml(`${icon.label}. ${info.reason}`)}">
+                  <span class="pe-swatch-fill pe-cover-icon-fill">
+                    ${icon.src ? `<img src="${icon.src}" alt="" />` : noneBadgeSvg}
+                  </span>
+                  ${isSelected ? `<span class="pe-swatch-check">${checkIconSvg}</span>` : ''}
+                  ${!info.unlocked ? `<span class="pe-swatch-lock">${lockIconSvg}</span>` : ''}
+                  <span class="pe-swatch-tip" role="tooltip">
+                    <strong>${escapeHtml(icon.label)}</strong>
+                    <span>${escapeHtml(info.reason)}</span>
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="pe-card-actions">
+            ${isCustomCover ? `<button type="button" class="text-btn pe-reset-btn" id="authorResetCoverBtn">Сбросить</button>` : ''}
+          </div>
+        </section>
       </div>
 
       <div class="pe-footer">
@@ -276,6 +323,10 @@ function openAuthorEditModal() {
     }
 
     updateFooterStatus();
+    applyAuthorCoverView(document.getElementById('pePreviewCoverRoot'), {
+      fillId: draftCoverFill,
+      iconId: draftCoverIcon
+    }, 16);
 
     document.getElementById('peCloseBtn').addEventListener('click', closeModal);
     document.getElementById('peCancelBtn').addEventListener('click', closeModal);
@@ -323,6 +374,28 @@ function openAuthorEditModal() {
       });
     }
 
+    el.modalBody.querySelectorAll('[data-pick-cover-fill]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!btn.dataset.pickCoverFill) {
+          showToast(btn.dataset.lockedTip || 'Этот фон пока закрыт');
+          return;
+        }
+        draftCoverFill = btn.dataset.pickCoverFill;
+        renderEditBody();
+      });
+    });
+
+    el.modalBody.querySelectorAll('[data-pick-cover-icon]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!btn.dataset.pickCoverIcon) {
+          showToast(btn.dataset.lockedTip || 'Эта иконка пока закрыта');
+          return;
+        }
+        draftCoverIcon = btn.dataset.pickCoverIcon;
+        renderEditBody();
+      });
+    });
+
     el.modalBody.querySelectorAll('[data-pick-ring]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (!btn.dataset.pickRing) {
@@ -341,20 +414,11 @@ function openAuthorEditModal() {
       });
     });
 
-    const coverInput = document.getElementById('authorCoverFileInput');
-    if (coverInput) {
-      coverInput.addEventListener('change', e => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        draftCover = URL.createObjectURL(f);
-        renderEditBody();
-      });
-    }
-
     const resetCoverBtn = document.getElementById('authorResetCoverBtn');
     if (resetCoverBtn) {
       resetCoverBtn.addEventListener('click', () => {
-        draftCover = DEFAULT_COVER;
+        draftCoverFill = DEFAULT_COVER_FILL;
+        draftCoverIcon = DEFAULT_COVER_ICON;
         renderEditBody();
       });
     }
@@ -364,7 +428,8 @@ function openAuthorEditModal() {
       authorState.name = nextName;
       authorState.avatar = draftAvatar;
       authorState.ring = draftRing;
-      authorState.cover = draftCover;
+      authorState.coverFill = draftCoverFill;
+      authorState.coverIcon = draftCoverIcon === 'none' ? null : draftCoverIcon;
       authorState.badgeId = draftBadge;
       authorState.bio = draftBio.trim();
       closeModal();
