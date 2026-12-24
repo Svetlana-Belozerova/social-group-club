@@ -191,7 +191,7 @@ function openAuthorStatusModal() {
   syncOverlayScrollLock();
   el.modalDialog.className = 'modal sector-rating-modal';
   el.modalDefaultHead.hidden = false;
-  el.modalTitle.textContent = 'Статус автора';
+  el.modalTitle.textContent = 'Рейтинг автора';
   el.modalSubtitle.textContent = 'Постоянный ранг за публикации, ответы в «Вопрос-ответ» и награды.';
 
   const stepsDotsHtml = AUTHOR_STATUSES.map(st =>
@@ -232,7 +232,7 @@ function openAuthorStatusModal() {
 
       <div class="dns-status-progress">
         <div class="dns-status-progress-head">
-          <span>${next ? `До статуса <b>«${next.title}»</b>` : 'Максимальный статус достигнут'}</span>
+          <span>${next ? `До рейтинга <b>«${next.title}»</b>` : 'Максимальный рейтинг достигнут'}</span>
           <strong>${next ? `ещё ${formatSpacedNumber(leftKarma)}` : '100%'}</strong>
         </div>
         <div class="dns-status-track"><i style="width:${Math.max(pct, next ? 6 : 100)}%"></i></div>
@@ -264,19 +264,26 @@ function openAuthorStatusModal() {
     </div>
 
     <div class="dns-modal-scroll">
-      <div class="rules-list">
+      <div class="status-tier-list">
         ${AUTHOR_STATUSES.map(st => {
           const isCurrent = st.level === current.level;
           const isUnlocked = authorProgression.karma >= st.minKarma;
+          const badgeHtml = typeof renderKarmaStatusIconHtml === 'function'
+            ? renderKarmaStatusIconHtml(st.title)
+            : `<span class="dns-row-num">${st.level}</span>`;
           return `
-            <div class="dns-list-row${isCurrent ? ' is-active' : ''}${isUnlocked ? '' : ' is-muted'}">
-              <span class="dns-row-num">${st.level}</span>
-              <div class="dns-row-main">
-                <div class="dns-row-head">
-                  <strong>${st.title}</strong>
-                  <span class="ghost-pill">${formatSpacedNumber(st.minKarma)} кармы</span>
+            <div class="status-tier-card${isCurrent ? ' is-active' : ''}${isUnlocked ? ' is-unlocked' : ' is-locked'}">
+              <div class="status-tier-badge">${badgeHtml}</div>
+              <div class="status-tier-main">
+                <div class="status-tier-head">
+                  <div class="status-tier-title-row">
+                    <strong>${st.title}</strong>
+                    ${isCurrent ? '<span class="status-tier-current">Текущий</span>' : (isUnlocked ? '<span class="status-tier-done">Открыт</span>' : '')}
+                  </div>
+                  <span class="status-tier-karma">${formatSpacedNumber(st.minKarma)} кармы</span>
                 </div>
-                <p class="dns-row-desc">${st.condition} · <span class="dns-row-accent">${st.perk}</span></p>
+                <p class="status-tier-cond">${st.condition}</p>
+                <div class="status-tier-perk">${st.perk}</div>
               </div>
             </div>
           `;

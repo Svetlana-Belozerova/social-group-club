@@ -652,6 +652,31 @@
   font-weight: 700;
   color: var(--brand);
 }
+.author-aside .ghost-pill-icon,
+.club-aside .ghost-pill-icon,
+.ghost-pill.ghost-pill-icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.author-aside .ghost-pill-icon:hover,
+.club-aside .ghost-pill-icon:hover,
+.ghost-pill.ghost-pill-icon:hover {
+  color: var(--text);
+  transform: translateX(1px);
+}
+.author-aside .ghost-pill-icon svg,
+.club-aside .ghost-pill-icon svg,
+.ghost-pill.ghost-pill-icon svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
 #authorFeedTabs {
   align-self: stretch;
   display: flex;

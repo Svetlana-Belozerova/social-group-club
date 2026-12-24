@@ -361,6 +361,15 @@ if (showMembersTabBtn) {
     document.getElementById('clubFeedTabs').scrollIntoView({ behavior: 'smooth' });
   });
 }
+const clubTopAuthorsAllBtn = document.getElementById('clubTopAuthorsAllBtn');
+if (clubTopAuthorsAllBtn) {
+  clubTopAuthorsAllBtn.addEventListener('click', () => {
+    state.clubTab = 'members';
+    document.querySelectorAll('[data-club-tab]').forEach(b => b.classList.toggle('active', b.dataset.clubTab === 'members'));
+    renderClubFeed(getActiveClub());
+    document.getElementById('clubFeedTabs').scrollIntoView({ behavior: 'smooth' });
+  });
+}
 document.getElementById('headerAvatarBtn').addEventListener('click', () => setView('author'));
 document.getElementById('authorBackBtn').addEventListener('click', () => setView('catalog'));
 document.getElementById('authorKarmaBtn').addEventListener('click', openAuthorStatusModal);

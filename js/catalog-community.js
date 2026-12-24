@@ -589,7 +589,7 @@ function renderKarmaStatusIconHtml(statusTitle) {
     'Мастер железа': { color: '#EAB308', inner: '<path d="M7.5 15.5l.8-5.5 2.5 2.2L12 8.2l1.2 4 2.5-2.2.8 5.5h-9z" fill="#fff"/>' }
   };
   const cfg = icons[statusTitle] || icons['Автор Клуба'];
-  return `<span class="post-wide-status-icon" style="color:${cfg.color}" title="Статус: ${statusTitle}" aria-label="Статус: ${statusTitle}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/>${cfg.inner}</svg></span>`;
+  return `<span class="post-wide-status-icon" style="color:${cfg.color}" title="Рейтинг: ${statusTitle}" aria-label="Рейтинг: ${statusTitle}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/>${cfg.inner}</svg></span>`;
 }
 
 function renderFeedPostCardHtml(p, options = {}) {
