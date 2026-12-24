@@ -64,6 +64,13 @@
   gap: 6px;
   flex-wrap: wrap;
 }
+.dns-reward-right .points {
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+  padding: 4px 9px;
+}
 .dns-modal-summary {
   flex: none;
   background: var(--extra-low);
@@ -494,6 +501,11 @@
   background: var(--extra-low);
 }
 
+.rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .dns-list-row {
   display: flex;
   align-items: flex-start;
@@ -501,11 +513,12 @@
   background: var(--extra-low);
   border: 1px solid transparent;
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 11px 13px;
 }
 .dns-list-row.is-active {
   background: var(--surface);
-  border-color: var(--brand);
+  border-color: rgba(252, 133, 7, 0.45);
+  box-shadow: 0 4px 14px rgba(24, 28, 38, 0.05);
 }
 .dns-list-row.is-muted { opacity: 0.62; }
 .dns-row-num {
@@ -528,7 +541,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  margin-top: 5px;
+  margin-top: 6px;
   flex: none;
 }
 .dns-row-main { flex: 1; min-width: 0; }
@@ -536,8 +549,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+}
+.dns-row-head strong {
+  font-weight: 700;
+}
+.dns-row-head .ghost-pill {
+  height: auto;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.dns-list-row.is-active .dns-row-head .ghost-pill {
+  background: var(--low);
   color: var(--text);
 }
 .dns-row-desc {
@@ -563,8 +595,9 @@
   border: 1px solid transparent;
 }
 .dns-board-row.is-me {
-  background: var(--brand-low);
-  border-color: var(--brand);
+  background: var(--surface);
+  border-color: rgba(252, 133, 7, 0.45);
+  box-shadow: 0 4px 14px rgba(24, 28, 38, 0.05);
 }
 .dns-board-rank {
   width: 22px;
@@ -595,7 +628,19 @@
 }
 .dns-board-xp {
   flex: none;
-  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--low);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dns-board-row.is-me .dns-board-xp {
+  background: var(--brand-low);
+  color: var(--brand);
 }
 .dns-zone-note {
   font-size: 12px;

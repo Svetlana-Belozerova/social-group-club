@@ -160,6 +160,111 @@ a { color: inherit; text-decoration: none; }
   width: 16.4706px; height: 16.4706px;
   transform: translate(-50%, -50%);
 }
+.nav-club-avatar-fallback {
+  border-radius: 8px;
+  background: var(--extra-low);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.nav-community.is-dock-entering {
+  opacity: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin: 0;
+  transform: scale(0.84) translateX(-10px);
+  overflow: hidden;
+  transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes navDockLand {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateX(-8px);
+    background: var(--brand-low);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.035) translateX(2px);
+    background: var(--brand-low);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+    background: transparent;
+  }
+}
+.nav-community.is-dock-landed {
+  animation: navDockLand 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nav-community.is-dock-leaving {
+  opacity: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin: 0;
+  transform: scale(0.82) translateX(-10px);
+  overflow: hidden;
+  pointer-events: none;
+  transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.club-genie-ghost {
+  position: fixed !important;
+  z-index: 90 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  transform-origin: center center;
+  box-shadow: 0 22px 54px rgba(24, 28, 38, 0.24), 0 0 0 1.5px rgba(252, 133, 7, 0.38) !important;
+  will-change: transform, opacity, border-radius;
+}
+.club-return-chip {
+  position: fixed;
+  z-index: 92;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(24, 28, 38, 0.22), 0 0 0 2px rgba(252, 133, 7, 0.45);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.club-return-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.club-return-chip img.fg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+@keyframes joinBtnMorphPop {
+  0% {
+    transform: scale(0.84) rotate(-65deg);
+    box-shadow: 0 0 0 0 rgba(252, 133, 7, 0.45);
+  }
+  58% {
+    transform: scale(1.12) rotate(8deg);
+    box-shadow: 0 0 0 8px rgba(252, 133, 7, 0);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    box-shadow: 0 0 0 0 rgba(252, 133, 7, 0);
+  }
+}
+[data-join-club].is-unsub-pop {
+  animation: joinBtnMorphPop 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 .nav-see-all {
   display: flex; align-items: center; gap: 4px; width: 100%;
   padding: 12px 16px; border: 0; background: transparent;

@@ -1078,8 +1078,8 @@ document.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('scroll', () => {
-  if (cardEmojiPopoverEl && !cardEmojiPopoverEl.hidden) {
-    closeCardEmojiPopover();
+  if (cardEmojiPopoverEl && !cardEmojiPopoverEl.hidden && cardEmojiAnchorBtn && document.body.contains(cardEmojiAnchorBtn)) {
+    positionCardEmojiPopover(cardEmojiPopoverEl, cardEmojiAnchorBtn);
   }
 }, { passive: true });
 

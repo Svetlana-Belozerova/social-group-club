@@ -8,9 +8,9 @@ const NOTIFICATIONS_SEED = [
     time: '12 мин назад',
     read: false,
     actors: [
-      { name: 'Мастер Йода', initials: 'МЙ' },
-      { name: 'Алина Громова', avatar: 'assets/avatar.png' },
-      { name: 'Максим Ветров', avatar: 'assets/header-avatar.png' }
+      { name: 'Мастер Йода', avatar: 'assets/avatars/alien.png' },
+      { name: 'Just Krc', avatar: 'assets/avatars/just-krc.jpg' },
+      { name: 'Splash Attack', avatar: 'assets/avatars/splash-attack.jpg' }
     ],
     othersCount: 48,
     actionVerb: 'лайкнули вашу статью',
@@ -26,9 +26,9 @@ const NOTIFICATIONS_SEED = [
     group: 'today',
     time: '25 мин назад',
     read: false,
-    actors: [{ name: 'Максим Ветров', avatar: 'assets/header-avatar.png' }],
+    actors: [{ name: 'Splash Attack', avatar: 'assets/avatars/splash-attack.jpg' }],
     actionVerb: 'прокомментировал вашу статью',
-    title: 'Максим Ветров прокомментировал вашу статью',
+    title: 'Splash Attack прокомментировал вашу статью',
     quote: 'Отличный разбор по фазам питания, как раз присматриваю плату под апгрейд!',
     desc: '«ASRock начала готовить платы LGA 1700 к выходу новых процессоров Intel Raptor Lake NEXT»',
     thumb: 'assets/post-asrock.png',
@@ -63,9 +63,9 @@ const NOTIFICATIONS_SEED = [
     group: 'today',
     time: '1 ч назад',
     read: false,
-    actors: [{ name: 'Сергей Волков', avatar: 'assets/avatar-overlay.png' }],
+    actors: [{ name: 'bcarmack', avatar: 'assets/avatars/spock.jpg' }],
     actionVerb: 'подписался на ваш блог',
-    title: 'Сергей Волков подписался на ваш блог',
+    title: 'bcarmack подписался на ваш блог',
     desc: 'Куратор «Warhamer 40 000» · 42 публикации',
     followedBack: false,
     action: { type: 'club', clubId: 'wh40k' }
@@ -104,12 +104,12 @@ const NOTIFICATIONS_SEED = [
     time: 'Вчера, 21:10',
     read: true,
     actors: [
-      { name: 'Алина Громова', avatar: 'assets/avatar.png' },
-      { name: 'Егор Соколов', initials: 'ЕС' }
+      { name: 'Just Krc', avatar: 'assets/avatars/just-krc.jpg' },
+      { name: 'Calik', avatar: 'assets/avatars/alien.png' }
     ],
     othersCount: 2,
     actionVerb: 'ответили на ваш комментарий',
-    title: 'Алина Громова и ещё 2 человека ответили на ваш комментарий',
+    title: 'Just Krc и ещё 2 человека ответили на ваш комментарий',
     quote: 'После обновления с облачным стримингом консоль реально раскрылась',
     desc: '«У новой PlayStation Portal оказалось 128 ГБ памяти для будущих функций»',
     thumb: 'assets/post-portal.png',
@@ -136,12 +136,12 @@ const NOTIFICATIONS_SEED = [
     time: 'Вчера, 16:15',
     read: true,
     actors: [
-      { name: 'Дарья Ким', avatar: 'assets/avatar.png' },
-      { name: 'Геральт из Ривии', initials: 'ГР' }
+      { name: 'Dmitrox', avatar: 'assets/avatars/dmitrox.jpg' },
+      { name: 'Геральт из Ривии', avatar: 'assets/avatars/alien.png' }
     ],
     othersCount: 110,
     actionVerb: 'лайкнули вашу публикацию',
-    title: 'Дарья Ким и ещё 110 человек лайкнули вашу публикацию',
+    title: 'Dmitrox и ещё 110 человек лайкнули вашу публикацию',
     desc: '«Почему коты так любят тёплые верхние крышки системных блоков и как защитить ПК от шерсти»',
     thumb: 'assets/post-inwin.png',
     action: { type: 'club', clubId: 'cat' }
@@ -167,8 +167,8 @@ const NOTIFICATIONS_SEED = [
     time: '18 дек',
     read: true,
     actors: [
-      { name: 'Комиссар Яррик', initials: 'КЯ' },
-      { name: 'Сергей Волков', avatar: 'assets/avatar-overlay.png' }
+      { name: 'Комиссар Яррик', avatar: 'assets/avatars/alien.png' },
+      { name: 'bcarmack', avatar: 'assets/avatars/spock.jpg' }
     ],
     othersCount: 62,
     actionVerb: 'лайкнули ваш гайд',
@@ -196,9 +196,9 @@ const NOTIFICATIONS_SEED = [
     group: 'earlier',
     time: '16 дек',
     read: true,
-    actors: [{ name: 'Егор Соколов', initials: 'ЕС' }],
+    actors: [{ name: 'Calik', avatar: 'assets/avatars/alien.png' }],
     actionVerb: 'отметил ваш ответ как решение',
-    title: 'Егор Соколов отметил ваш ответ как решение',
+    title: 'Calik отметил ваш ответ как решение',
     desc: '«У новой PlayStation Portal оказалось 128 ГБ памяти для будущих функций»',
     chips: [{ label: '+25 кармы', tone: 'karma' }],
     thumb: 'assets/post-portal.png',
@@ -207,11 +207,11 @@ const NOTIFICATIONS_SEED = [
 ];
 
 const DEMO_NEXT_LIKERS = [
-  { name: 'Геральт из Ривии', initials: 'ГР' },
-  { name: 'Дарья Ким', avatar: 'assets/avatar.png' },
-  { name: 'Гордон Фримен', initials: 'ГФ' },
-  { name: 'Максим Ветров', avatar: 'assets/header-avatar.png' },
-  { name: 'Думгай', initials: 'ДГ' }
+  { name: 'Геральт из Ривии', avatar: 'assets/avatars/alien.png' },
+  { name: 'Dmitrox', avatar: 'assets/avatars/dmitrox.jpg' },
+  { name: 'Гордон Фримен', avatar: 'assets/avatars/alien.png' },
+  { name: 'Splash Attack', avatar: 'assets/avatars/splash-attack.jpg' },
+  { name: 'Думгай', avatar: 'assets/avatars/alien.png' }
 ];
 const DEMO_LIKE_ARTICLES = [
   { title: '«В DNS появились новые ПК-корпуса InWin DLITE, PRISM, COVALENT и W50»', thumb: 'assets/post-inwin.png', clubId: 'chip', othersCount: 6 },
@@ -221,7 +221,7 @@ const DEMO_LIKE_ARTICLES = [
 ];
 const DEMO_INCOMING_COMMENTS = [
   {
-    actor: { name: 'Дарья Ким', avatar: 'assets/avatar.png' },
+    actor: { name: 'Dmitrox', avatar: 'assets/avatars/dmitrox.jpg' },
     actionVerb: 'прокомментировала вашу статью',
     quote: 'Спасибо за сравнение температур, беру себе такой корпус на следующую сборку!',
     desc: '«В DNS появились новые ПК-корпуса InWin DLITE, PRISM, COVALENT и W50»',
@@ -229,7 +229,7 @@ const DEMO_INCOMING_COMMENTS = [
     clubId: 'chip'
   },
   {
-    actor: { name: 'Гордон Фримен', initials: 'ГФ' },
+    actor: { name: 'Гордон Фримен', avatar: 'assets/avatars/alien.png' },
     actionVerb: 'ответил на ваш комментарий',
     quote: 'С таким кешем в стратегиях и MMO прирост должен быть ощутимым.',
     desc: '«Первыми в линейке Intel Nova Lake-S выйдут игровые процессоры с кешем до 144 МБ»',
@@ -237,7 +237,7 @@ const DEMO_INCOMING_COMMENTS = [
     clubId: 'chip'
   },
   {
-    actor: { name: 'Алина Громова', avatar: 'assets/avatar.png' },
+    actor: { name: 'Just Krc', avatar: 'assets/avatars/just-krc.jpg' },
     actionVerb: 'прокомментировала ваш гайд',
     quote: 'Slapchop реально спасает, за вечер успела загрунтовать и покрасить целый отряд.',
     desc: '«Гайд по быстрому покрасу отряда космодесанта методом Slapchop за один вечер»',
@@ -245,7 +245,7 @@ const DEMO_INCOMING_COMMENTS = [
     clubId: 'wh40k'
   },
   {
-    actor: { name: 'Геральт из Ривии', initials: 'ГР' },
+    actor: { name: 'Геральт из Ривии', avatar: 'assets/avatars/alien.png' },
     actionVerb: 'прокомментировал вашу публикацию',
     quote: 'Любопытно, обновят ли поддержку облачных сохранений в ближайшем патче.',
     desc: '«У новой PlayStation Portal оказалось 128 ГБ памяти для будущих функций»',
@@ -253,7 +253,7 @@ const DEMO_INCOMING_COMMENTS = [
     clubId: 'chip'
   },
   {
-    actor: { name: 'Комиссар Яррик', initials: 'КЯ' },
+    actor: { name: 'Комиссар Яррик', avatar: 'assets/avatars/alien.png' },
     actionVerb: 'прокомментировал вашу статью',
     quote: 'Интересно, какие будут цены на платы с новым BIOS на старте продаж.',
     desc: '«ASRock начала готовить платы LGA 1700 к выходу новых процессоров Intel Raptor Lake NEXT»',

@@ -55,7 +55,7 @@ const CLUB_SECTORS = [
   {
     id: 'start',
     shortName: 'Старт',
-    fullName: 'Стартовый сектор',
+    fullName: 'Стартовая лига',
     material: 'Медь',
     accent: '#cd7f32',
     promoteTop: 10,
@@ -66,7 +66,7 @@ const CLUB_SECTORS = [
   {
     id: 'silicon',
     shortName: 'Кремний',
-    fullName: 'Сектор «Кремний»',
+    fullName: 'Лига «Кремний»',
     material: 'Сталь',
     accent: '#64748b',
     promoteTop: 7,
@@ -77,18 +77,18 @@ const CLUB_SECTORS = [
   {
     id: 'titan',
     shortName: 'Титан',
-    fullName: 'Сектор «Титан»',
+    fullName: 'Лига «Титан»',
     material: 'Бирюза',
     accent: '#51BCB6',
     promoteTop: 5,
     demoteBottom: 5,
     rewardKarma: 100,
-    rewardNote: '+100 кармы и рамка сектора'
+    rewardNote: '+100 кармы и рамка лиги'
   },
   {
     id: 'platinum',
     shortName: 'Платина',
-    fullName: 'Сектор «Платина»',
+    fullName: 'Лига «Платина»',
     material: 'Индиго',
     accent: '#449AFF',
     promoteTop: 5,
@@ -99,7 +99,7 @@ const CLUB_SECTORS = [
   {
     id: 'quantum',
     shortName: 'Квант',
-    fullName: 'Сектор «Квант»',
+    fullName: 'Лига «Квант»',
     material: 'Фиолет',
     accent: '#9C72FF',
     promoteTop: 3,
@@ -110,7 +110,7 @@ const CLUB_SECTORS = [
   {
     id: 'boost',
     shortName: 'Буст',
-    fullName: 'Сектор «Буст»',
+    fullName: 'Лига «Буст»',
     material: 'Золото DNS',
     accent: '#FC8507',
     promoteTop: 0,
@@ -130,15 +130,15 @@ const authorProgression = {
 };
 
 const SECTOR_PEERS = [
-  { name: 'Максим Ветров', status: 'Мастер железа', avatar: 'assets/header-avatar.png', ring: '#FC8507', points: 615 },
-  { name: 'Алина Громова', status: 'Активист', avatar: 'assets/avatar.png', ring: '#9C72FF', points: 540 },
-  { name: 'Сергей Волков', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#51BCB6', points: 465 },
-  { name: 'Дарья Ким', status: 'Активист', avatar: 'assets/avatar.png', ring: '#FC8507', points: 390 },
-  { name: 'Егор Соколов', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#449AFF', points: 345 },
-  { name: 'Ольга Белова', status: 'Энтузиаст', avatar: 'assets/avatar.png', ring: '#3DBE8C', points: 290 },
-  { name: 'Илья Новиков', status: 'Автор Клуба', avatar: 'assets/header-avatar.png', ring: '#E85D4C', points: 260 },
+  { name: 'Splash Attack', status: 'Мастер железа', avatar: 'assets/avatars/splash-attack.jpg', ring: '#FC8507', points: 615 },
+  { name: 'Just Krc', status: 'Активист', avatar: 'assets/avatars/just-krc.jpg', ring: '#9C72FF', points: 540 },
+  { name: 'bcarmack', status: 'Автор Клуба', avatar: 'assets/avatars/spock.jpg', ring: '#51BCB6', points: 465 },
+  { name: 'Dmitrox', status: 'Активист', avatar: 'assets/avatars/dmitrox.jpg', ring: '#FC8507', points: 390 },
+  { name: 'Calik', status: 'Автор Клуба', avatar: 'assets/avatars/calik.jpg', ring: '#449AFF', points: 345 },
+  { name: 'fera2k', status: 'Энтузиаст', avatar: 'assets/avatars/house.jpg', ring: '#3DBE8C', points: 290 },
+  { name: 'candlekeep', status: 'Автор Клуба', avatar: 'assets/avatars/raccoon.png', ring: '#E85D4C', points: 260 },
   { name: 'Кирилл Савин', status: 'Энтузиаст', avatar: 'assets/header-avatar.png', ring: '#51BCB6', points: 215 },
-  { name: 'Анна Лебедева', status: 'Участник', avatar: 'assets/avatar.png', ring: '#9C72FF', points: 180 },
+  { name: 'Alex_Esh', status: 'Участник', avatar: 'assets/avatars/ggid.jpg', ring: '#9C72FF', points: 180 },
   { name: 'Денис Орлов', status: 'Энтузиаст', avatar: 'assets/header-avatar.png', ring: '#449AFF', points: 140 },
   { name: 'Никита Громов', status: 'Участник', avatar: 'assets/header-avatar.png', ring: '#64748B', points: 110 },
   { name: 'Павел Тарасов', status: 'Участник', avatar: 'assets/header-avatar.png', ring: '#51BCB6', points: 85 },
@@ -345,7 +345,7 @@ function openSectorLeaderboardModal() {
                   <strong>${r.name}${r.isMe ? ' (Вы)' : ''}</strong>
                   <span>${r.status}</span>
                 </div>
-                <span class="points dns-board-xp">${r.points} XP</span>
+                <span class="dns-board-xp">${r.points} XP</span>
               </div>
             `;
           }).join('')}
@@ -366,15 +366,15 @@ function openSectorLeaderboardModal() {
                     <strong>${s.fullName}</strong>
                     <span class="ghost-pill">${s.rewardNote}</span>
                   </div>
-                  <p class="dns-row-desc">${s.promoteTop ? `Топ-${s.promoteTop} вверх` : 'Высший сектор'} · ${s.demoteBottom ? `Нижние ${s.demoteBottom} вниз` : 'Без вылета'}</p>
+                  <p class="dns-row-desc">${s.promoteTop ? `Топ-${s.promoteTop} вверх` : 'Высшая лига'} · ${s.demoteBottom ? `Нижние ${s.demoteBottom} вниз` : 'Без вылета'}</p>
                 </div>
               </div>
             `;
           }).join('')}
         </div>
-        <div class="dns-modal-summary" style="margin-bottom:0;">
+        <div class="dns-modal-summary" style="margin-bottom:0; gap:10px;">
           <strong style="font-size:14px;">Как начисляются очки недели (XP)</strong>
-          <div class="tags" style="margin-top:8px;">
+          <div class="tags">
             <span class="tag">Обзор / статья · +100</span>
             <span class="tag">Пост · +40</span>
             <span class="tag">Решение в Q&amp;A · +60</span>
@@ -388,7 +388,7 @@ function openSectorLeaderboardModal() {
     el.modalBody.innerHTML = `
       <div class="tabs dns-modal-tabs" role="tablist">
         <button type="button" class="tab${activeTab === 'board' ? ' active' : ''}" data-sector-tab="board">Зачёт недели</button>
-        <button type="button" class="tab${activeTab === 'rules' ? ' active' : ''}" data-sector-tab="rules">Секторы и правила</button>
+        <button type="button" class="tab${activeTab === 'rules' ? ' active' : ''}" data-sector-tab="rules">Лиги и правила</button>
       </div>
       ${activeTab === 'board' ? boardHtml : rulesHtml}
     `;

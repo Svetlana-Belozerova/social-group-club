@@ -54,8 +54,8 @@ const CLUBS = [
     },
     curators: [
       { name: 'Isaac Clarke', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#51BCB6' },
-      { name: 'Максим Ветров', role: 'Модератор', avatar: 'assets/header-avatar.png', ring: '#FC8507' },
-      { name: 'Алина Громова', role: 'Модератор', avatar: 'assets/avatar.png', ring: '#9C72FF' }
+      { name: 'Splash Attack', role: 'Модератор', avatar: 'assets/avatars/splash-attack.jpg', ring: '#FC8507' },
+      { name: 'Just Krc', role: 'Модератор', avatar: 'assets/avatars/just-krc.jpg', ring: '#9C72FF' }
     ],
     rules: [
       { title: '1. Подкрепляйте тесты скриншотами', body: 'При публикации результатов бенчмарков прикладывайте конфигурацию стенда и условия замера.' },
@@ -82,7 +82,7 @@ const CLUBS = [
         title: 'В DNS появились новые ПК-корпуса InWin DLITE, PRISM, COVALENT и W50',
         excerpt: 'Подробный разбор продуваемости, совместимости с длинными видеокартами и качества металла.',
         image: 'assets/post-inwin.png',
-        author: 'Максим Ветров',
+        author: 'Splash Attack',
         tag: 'Обзоры',
         votes: 24,
         comments: 12,
@@ -114,7 +114,7 @@ const CLUBS = [
         videoPoster: 'https://i.ytimg.com/vi/qtQwlaqkmTo/hqdefault.jpg',
         videoDuration: '02:14',
         videoUrl: 'https://www.youtube.com/embed/qtQwlaqkmTo?autoplay=1',
-        author: 'Алина Громова',
+        author: 'Just Krc',
         tag: 'Новости',
         votes: 45,
         comments: 8,
@@ -132,7 +132,7 @@ const CLUBS = [
           'Кроме накопителя, обновили и модуль беспроводной связи: задержка при работе через Wi-Fi 6 стала стабильнее, а автономность выросла примерно на 40 минут. Официальных комментариев о сроках выхода глобальной ревизии Sony пока не давала.'
         ],
         image: 'assets/post-portal.png',
-        author: 'Егор Соколов',
+        author: 'Calik',
         tag: 'Вопросы',
         votes: 23,
         comments: 14,
@@ -164,13 +164,13 @@ const CLUBS = [
     online: 240,
     postsCount: '1 420',
     rankLabel: 'Топ-2',
-    joined: true,
+    joined: false,
     popular: false,
     createdOrder: 5,
     bio: 'Классические шахматы, экономические и стратегические настольные игры для компании и семьи. Обзоры, разборы партий и подборки на вечер.',
     curators: [
       { name: 'Isaac Clarke', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#9C72FF' },
-      { name: 'Сергей Волков', role: 'Модератор', avatar: 'assets/header-avatar.png', ring: '#51BCB6' }
+      { name: 'bcarmack', role: 'Модератор', avatar: 'assets/avatars/spock.jpg', ring: '#51BCB6' }
     ],
     rules: [
       { title: '1. Указывайте время партии и число игроков', body: 'В обзорах настольных игр помогайте читателям сразу понять формат.' },
@@ -182,7 +182,7 @@ const CLUBS = [
         title: 'Топ-7 стратегических настольных игр для семейного вечера и компании коллег',
         excerpt: 'Подборка проверенных игр с понятными правилами, где партия занимает от 40 минут до полутора часов.',
         image: 'assets/post-witch.png',
-        author: 'Сергей Волков',
+        author: 'bcarmack',
         tag: 'Гайды',
         votes: 64,
         comments: 29,
@@ -219,7 +219,7 @@ const CLUBS = [
     createdOrder: 1,
     bio: 'Обзоры видеоигр, киберспорт, поиск пати на вечер, игровое железо и обсуждение громких релизов.',
     curators: [
-      { name: 'Дарья Ким', role: 'Админ', avatar: 'assets/avatar.png', ring: '#FC8507' }
+      { name: 'Dmitrox', role: 'Админ', avatar: 'assets/avatars/dmitrox.jpg', ring: '#FC8507' }
     ],
     rules: [
       { title: '1. Только свои фото или указание источника', body: 'Публикуйте истории про своих питомцев.' }
@@ -230,7 +230,7 @@ const CLUBS = [
         title: 'Почему коты так любят тёплые верхние крышки системных блоков и как защитить ПК от шерсти',
         excerpt: 'Подборка пылевых фильтров и рабочих лайфхаков от участников сообщества.',
         image: 'assets/post-inwin.png',
-        author: 'Дарья Ким',
+        author: 'Dmitrox',
         tag: 'Подборки',
         votes: 112,
         comments: 44,
@@ -310,7 +310,7 @@ const CLUBS = [
     createdOrder: 4,
     bio: 'Проверенные рецепты, обзоры кухонной техники (мультиварки, грили, кофемашины) и кулинарные эксперименты.',
     curators: [
-      { name: 'Ольга Белова', role: 'Админ', avatar: 'assets/avatar.png', ring: '#3DBE8C' }
+      { name: 'fera2k', role: 'Админ', avatar: 'assets/avatars/house.jpg', ring: '#3DBE8C' }
     ],
     rules: [
       { title: '1. Указывайте граммовки и время готовки', body: 'Так рецепт легко повторить.' }
@@ -340,7 +340,7 @@ const CLUBS = [
     createdOrder: 2,
     bio: 'Космос, физика, биология, нейротехнологии и разборы научных открытий понятным языком.',
     curators: [
-      { name: 'Илья Новиков', role: 'Админ', avatar: 'assets/header-avatar.png', ring: '#E85D4C' }
+      { name: 'candlekeep', role: 'Админ', avatar: 'assets/avatars/raccoon.png', ring: '#E85D4C' }
     ],
     rules: [
       { title: '1. Ссылки на первоисточники', body: 'Добавляйте ссылку на статью или исследование.' }
@@ -370,7 +370,7 @@ const CLUBS = [
     createdOrder: 7,
     bio: 'Кастомное СЖО, тайминги оперативной памяти, андервольтинг видеокарт и аккуратный кабель-менеджмент в любых корпусах.',
     curators: [
-      { name: 'Максим Ветров', role: 'Админ', avatar: 'assets/header-avatar.png', ring: '#FC8507' }
+      { name: 'Splash Attack', role: 'Админ', avatar: 'assets/avatars/splash-attack.jpg', ring: '#FC8507' }
     ],
     rules: [
       { title: '1. Указывайте напряжения и температуры', body: 'Так проще оценить безопасность настроек.' }
@@ -395,12 +395,12 @@ const CLUBS = [
     online: 68,
     postsCount: '890',
     rankLabel: 'Активный рост',
-    joined: true,
+    joined: false,
     popular: false,
     createdOrder: 8,
     bio: 'Выбор игровых и рабочих ноутбуков, мини-ПК, портативных консолей, зарядных станций и внешних видеокарт.',
     curators: [
-      { name: 'Алина Громова', role: 'Админ', avatar: 'assets/avatar.png', ring: '#449AFF' }
+      { name: 'Just Krc', role: 'Админ', avatar: 'assets/avatars/just-krc.jpg', ring: '#449AFF' }
     ],
     rules: [
       { title: '1. Пишите задачи и бюджет', body: 'Уточняйте вес, автономность и нужную диагональ экрана.' }
@@ -430,7 +430,7 @@ const CLUBS = [
     createdOrder: 9,
     bio: 'Пиксель-арт, рогалики, метроидвании, классика 90-х и 2000-х, эмуляция и находки с инди-фестивалей.',
     curators: [
-      { name: 'Сергей Волков', role: 'Админ', avatar: 'assets/header-avatar.png', ring: '#9C72FF' }
+      { name: 'bcarmack', role: 'Админ', avatar: 'assets/avatars/spock.jpg', ring: '#9C72FF' }
     ],
     rules: [
       { title: '1. Без ссылок на пиратские ресурсы', body: 'Обсуждаем игры, обзоры и легальные способы запуска.' }
@@ -460,7 +460,7 @@ const CLUBS = [
     createdOrder: 10,
     bio: 'Расписание мейджоров, разборы матчей по CS2, Dota 2 и Valorant, обсуждение киберспортивных девайсов и команд.',
     curators: [
-      { name: 'Егор Соколов', role: 'Админ', avatar: 'assets/avatar-overlay.png', ring: '#E85D4C' }
+      { name: 'Calik', role: 'Админ', avatar: 'assets/avatars/calik.jpg', ring: '#E85D4C' }
     ],
     rules: [
       { title: '1. Уважайте чужие команды', body: 'Болеем эмоционально, но без оскорблений.' }
@@ -491,7 +491,7 @@ const CLUBS = [
     createdOrder: 11,
     bio: 'Самоделки, 3D-печать, пайка электроники, моддинг гаджетов и полезные проекты для дома своими руками.',
     curators: [
-      { name: 'Илья Новиков', role: 'Админ', avatar: 'assets/header-avatar.png', ring: '#3DBE8C' }
+      { name: 'candlekeep', role: 'Админ', avatar: 'assets/avatars/raccoon.png', ring: '#3DBE8C' }
     ],
     rules: [
       { title: '1. Делитесь профилем печати', body: 'Прикладывайте сопло, слой и тип филамента.' }
@@ -521,7 +521,7 @@ const CLUBS = [
     createdOrder: 12,
     bio: 'Обзоры беззеркалок, объективов, света и микрофонов. Разбираем композицию, цветокоррекцию и монтаж.',
     curators: [
-      { name: 'Дарья Ким', role: 'Админ', avatar: 'assets/avatar.png', ring: '#51BCB6' }
+      { name: 'Dmitrox', role: 'Админ', avatar: 'assets/avatars/dmitrox.jpg', ring: '#51BCB6' }
     ],
     rules: [
       { title: '1. Указывайте камеру и EXIF', body: 'Так другим проще учиться на ваших снимках.' }
@@ -551,7 +551,7 @@ const CLUBS = [
     createdOrder: 13,
     bio: 'Рожковые и автоматические кофемашины, воронка V60, выбор зерна, помол и рецепты сезонных напитков дома.',
     curators: [
-      { name: 'Ольга Белова', role: 'Админ', avatar: 'assets/avatar.png', ring: '#FC8507' }
+      { name: 'fera2k', role: 'Админ', avatar: 'assets/avatars/house.jpg', ring: '#FC8507' }
     ],
     rules: [
       { title: '1. Делитесь параметрами заваривания', body: 'Помол, температура воды и соотношение кофе к воде.' }
@@ -612,7 +612,7 @@ const CLUBS = [
     createdOrder: 15,
     bio: 'Запуски ракет, телескопы, астрофотография ночного неба, миссии на Луну и Марс, разборы свежих данных с орбиты.',
     curators: [
-      { name: 'Илья Новиков', role: 'Админ', avatar: 'assets/header-avatar.png', ring: '#9C72FF' }
+      { name: 'candlekeep', role: 'Админ', avatar: 'assets/avatars/raccoon.png', ring: '#9C72FF' }
     ],
     rules: [
       { title: '1. Указывайте источник новости', body: 'Ссылки на NASA, ESA, Роскосмос или научные публикации.' }

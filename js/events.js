@@ -64,7 +64,15 @@ document.addEventListener('click', e => {
     e.stopPropagation();
     const club = CLUBS.find(c => c.id === joinMini.dataset.joinClub);
     if (club) {
+      const sourceCard = joinMini.closest('.club-card, .club-row');
       club.joined = !club.joined;
+      if (club.joined && typeof flyClubCardToSidebar === 'function') {
+        flyClubCardToSidebar(club, sourceCard);
+      } else if (!club.joined && typeof flySidebarClubToCard === 'function') {
+        flySidebarClubToCard(club, joinMini);
+      } else if (typeof renderSidebarNav === 'function') {
+        renderSidebarNav();
+      }
       renderCatalog();
       showToast(club.joined ? `Вы подписались на «${club.title}»` : `Вы отписались от «${club.title}»`);
     }

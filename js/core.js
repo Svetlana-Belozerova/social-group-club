@@ -72,7 +72,22 @@ function getActiveClub() {
   return CLUBS.find(c => c.id === state.activeClubId) || CLUBS[0];
 }
 
-function renderSidebarNav() {
+function getSidebarClubsList() {
+  const baseIds = new Set(SIDEBAR_CLUBS.map(c => c.id));
+  const extraJoined = (typeof CLUBS !== 'undefined' ? CLUBS : [])
+    .filter(c => c.joined && !baseIds.has(c.id))
+    .map(c => ({
+      id: c.id,
+      label: c.title,
+      avatar: c.customAvatar || c.avatar || '',
+      avatarBg: c.bgSvg || c.avatarBg || '',
+      avatarIcon: c.iconSvg || c.avatarIcon || '',
+      emoji: c.icon || ''
+    }));
+  return [...SIDEBAR_CLUBS, ...extraJoined];
+}
+
+function renderSidebarNav(options = {}) {
   el.navList.innerHTML = NAV_ITEMS.map(([label, icon, active]) => `
     <button type="button" class="nav-item${active ? ' active' : ''}" data-nav-label="${label}">
       <img src="${icon}" alt="" width="24" height="24" />
@@ -80,15 +95,22 @@ function renderSidebarNav() {
     </button>
   `).join('');
 
-  el.navCommunities.innerHTML = SIDEBAR_CLUBS.map(club => {
-    const avatar = club.avatar
-      ? `<img src="${club.avatar}" alt="" width="28" height="28" />`
-      : `<span class="nav-club-avatar">
+  const items = getSidebarClubsList();
+  el.navCommunities.innerHTML = items.map(club => {
+    let avatar;
+    if (club.avatar) {
+      avatar = `<img src="${club.avatar}" alt="" width="28" height="28" />`;
+    } else if (club.avatarBg) {
+      avatar = `<span class="nav-club-avatar">
           <img src="${club.avatarBg}" alt="" width="28" height="28" />
           <img class="nav-club-avatar-icon" src="${club.avatarIcon}" alt="" width="16.4706" height="16.4706" />
         </span>`;
+    } else {
+      avatar = `<span class="nav-club-avatar nav-club-avatar-fallback" aria-hidden="true">${club.emoji || club.label.charAt(0)}</span>`;
+    }
+    const isEntering = options.animateClubId && options.animateClubId === club.id;
     return `
-      <button type="button" class="nav-community" data-open-club="${club.id}">
+      <button type="button" class="nav-community${isEntering ? ' is-dock-entering' : ''}" data-open-club="${club.id}">
         ${avatar}
         <span class="nav-label">${club.label}</span>
       </button>
@@ -99,6 +121,165 @@ function renderSidebarNav() {
       <img src="assets/nav-arrow-right.svg" alt="" width="24" height="24" />
     </button>
   `;
+}
+
+function flyClubCardToSidebar(club, sourceEl) {
+  const sourceRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
+  renderSidebarNav({ animateClubId: club.id });
+
+  const targetBtn = el.navCommunities.querySelector(`[data-open-club="${club.id}"]`);
+  if (!targetBtn) return;
+
+  if (!sourceRect || !sourceRect.width || !sourceRect.height) {
+    targetBtn.classList.remove('is-dock-entering');
+    targetBtn.classList.add('is-dock-landed');
+    setTimeout(() => targetBtn.classList.remove('is-dock-landed'), 900);
+    return;
+  }
+
+  // Clone the card as a fixed flying "genie" ghost
+  const ghost = sourceEl.cloneNode(true);
+  ghost.classList.add('club-genie-ghost');
+  ghost.removeAttribute('data-open-club');
+  ghost.style.left = `${sourceRect.left}px`;
+  ghost.style.top = `${sourceRect.top}px`;
+  ghost.style.width = `${sourceRect.width}px`;
+  ghost.style.height = `${sourceRect.height}px`;
+  ghost.style.margin = '0';
+  document.body.appendChild(ghost);
+
+  const targetRect = targetBtn.getBoundingClientRect();
+  const endX = targetRect.left + Math.min(28, targetRect.width * 0.25) - (sourceRect.left + sourceRect.width * 0.5);
+  const endY = targetRect.top + Math.max(18, targetRect.height * 0.5) - (sourceRect.top + sourceRect.height * 0.5);
+  const scaleX = Math.max(0.08, 36 / sourceRect.width);
+  const scaleY = Math.max(0.08, 36 / sourceRect.height);
+
+  if (typeof ghost.animate === 'function') {
+    const anim = ghost.animate([
+      {
+        transform: 'translate3d(0, 0, 0) scale(1, 1) skewY(0deg)',
+        borderRadius: '20px',
+        opacity: 1,
+        filter: 'brightness(1)'
+      },
+      {
+        offset: 0.32,
+        transform: `translate3d(${endX * 0.28}px, ${endY * 0.16 - 22}px, 0) scale(0.66, 0.52) skewY(-5deg)`,
+        borderRadius: '24px',
+        opacity: 0.96,
+        filter: 'brightness(1.03)'
+      },
+      {
+        offset: 0.72,
+        transform: `translate3d(${endX * 0.86}px, ${endY * 0.82}px, 0) scale(0.24, 0.22) skewY(-8deg)`,
+        borderRadius: '999px',
+        opacity: 0.88,
+        filter: 'brightness(1.08)'
+      },
+      {
+        transform: `translate3d(${endX}px, ${endY}px, 0) scale(${scaleX}, ${scaleY}) skewY(-4deg)`,
+        borderRadius: '999px',
+        opacity: 0,
+        filter: 'brightness(1.12)'
+      }
+    ], {
+      duration: 540,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'forwards'
+    });
+    anim.onfinish = () => ghost.remove();
+  } else {
+    ghost.remove();
+  }
+
+  // Spring-open the sidebar item right as the ghost lands
+  setTimeout(() => {
+    targetBtn.classList.remove('is-dock-entering');
+    targetBtn.classList.add('is-dock-landed');
+    setTimeout(() => targetBtn.classList.remove('is-dock-landed'), 900);
+  }, 360);
+}
+
+function flySidebarClubToCard(club, targetBtn) {
+  const sidebarBtn = el.navCommunities.querySelector(`[data-open-club="${club.id}"]`);
+  const btnRect = targetBtn ? targetBtn.getBoundingClientRect() : null;
+  const isBaseClub = SIDEBAR_CLUBS.some(c => c.id === club.id);
+
+  if (!sidebarBtn || !btnRect || !btnRect.width || !btnRect.height) {
+    renderSidebarNav();
+    return;
+  }
+
+  const sidebarAvatar = sidebarBtn.querySelector('.nav-club-avatar, img') || sidebarBtn;
+  const startRect = sidebarAvatar.getBoundingClientRect();
+
+  // Fly only the compact avatar icon smoothly from the sidebar into the join button
+  const chip = document.createElement('span');
+  chip.className = 'club-return-chip';
+  if (club.customAvatar || club.avatar) {
+    chip.innerHTML = `<img src="${club.customAvatar || club.avatar}" alt="" />`;
+  } else if (club.bgSvg || club.avatarBg) {
+    chip.innerHTML = `<img class="bg" src="${club.bgSvg || club.avatarBg}" alt="" /><img class="fg" src="${club.iconSvg || club.avatarIcon}" alt="" />`;
+  } else {
+    chip.textContent = club.icon || club.title.charAt(0);
+  }
+  const size = 28;
+  chip.style.left = `${startRect.left + startRect.width * 0.5 - size * 0.5}px`;
+  chip.style.top = `${startRect.top + startRect.height * 0.5 - size * 0.5}px`;
+  document.body.appendChild(chip);
+
+  const dx = (btnRect.left + btnRect.width * 0.5) - (startRect.left + startRect.width * 0.5);
+  const dy = (btnRect.top + btnRect.height * 0.5) - (startRect.top + startRect.height * 0.5);
+  const arcY = Math.min(-28, dy * 0.2 - 22);
+
+  if (!isBaseClub) {
+    sidebarBtn.classList.add('is-dock-leaving');
+  }
+
+  if (typeof chip.animate === 'function') {
+    const anim = chip.animate([
+      {
+        transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)',
+        opacity: 1
+      },
+      {
+        offset: 0.42,
+        transform: `translate3d(${dx * 0.46}px, ${dy * 0.34 + arcY}px, 0) scale(1.28) rotate(12deg)`,
+        opacity: 1
+      },
+      {
+        offset: 0.82,
+        transform: `translate3d(${dx * 0.92}px, ${dy * 0.92}px, 0) scale(0.92) rotate(6deg)`,
+        opacity: 0.92
+      },
+      {
+        transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.42) rotate(0deg)`,
+        opacity: 0
+      }
+    ], {
+      duration: 560,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'forwards'
+    });
+    anim.onfinish = () => chip.remove();
+  } else {
+    chip.remove();
+  }
+
+  // Trigger smooth check -> plus pop on the freshly re-rendered join button as the chip arrives
+  setTimeout(() => {
+    const liveBtn = document.querySelector(`[data-join-club="${club.id}"]`);
+    if (liveBtn) {
+      liveBtn.classList.remove('is-unsub-pop');
+      void liveBtn.offsetWidth;
+      liveBtn.classList.add('is-unsub-pop');
+      setTimeout(() => liveBtn.classList.remove('is-unsub-pop'), 480);
+    }
+  }, 390);
+
+  setTimeout(() => {
+    renderSidebarNav();
+  }, isBaseClub ? 0 : 280);
 }
 
 function setView(view, clubId = null) {

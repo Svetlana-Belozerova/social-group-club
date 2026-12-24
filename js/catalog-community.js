@@ -122,13 +122,20 @@ function renderCatalog() {
 /* ==================== COMMUNITY PAGE ==================== */
 const CLUB_AUTHOR_FACES = [
   { name: 'Isaac Clarke', avatar: 'assets/avatar-overlay.png', ring: '#51BCB6' },
-  { name: 'Максим Ветров', avatar: 'assets/header-avatar.png', ring: '#FC8507' },
-  { name: 'Алина Громова', avatar: 'assets/avatar.png', ring: '#9C72FF' },
-  { name: 'Сергей Волков', avatar: 'assets/header-avatar.png', ring: '#51BCB6' },
-  { name: 'Дарья Ким', avatar: 'assets/avatar.png', ring: '#FC8507' },
-  { name: 'Егор Соколов', avatar: 'assets/avatar-overlay.png', ring: '#449AFF' },
-  { name: 'Ольга Белова', avatar: 'assets/avatar.png', ring: '#3DBE8C' },
-  { name: 'Илья Новиков', avatar: 'assets/header-avatar.png', ring: '#E85D4C' }
+  { name: 'Splash Attack', avatar: 'assets/avatars/splash-attack.jpg', ring: '#E85D4C' },
+  { name: 'Just Krc', avatar: 'assets/avatars/just-krc.jpg', ring: '#64748B' },
+  { name: 'bcarmack', avatar: 'assets/avatars/spock.jpg', ring: '#3DBE8C' },
+  { name: 'Dmitrox', avatar: 'assets/avatars/dmitrox.jpg', ring: '#FC8507' },
+  { name: 'Calik', avatar: 'assets/avatars/calik.jpg', ring: '#449AFF' },
+  { name: 'fera2k', avatar: 'assets/avatars/house.jpg', ring: '#65A30D' },
+  { name: 'candlekeep', avatar: 'assets/avatars/raccoon.png', ring: '#9C72FF' },
+  { name: 'Alex_Esh', avatar: 'assets/avatars/ggid.jpg', ring: '#0284C7' },
+  { name: 'geramorales', avatar: 'assets/avatars/geramorales.jpg', ring: '#334155' },
+  { name: 'Carlos Oliveira', avatar: 'assets/avatars/blue-glow.jpg', ring: '#DC2626' },
+  { name: 'ТехПросто', avatar: 'assets/avatars/techprosto.jpg', ring: '#0EA5E9' },
+  { name: 'GPlus', avatar: 'assets/avatars/g-plus.jpg', ring: '#14B8A6' },
+  { name: 'Пришелец-4821', avatar: 'assets/avatars/alien.png', ring: '#FC8507' },
+  { name: 'Пришелец-9012', avatar: 'assets/avatars/alien.png', ring: '#94A3B8' }
 ];
 
 function parseClubCount(value) {
@@ -478,7 +485,7 @@ function renderClubAsideWidgets(club) {
   if (bestEl) {
     const bestComments = [
       { author: 'Isaac Clarke', avatar: 'assets/avatar-overlay.png', ring: '#51BCB6', text: 'Главное — не экономить на блоке питания и обязательно проверять реальные тесты VRM перед покупкой платы под мощный процессор.', votes: 24 },
-      { author: 'Максим Ветров', avatar: 'assets/header-avatar.png', ring: '#FC8507', text: 'После лёгкого андервольтинга температуры под нагрузкой упали на 9 градусов без потери FPS и лишнего шума.', votes: 17 }
+      { author: 'Splash Attack', avatar: 'assets/avatars/splash-attack.jpg', ring: '#FC8507', text: 'После лёгкого андервольтинга температуры под нагрузкой упали на 9 градусов без потери FPS и лишнего шума.', votes: 17 }
     ];
     bestEl.innerHTML = bestComments.map(c => `
       <div class="club-best-comment">
@@ -496,9 +503,9 @@ function renderClubAsideWidgets(club) {
   const newcomersEl = document.getElementById('clubNewcomersList');
   if (newcomersEl) {
     const newcomers = [
-      { name: 'Дарья Ким', avatar: 'assets/avatar.png', ring: '#FC8507', joined: 'сегодня', postTitle: 'Первый опыт сборки на AM5: как я сэкономила 15 000 ₽ без потери FPS' },
-      { name: 'Егор Соколов', avatar: 'assets/avatar-overlay.png', ring: '#449AFF', joined: 'сегодня', postTitle: 'Сравнение трёх бюджетных термопаст после полугода работы' },
-      { name: 'Ольга Белова', avatar: 'assets/avatar.png', ring: '#3DBE8C', joined: 'вчера', postTitle: 'Как настроить тихую кривую вентиляторов в корпусе за 10 минут' }
+      { name: 'Dmitrox', avatar: 'assets/avatars/dmitrox.jpg', ring: '#FC8507', joined: 'сегодня', postTitle: 'Первый опыт сборки на AM5: как я сэкономила 15 000 ₽ без потери FPS' },
+      { name: 'Calik', avatar: 'assets/avatars/calik.jpg', ring: '#449AFF', joined: 'сегодня', postTitle: 'Сравнение трёх бюджетных термопаст после полугода работы' },
+      { name: 'fera2k', avatar: 'assets/avatars/house.jpg', ring: '#3DBE8C', joined: 'вчера', postTitle: 'Как настроить тихую кривую вентиляторов в корпусе за 10 минут' }
     ];
     newcomersEl.innerHTML = newcomers.map(u => `
       <div class="club-newcomer-item">
@@ -595,11 +602,11 @@ function renderKarmaStatusIconHtml(statusTitle) {
 function renderFeedPostCardHtml(p, options = {}) {
   const scope = options.scope || 'club';
   const authorName = options.authorName || p.author || 'Участник клуба';
-  const authorAvatar = options.authorAvatar || 'assets/header-avatar.png';
   const isSelfAuthor = typeof authorState !== 'undefined' && authorName === (authorState.name || 'Isaac Clarke');
   const face = !isSelfAuthor && typeof CLUB_AUTHOR_FACES !== 'undefined'
     ? CLUB_AUTHOR_FACES.find(f => f.name === authorName)
     : null;
+  const authorAvatar = options.authorAvatar || p.avatar || (isSelfAuthor ? authorState.avatar : face?.avatar) || 'assets/header-avatar.png';
   const authorRing = options.authorRing || (isSelfAuthor ? authorState.ring : face?.ring) || '#FC8507';
   const authorBadgeId = options.authorBadgeId !== undefined
     ? options.authorBadgeId
@@ -766,7 +773,7 @@ const CLUB_QA_QUESTIONS = [
     views: 48,
     image: '',
     clubAnswer: {
-      author: 'Максим Ветров',
+      author: 'Splash Attack',
       avatar: 'assets/header-avatar.png',
       ring: '#FC8507',
       status: 'Автор Клуба',
@@ -913,7 +920,52 @@ function renderClubFeed(club) {
 
   if (state.clubTab === 'members') {
     const staff = getClubStaffMembers(club);
-    const members = getClubTopAuthors(club, 8);
+    const members = getClubTopAuthors(club, 15);
+    const podiumEntries = [
+      members[1] ? { author: members[1], rank: 2, cls: 'is-silver' } : null,
+      members[0] ? { author: members[0], rank: 1, cls: 'is-gold' } : null,
+      members[2] ? { author: members[2], rank: 3, cls: 'is-bronze' } : null
+    ].filter(Boolean);
+    const restMembers = members.slice(3);
+
+    const renderMedalSvg = (r) => {
+      const palette = {
+        1: { main: '#F6C344', shade: '#D99B16', rim: '#FFE38A', ribbonA: '#FC8507', ribbonB: '#E05A00', text: '#7A4B00' },
+        2: { main: '#CFD6E0', shade: '#94A3B8', rim: '#EEF2F7', ribbonA: '#64748B', ribbonB: '#475569', text: '#334155' },
+        3: { main: '#E09B64', shade: '#B86E38', rim: '#F4C7A1', ribbonA: '#9A5B2C', ribbonB: '#7C451D', text: '#5E2F0E' }
+      }[r];
+      return `
+        <svg class="podium-medal" width="28" height="33" viewBox="0 0 28 33" fill="none" aria-label="${r} место">
+          <path d="M7.5 0h5.5L15 10h-4.6L7.5 0Z" fill="${palette.ribbonA}"/>
+          <path d="M20.5 0H15l-2 10h4.6L20.5 0Z" fill="${palette.ribbonB}"/>
+          <circle cx="14" cy="19.5" r="10.5" fill="${palette.shade}"/>
+          <circle cx="14" cy="18.8" r="9.6" fill="${palette.main}" stroke="${palette.rim}" stroke-width="1.2"/>
+          <circle cx="14" cy="18.8" r="7.2" fill="none" stroke="${palette.shade}" stroke-opacity="0.45" stroke-width="1"/>
+          <text x="14" y="22.7" text-anchor="middle" fill="${palette.text}" font-size="11.5" font-weight="800" font-family="PT Sans, Arial, sans-serif">${r}</text>
+        </svg>`;
+    };
+
+    const renderPodiumCard = ({ author, rank, cls }) => {
+      const sharePct = author.share != null ? `${author.share}%` : '';
+      const viewsLabel = typeof formatCompact === 'function' ? formatCompact(author.communityViews) : author.communityViews;
+      const postsIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
+      const viewsIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
+      return `
+        <div class="podium-card ${cls}">
+          <div class="podium-medal-wrap">${renderMedalSvg(rank)}</div>
+          <div class="podium-avatar-wrap">
+            <img class="podium-avatar" src="${author.avatar}" alt="${author.name}" style="box-shadow:0 0 0 3px ${author.ring}" />
+          </div>
+          <strong class="podium-name">${author.name}</strong>
+          ${sharePct ? `<span class="podium-share" title="Доля вклада в сообщество">${sharePct} вклада</span>` : ''}
+          <div class="podium-metrics">
+            <span title="Публикации">${postsIcon} ${author.communityPosts}</span>
+            <span title="Просмотры">${viewsIcon} ${viewsLabel}</span>
+          </div>
+        </div>
+      `;
+    };
+
     container.innerHTML = `
       <div class="members-board">
         ${staff.length ? `
@@ -926,14 +978,17 @@ function renderClubFeed(club) {
         ` : ''}
         ${members.length ? `
           <section class="members-section">
-            <h3 class="members-section-title">Авторы</h3>
-            <div class="members-grid">
-              ${members.map((author, index) => `
-                <div class="panel top-author-member-card">
-                  ${renderTopAuthorRowHtml(author, index + 1)}
-                </div>
-              `).join('')}
-            </div>
+            <h3 class="members-section-title">Авторы <span class="section-count">${members.length}</span></h3>
+            ${podiumEntries.length ? `<div class="members-podium">${podiumEntries.map(renderPodiumCard).join('')}</div>` : ''}
+            ${restMembers.length ? `
+              <div class="members-grid members-grid-cols" style="--members-rows:${Math.ceil(restMembers.length / 2)}">
+                ${restMembers.map((author, index) => `
+                  <div class="panel top-author-member-card">
+                    ${renderTopAuthorRowHtml(author, index + 4)}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
           </section>
         ` : '<div class="empty">Пока нет авторов с вкладом в сообщество.</div>'}
       </div>
