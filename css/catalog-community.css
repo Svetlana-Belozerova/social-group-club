@@ -42,50 +42,53 @@
   initial-value: 0deg;
   inherits: false;
 }
-@keyframes clubBtnBorderSpin {
-  to { --club-btn-angle: 360deg; }
+@keyframes clubBtnShadeFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 .catalog-banner-btn {
   position: relative;
   z-index: 1;
+  isolation: isolate;
   flex: none;
   height: 40px;
   padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 12px;
-  overflow: visible;
-  transition: transform 0.16s ease, box-shadow 0.24s ease;
+  overflow: hidden;
+  background: var(--brand);
+  box-shadow: none;
+  transition: border-color 0.24s ease;
 }
 .catalog-banner-btn::before {
   content: '';
   position: absolute;
-  inset: -2px;
-  padding: 2px;
-  border-radius: 14px;
-  background: conic-gradient(
-    from var(--club-btn-angle),
-    #fc8507 0%,
-    #ffd166 22%,
-    #ffffff 34%,
-    #ff5e1a 56%,
-    #ffa73b 78%,
-    #fc8507 100%
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 232, 180, 0.28) 32%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 110, 40, 0.22) 68%,
+    rgba(255, 255, 255, 0) 100%
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  background-size: 240% 240%;
+  background-position: 0% 50%;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.24s ease;
 }
 .catalog-banner-btn:hover,
 .catalog-banner-btn:focus-visible {
-  box-shadow: 0 0 18px rgba(252, 133, 7, 0.45);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: none;
 }
 .catalog-banner-btn:hover::before,
 .catalog-banner-btn:focus-visible::before {
   opacity: 1;
-  animation: clubBtnBorderSpin 2.2s linear infinite;
+  animation: clubBtnShadeFlow 3.2s ease-in-out infinite;
 }
 .catalog-filters { display: flex; flex-direction: column; gap: 14px; }
 .catalog-filters .search-box { background: var(--surface); }
